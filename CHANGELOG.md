@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+CrazyGames Full Launch (their 2026-12-04 review: "Full Launch changes required").
+
+### Changed
+- **CrazyGames build: ads on** (`VITE_CG_ADS=true`), so Revive shows again there.
+- **CrazyGames ad rules:** no midgame ad until the player has had 60 s of gameplay in the session (a new player's first PLAY no longer shows one), and no midgame on a break that offered Revive (Retry beside Revive, the Workshop retry, or Retry after a revive). Poki is unchanged.
+- **CrazyGames saves go through the SDK Data module** ("Progress Save", required for Full Launch). A returning player's local save is copied in once.
+
 ## 1.2.5 — 2026-10-28
 
 Early-game hook. In the v1.2.3 / v1.2.4 player fit tests (6m 47s / 6m 32s), about 38% of players stopped before wave 6 of Sector 1 without losing: nothing to do between waves.

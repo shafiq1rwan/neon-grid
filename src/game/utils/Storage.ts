@@ -1,6 +1,10 @@
 import { endlessStarsFor } from '../data/endless';
+import type { SaveStore } from '../platform/Platform';
 
-/** Settings and progress persisted in LocalStorage (fails silently when unavailable). */
+/**
+ * Settings and progress persisted in LocalStorage, or in the portal's store once
+ * attached with usePortalStore() (fails silently when unavailable).
+ */
 export interface SaveData {
   muted: boolean;
   tutorialDone: boolean;
@@ -39,11 +43,36 @@ const DEFAULTS: SaveData = {
 
 class Storage {
   readonly data: SaveData;
+  /** Set by usePortalStore(); saves go to localStorage while null. */
+  private store: SaveStore | null = null;
 
   constructor() {
     this.data = { ...DEFAULTS };
+    this.load(readLocal());
+  }
+
+  /**
+   * Save through the portal instead of localStorage (CrazyGames Data module,
+   * required for Full Launch). Call before any scene reads progress. A returning
+   * player's local save is copied into an empty portal store once.
+   */
+  usePortalStore(store: SaveStore): void {
     try {
-      const raw = window.localStorage.getItem(KEY);
+      let raw = store.getItem(KEY);
+      if (raw === null) {
+        raw = readLocal();
+        if (raw !== null) store.setItem(KEY, raw);
+      }
+      this.store = store;
+      Object.assign(this.data, DEFAULTS);
+      this.load(raw);
+    } catch {
+      // portal store unavailable (e.g. Progress Save disabled): keep localStorage
+    }
+  }
+
+  private load(raw: string | null): void {
+    try {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<SaveData>;
         for (const k of Object.keys(DEFAULTS) as (keyof SaveData)[]) {
@@ -61,7 +90,7 @@ class Storage {
         if (this.data.mapStars.length === 0 && this.data.bestStars > 0) this.data.mapStars = [this.data.bestStars];
       }
     } catch {
-      // private mode / blocked storage: keep defaults
+      // unreadable save: keep defaults
     }
   }
 
@@ -140,10 +169,20 @@ class Storage {
   update(patch: Partial<SaveData>): void {
     Object.assign(this.data, patch);
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(this.data));
+      const json = JSON.stringify(this.data);
+      if (this.store) this.store.setItem(KEY, json);
+      else window.localStorage.setItem(KEY, json);
     } catch {
       // ignore quota / privacy errors
     }
+  }
+}
+
+function readLocal(): string | null {
+  try {
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
   }
 }
 

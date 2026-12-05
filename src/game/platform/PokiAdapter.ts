@@ -36,6 +36,9 @@ export class PokiAdapter implements Platform {
   private adPlaying = false;
   private audio: AudioHooks = { pause: () => {}, resume: () => {}, mute: () => {} };
 
+  /** Saves stay in localStorage on Poki. */
+  readonly saveStore = null;
+
   /** Poki's page provides fullscreen; standalone hosting (e.g. GitHub Pages) does not. */
   get hostFullscreen(): boolean {
     return this.ready;
@@ -53,6 +56,9 @@ export class PokiAdapter implements Platform {
   get isAdPlaying(): boolean {
     return this.adPlaying;
   }
+
+  /** Poki allows a commercial break on Retry beside the rewarded Revive. */
+  rewardedOffered(): void {}
 
   /** Register how to mute/unmute game audio around ads (Poki has no mute setting of its own). */
   setAudioHooks(hooks: AudioHooks): void {

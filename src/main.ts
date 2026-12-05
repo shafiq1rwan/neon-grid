@@ -12,8 +12,6 @@ import { ResultScene } from './game/scenes/ResultScene';
 import { UIScene } from './game/scenes/UIScene';
 import { WorkshopScene } from './game/scenes/WorkshopScene';
 
-sfx.setMuted(storage.data.muted);
-
 // Audio may only start after a user gesture.
 const unlock = () => sfx.unlock();
 window.addEventListener('pointerdown', unlock, { passive: true });
@@ -92,6 +90,11 @@ function keepScaleInSync(game: Phaser.Game, container: HTMLElement): void {
 }
 
 void platform.init().finally(() => {
+  // CrazyGames saves through its Data module. Load it before any scene reads
+  // progress. (If the SDK only finishes after the 3 s timeout, this session
+  // keeps the local save.)
+  if (platform.saveStore) storage.usePortalStore(platform.saveStore);
+  sfx.setMuted(storage.data.muted);
   // Phones held in portrait play rotated instead of showing a "rotate" screen.
   const container = document.getElementById('game')!;
   applyRotation(container);

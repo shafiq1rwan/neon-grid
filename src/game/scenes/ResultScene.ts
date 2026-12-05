@@ -136,6 +136,7 @@ export class ResultScene extends Phaser.Scene {
 
     const actionY = py + 385;
     if (data.canRevive) {
+      platform.rewardedOffered();
       // Keep the opt-in ad explicit, non-green, and the same size as Retry.
       root.add(this.primaryAction(cx - 122, actionY, 220, 'RETRY', () => void this.playAgain()));
       const revive = new NeonButton(this, cx + 122, actionY, 220, 62, {

@@ -12,6 +12,12 @@ export type AudioHooks = {
   mute: (muted: boolean) => void;
 };
 
+/** A localStorage-like store the portal provides for saves (CrazyGames Data module). */
+export interface SaveStore {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
 export interface Platform {
   /** Resolves once the SDK is ready or given up on; never rejects. */
   init(): Promise<void>;
@@ -26,6 +32,13 @@ export interface Platform {
   rewardedBreak(): Promise<boolean>;
   /** Offer a rewarded ad at all? Never show a button that cannot pay out. */
   readonly rewardedAvailable: boolean;
+  /**
+   * A rewarded "keep playing" offer (Revive) was shown. CrazyGames forbids a
+   * midgame ad on the same break, so its adapter skips the next commercialBreak().
+   */
+  rewardedOffered(): void;
+  /** Where saves must go instead of localStorage, or null. Set once init() resolves. */
+  readonly saveStore: SaveStore | null;
   readonly isAdPlaying: boolean;
   /** The host page has its own fullscreen control, so the game must not show one. */
   readonly hostFullscreen: boolean;

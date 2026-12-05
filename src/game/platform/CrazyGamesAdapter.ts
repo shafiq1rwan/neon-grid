@@ -1,15 +1,19 @@
-import type { AudioHooks, Platform } from './Platform';
+import type { AudioHooks, Platform, SaveStore } from './Platform';
 
 /**
  * Isolates all CrazyGames SDK v3 calls (https://docs.crazygames.com/sdk/intro/).
  *
  * Used: init, environment, game.loadingStart / loadingStop, game.gameplayStart /
  * gameplayStop, game.settings.muteAudio + addSettingsChangeListener,
- * ad.requestAd('midgame' | 'rewarded', callbacks), ad.hasAdblock.
+ * ad.requestAd('midgame' | 'rewarded', callbacks), ad.hasAdblock, and the Data
+ * module (data.getItem / setItem) for saves, which Full Launch requires
+ * ("Progress Save"; the game must not rely on its own localStorage save).
  *
  * Ads only run when VITE_CG_ADS is 'true'. CrazyGames disables monetization during
  * Basic Launch and forbids rewarded buttons that cannot pay out, so the Basic
  * Launch build ships with ads off (no Revive button) and Full Launch turns them on.
+ * Midgame ads follow CrazyGames' ad rules: none before MIN_PLAY_BEFORE_AD_MS of
+ * gameplay, and none on a break that also offered a rewarded Revive.
  *
  * Outside CrazyGames the SDK reports environment 'disabled' and every call throws,
  * so the adapter then stays inactive and every call becomes a safe no-op.
@@ -37,6 +41,7 @@ interface CrazyGamesSDKApi {
     ): void;
     hasAdblock(): Promise<boolean>;
   };
+  data: SaveStore;
 }
 
 declare global {
@@ -46,6 +51,8 @@ declare global {
 }
 
 const ADS_ENABLED = import.meta.env.VITE_CG_ADS === 'true';
+/** "Ads should not appear before the user has experienced a reasonable amount of gameplay." */
+const MIN_PLAY_BEFORE_AD_MS = 60_000;
 
 export class CrazyGamesAdapter implements Platform {
   private sdk: CrazyGamesSDKApi | null = null;
@@ -53,6 +60,11 @@ export class CrazyGamesAdapter implements Platform {
   private adPlaying = false;
   /** Set when the SDK reports ads cannot play here (adblock, Basic Launch, kids mode). */
   private adsBlocked = false;
+  /** Gameplay time this session, for MIN_PLAY_BEFORE_AD_MS. */
+  private playedMs = 0;
+  private playStartedAt = 0;
+  /** A Revive was offered since the last midgame, so the next midgame is skipped. */
+  private skipNextMidgame = false;
   private audio: AudioHooks = { pause: () => {}, resume: () => {}, mute: () => {} };
 
   /** CrazyGames provides fullscreen, and its rules forbid an in-game fullscreen button. */
@@ -65,6 +77,16 @@ export class CrazyGamesAdapter implements Platform {
 
   get isAdPlaying(): boolean {
     return this.adPlaying;
+  }
+
+  /** The Data module once the SDK is active on CrazyGames (also in its `local` test environment). */
+  get saveStore(): SaveStore | null {
+    return this.sdk?.data ?? null;
+  }
+
+  /** Between two levels CrazyGames allows a rewarded "keep playing" or a midgame ad, not both. */
+  rewardedOffered(): void {
+    this.skipNextMidgame = true;
   }
 
   setAudioHooks(hooks: AudioHooks): void {
@@ -116,12 +138,14 @@ export class CrazyGamesAdapter implements Platform {
   gameplayStart(): void {
     if (this.gameplayActive) return;
     this.gameplayActive = true;
+    this.playStartedAt = performance.now();
     this.safe(() => this.sdk?.game.gameplayStart());
   }
 
   gameplayStop(): void {
     if (!this.gameplayActive) return;
     this.gameplayActive = false;
+    this.playedMs += performance.now() - this.playStartedAt;
     this.safe(() => this.sdk?.game.gameplayStop());
   }
 
@@ -133,6 +157,11 @@ export class CrazyGamesAdapter implements Platform {
   async commercialBreak(): Promise<void> {
     if (!this.sdk || !ADS_ENABLED || this.adsBlocked || this.adPlaying) return;
     this.gameplayStop();
+    if (this.skipNextMidgame) {
+      this.skipNextMidgame = false;
+      return;
+    }
+    if (this.playedMs < MIN_PLAY_BEFORE_AD_MS) return;
     this.adPlaying = true;
     try {
       await this.requestAd(this.sdk, 'midgame');
