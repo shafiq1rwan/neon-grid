@@ -80,7 +80,7 @@ export class TowerMenu {
     this.frame = scene.add.graphics();
     this.blocker = scene.add.zone(0, 0, 1, 1).setInteractive();
     this.heading = text(scene, 20, 30, 'BUILD TOWER', 20, COLORS.text).setOrigin(0, 0.5);
-    this.pageLabel = text(scene, 0, 30, '', 14, COLORS.textDim).setOrigin(0.5);
+    this.pageLabel = text(scene, 0, 30, '', 17, COLORS.textDim).setOrigin(0.5);
     this.root.add([this.frame, this.blocker, this.heading, this.pageLabel]);
     const buttonStyle = { corners: false, glow: false };
     this.previous = new NeonButton(scene, 0, 30, 44, 44, {
@@ -201,10 +201,10 @@ export class TowerMenu {
     this.next.setPosition(closeX - 56, headerY);
     for (const card of this.cards) {
       const inset = layout.compact ? 8 : 10;
-      card.name.setFontSize(layout.compact ? 24 : 20).setPosition(this.cardW / 2, inset + card.name.height / 2);
+      card.name.setFontSize(layout.compact ? 24 : 22).setPosition(this.cardW / 2, inset + card.name.height / 2);
       card.description.setText(layout.compact ? COMPACT_ROLES[card.type] : ROLES[card.type])
-        .setFontSize(layout.compact ? 18 : 14)
-        .setPosition(this.cardW / 2, layout.compact ? 98 : 90);
+        .setFontSize(layout.compact ? 18 : 17)
+        .setPosition(this.cardW / 2, layout.compact ? 98 : 91);
       card.icon.setPosition(this.cardW / 2, layout.compact ? 60 : 56)
         .setScale((layout.compact ? 0.72 : 0.78) * Math.min(1, this.cardW / 210));
       card.cost.setFontSize(layout.compact ? 26 : 22);

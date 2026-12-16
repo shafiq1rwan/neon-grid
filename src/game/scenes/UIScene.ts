@@ -202,6 +202,9 @@ export class UIScene extends Phaser.Scene {
     const g = this.gs;
     const spot = g.map.platforms[g.map.tutorialPlatform ?? 0];
     platform.measure('level', 'tutorial', 'start');
+    // First-time players start wave 1 themselves: the START beacon waits
+    // ("tap to begin") instead of counting down. It still works at any time.
+    g.waves.hold = true;
     this.tutorial = new Tutorial(this, {
       platform: spot,
       waveButton: this.hud.waveBtnPos,
@@ -210,6 +213,7 @@ export class UIScene extends Phaser.Scene {
         storage.update({ tutorialDone: true });
         platform.measure('level', 'tutorial', 'complete');
         this.tutorial = null;
+        g.waves.hold = false;
       },
     });
   }
@@ -419,7 +423,7 @@ export class UIScene extends Phaser.Scene {
     });
     c.add([dim, this.add.image(cx, GAME_HEIGHT / 2, frame)]);
     const main = this.add.container(0, 0);
-    this.pauseContext = text(this, cx, py + 32, '', 13, COLORS.textDim, { letterSpacing: 1.5 }).setOrigin(0.5);
+    this.pauseContext = text(this, cx, py + 32, '', 16, COLORS.textDim, { letterSpacing: 1.5 }).setOrigin(0.5);
     const title = text(this, cx, py + 80, 'PAUSED', 38, COLORS.cyan).setOrigin(0.5);
     const stats = bakeShape(this, 'pause_stats_v2', 408, 72, (g) => {
       g.fillStyle(COLORS.raised, 0.28);
@@ -431,8 +435,8 @@ export class UIScene extends Phaser.Scene {
     this.pauseWave = text(this, cx - 102, py + 143, '', 25, COLORS.text).setOrigin(0.5);
     this.pauseReactor = text(this, cx + 102, py + 143, '', 25, COLORS.text).setOrigin(0.5);
     main.add([this.pauseContext, title, this.pauseWave, this.pauseReactor,
-      text(this, cx - 102, py + 170, 'WAVE', 12, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
-      text(this, cx + 102, py + 170, 'REACTOR HP', 12, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
+      text(this, cx - 102, py + 173, 'WAVE', 15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
+      text(this, cx + 102, py + 173, 'REACTOR HP', 15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
     ]);
     const sound = this.pauseLink(cx - 106, py + 220, 196, '', () => {
       this.toggleMute();
@@ -443,7 +447,7 @@ export class UIScene extends Phaser.Scene {
       main.setVisible(false);
       this.pauseDetails.setVisible(true);
     });
-    this.pauseEndlessBest = text(this, cx + 106, py + 220, '', 16, COLORS.textDim,
+    this.pauseEndlessBest = text(this, cx + 106, py + 220, '', 20, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5).setVisible(false);
     this.pauseResume = new NeonButton(this, cx, py + 296, 408, 62, {
       label: 'RESUME  \u2192', fontSize: 21, color: COLORS.cyan, fill: COLORS.cyan,
@@ -451,7 +455,7 @@ export class UIScene extends Phaser.Scene {
       onClick: () => { if (!this.pauseLeaving) this.gs.resumeGame(); },
     });
     this.pauseResume.label?.setColor(css(COLORS.bg));
-    this.pauseHint = text(this, cx, py + 341, 'P / Esc to resume', 13, COLORS.textDim,
+    this.pauseHint = text(this, cx, py + 343, 'P / Esc to resume', 16, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5);
     main.add([sound, this.pauseChallengeLink, this.pauseEndlessBest, this.pauseResume, this.pauseHint,
       this.add.rectangle(cx, py + 370, 408, 1, COLORS.raised),
@@ -471,7 +475,7 @@ export class UIScene extends Phaser.Scene {
     });
     this.pauseDetails.add([
       text(this, cx, py + 56, 'CHALLENGES', 30, COLORS.text).setOrigin(0.5),
-      text(this, cx, py + 98, 'Earn one Workshop star per challenge.', 16, COLORS.textDim,
+      text(this, cx, py + 98, 'Earn one Workshop star per challenge.', 19, COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0.5),
       this.pauseChallengeRows, back,
     ]);
@@ -483,7 +487,7 @@ export class UIScene extends Phaser.Scene {
   /** Quiet links keep a full-sized touch target. */
   private pauseLink(x: number, y: number, width: number, label: string, onClick: () => void): Phaser.GameObjects.Container {
     const link = this.add.container(x, y);
-    const labelText = text(this, 0, 0, label, 16, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0.5);
+    const labelText = text(this, 0, 0, label, 22, COLORS.textDim, { fontStyle: '600' }).setOrigin(0.5);
     const hit = this.add.zone(0, 0, width, 48).setInteractive({ useHandCursor: true });
     let pressed = false;
     hit.on('pointerdown', () => { pressed = true; });
@@ -517,11 +521,11 @@ export class UIScene extends Phaser.Scene {
       const done = storage.hasChallenge(challenge.id);
       this.pauseChallengeRows.add([
         this.add.image(cx, y, card),
-        text(this, cx - 184, y - 14, challenge.text, 18, COLORS.text).setOrigin(0, 0.5),
-        text(this, cx - 184, y + 16, done ? 'Star already earned' : needsWin(challenge) ? 'Requires victory' : 'Progress this run',
-          14, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5),
-        text(this, cx + 184, y + 16, done ? '\u2713 Done' : challengeProgress(challenge, this.gs.runStats),
-          16, done ? COLORS.green : COLORS.gold).setOrigin(1, 0.5),
+        text(this, cx - 184, y - 15, challenge.text, 20, COLORS.text).setOrigin(0, 0.5),
+        text(this, cx - 184, y + 17, done ? 'Star already earned' : needsWin(challenge) ? 'Requires victory' : 'Progress this run',
+          18, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5),
+        text(this, cx + 184, y + 17, done ? '\u2713 Done' : challengeProgress(challenge, this.gs.runStats),
+          18, done ? COLORS.green : COLORS.gold).setOrigin(1, 0.5),
       ]);
     });
   }
@@ -530,8 +534,8 @@ export class UIScene extends Phaser.Scene {
     if (show) {
       this.updatePauseSound();
       this.pauseContext.setText(`SECTOR ${String(this.gs.mapIndex + 1).padStart(2, '0')}  /  ${this.gs.map.name.toUpperCase()}${this.gs.endless ? '  /  ENDLESS' : ''}`)
-        .setFontSize(13);
-      if (this.pauseContext.width > 408) this.pauseContext.setFontSize(11);
+        .setFontSize(16);
+      if (this.pauseContext.width > 408) this.pauseContext.setFontSize(14);
       this.pauseWave.setText(this.gs.endless ? `${this.gs.waves.displayNumber}`
         : `${this.gs.waves.displayNumber} / ${this.gs.waves.total}`);
       this.pauseReactor.setText(`${Math.max(0, this.gs.hp)} / ${this.gs.maxHp}`);

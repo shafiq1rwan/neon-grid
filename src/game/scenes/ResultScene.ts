@@ -72,8 +72,8 @@ export class ResultScene extends Phaser.Scene {
     const root = this.resultPanel(py, panelH, accent);
     const context = text(this, cx, py + 30,
       `SECTOR ${String(data.mapIndex + 1).padStart(2, '0')}  /  ${map.name.toUpperCase()}${endless ? '  /  ENDLESS' : ''}`,
-      14, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5);
-    if (context.width > 464) context.setFontSize(12);
+      16, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5);
+    if (context.width > 464) context.setFontSize(14);
     root.add(context);
     const title = text(this, cx, py + 72,
       endless ? (endless.newBest ? 'NEW BEST!' : 'RUN OVER')
@@ -88,16 +88,16 @@ export class ResultScene extends Phaser.Scene {
     if (victory) {
       this.ratingStars(root, cx, py + 148, data.stars);
       if (data.stars === 3) root.add(this.perfectStamp(cx, py + 196, 1100));
-      else root.add(text(this, cx, py + 196, `${data.stars} / 3 STARS`, 16, COLORS.gold,
+      else root.add(text(this, cx, py + 196, `${data.stars} / 3 STARS`, 18, COLORS.gold,
         { letterSpacing: 2 }).setOrigin(0.5));
     } else {
-      root.add(text(this, cx, py + 112, 'WAVE REACHED', 14, COLORS.textDim,
+      root.add(text(this, cx, py + 112, 'WAVE REACHED', 16, COLORS.textDim,
         { letterSpacing: 2 }).setOrigin(0.5));
       root.add(text(this, cx, py + 154, String(endless?.reached ?? data.wave).padStart(2, '0'),
         64, COLORS.text).setOrigin(0.5));
       root.add(text(this, cx, py + 198,
         endless ? `PERSONAL BEST  /  ${endless.best}` : `OF ${data.totalWaves} WAVES`,
-        14, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5));
+        16, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5));
     }
 
     const newChallenges = data.challenges.filter((c) => c.isNew).length;
@@ -107,7 +107,7 @@ export class ResultScene extends Phaser.Scene {
       : endless ? 'Push further on your next run.'
         : campaignDone ? 'All sectors secured. Keep the streak going.'
           : victory ? `Sector ${data.mapIndex + 2} unlocked` : 'Rebuild. Come back stronger.';
-    root.add(text(this, cx, py + 226, caption, 17, reward > 0 ? COLORS.gold : COLORS.textDim,
+    root.add(text(this, cx, py + 227, caption, 20, reward > 0 ? COLORS.gold : COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5));
 
     // Only the two most useful numbers stay in the summary.
@@ -122,10 +122,10 @@ export class ResultScene extends Phaser.Scene {
     root.add(kills);
     root.add(text(this, cx + 116, py + 283,
       victory ? `${data.hp} / ${data.maxHp}` : this.runTime(data.time), 25, COLORS.text).setOrigin(0.5));
-    root.add(text(this, cx - 116, py + 310, 'MACHINES DESTROYED', 12, COLORS.textDim,
+    root.add(text(this, cx - 116, py + 312, 'MACHINES DESTROYED', 15, COLORS.textDim,
       { letterSpacing: 1 }).setOrigin(0.5));
-    root.add(text(this, cx + 116, py + 310, victory ? 'REACTOR HP' : 'TIME SURVIVED',
-      12, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5));
+    root.add(text(this, cx + 116, py + 312, victory ? 'REACTOR HP' : 'TIME SURVIVED',
+      15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5));
     if (celebrate && data.kills > 0) {
       kills.setText('0');
       this.tweens.addCounter({
@@ -148,7 +148,7 @@ export class ResultScene extends Phaser.Scene {
       revive.label?.setX(16);
       revive.add(this.add.image(-76, 0, this.adIcon()).setScale(1 / RES));
       root.add(revive);
-      root.add(text(this, cx + 122, actionY + 49, 'Watch an ad', 14, COLORS.textDim,
+      root.add(text(this, cx + 122, actionY + 49, 'Watch an ad', 17, COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0.5));
     } else if (hasNext && offerEndless) {
       // v1.2.3 fit test: this button started most Endless runs (the longest sessions), so it stays on the main screen
@@ -382,7 +382,7 @@ export class ResultScene extends Phaser.Scene {
   private quietAction(x: number, y: number, width: number, label: string, onClick: () => void,
     color: number = COLORS.textDim): Phaser.GameObjects.Container {
     const link = this.add.container(x, y);
-    const labelText = text(this, 0, 0, label, 16, color, { fontStyle: 'normal' }).setOrigin(0.5);
+    const labelText = text(this, 0, 0, label, 22, color, { fontStyle: '600' }).setOrigin(0.5);
     const hit = this.add.zone(0, 0, width, 48).setInteractive({ useHandCursor: true });
     let pressed = false;
     hit.on('pointerdown', () => { pressed = true; });
@@ -409,7 +409,7 @@ export class ResultScene extends Phaser.Scene {
     root.add(text(this, cx - 232, py + 43, 'RUN DETAILS', 28, COLORS.text).setOrigin(0, 0.5));
     root.add(this.quietAction(cx + 190, py + 43, 84, 'Back', onBack));
     root.add(text(this, cx - 232, py + 78,
-      `${MAPS[data.mapIndex].name}${data.endless ? ' / Endless' : ''}`, 16, COLORS.textDim,
+      `${MAPS[data.mapIndex].name}${data.endless ? ' / Endless' : ''}`, 19, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0, 0.5));
     const rows: [string, string][] = [
       ['Waves survived', data.endless ? `${Math.max(0, data.endless.reached - 1)}`
@@ -420,24 +420,24 @@ export class ResultScene extends Phaser.Scene {
       ['Time', this.runTime(data.time)],
     ];
     rows.forEach(([label, value], i) => {
-      const y = py + 125 + i * 32;
-      root.add(text(this, cx - 232, y, label, 17, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5));
-      root.add(text(this, cx + 232, y, value, 18, COLORS.text).setOrigin(1, 0.5));
+      const y = py + 124 + i * 34;
+      root.add(text(this, cx - 232, y, label, 20, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5));
+      root.add(text(this, cx + 232, y, value, 20, COLORS.text).setOrigin(1, 0.5));
     });
     root.add(this.add.rectangle(cx, py + 282, 464, 1, COLORS.raised));
     root.add(text(this, cx - 232, py + 313, data.endless ? 'MILESTONES' : 'SECTOR CHALLENGES',
-      13, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0, 0.5));
+      15, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0, 0.5));
     if (data.challenges.length === 0) {
       root.add(text(this, cx - 232, py + 352, data.endless ? 'Reach wave 10 to earn your first milestone.' : 'No challenges this run.',
-        16, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5));
+        19, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5));
     }
     data.challenges.forEach((c, i) => {
-      const y = py + 352 + i * 32;
-      root.add(text(this, cx - 232, y, c.met ? '\u2713' : '\u2013', 18, c.met ? COLORS.green : COLORS.textDim).setOrigin(0, 0.5));
-      root.add(text(this, cx - 206, y, c.text, 16, c.met ? COLORS.text : COLORS.textDim,
+      const y = py + 352 + i * 34;
+      root.add(text(this, cx - 232, y, c.met ? '\u2713' : '\u2013', 20, c.met ? COLORS.green : COLORS.textDim).setOrigin(0, 0.5));
+      root.add(text(this, cx - 206, y, c.text, 19, c.met ? COLORS.text : COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0, 0.5));
       root.add(text(this, cx + 232, y, c.isNew ? '+1 \u2605' : c.met ? 'Done' : '',
-        15, c.isNew ? COLORS.gold : COLORS.textDim).setOrigin(1, 0.5));
+        18, c.isNew ? COLORS.gold : COLORS.textDim).setOrigin(1, 0.5));
     });
     if (data.victory) {
       const replay = new NeonButton(this, offerEndless ? cx - 122 : cx, py + 489, offerEndless ? 220 : 464, 56, {

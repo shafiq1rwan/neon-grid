@@ -53,6 +53,9 @@ export class WorkshopScene extends Phaser.Scene {
     this.starting = false;
     this.retryMap = data?.retryMap;
     this.retryEndless = data?.retryEndless ?? false;
+    // Phaser keeps the last start data when a scene is started again without
+    // any, so forget it: opened from the menu, PLAY must not retry an old sector.
+    this.sys.settings.data = {};
     centerCamera(this);
     this.add.image(-VIEW_PAD.x, -VIEW_PAD.y, bgKey(MAPS[0])).setOrigin(0);
     this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, 4720, 0x05080f, 0.82).setOrigin(0);
@@ -63,7 +66,7 @@ export class WorkshopScene extends Phaser.Scene {
     const challengeCount = CHALLENGES.slice(0, MAPS.length).reduce((n, list) => n + list.length, 0);
     text(this, cx, 132,
       `Earn stars by clearing sectors (up to ${MAPS.length * 3}) and completing challenges (${challengeCount}).`,
-      16, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0.5);
+      20, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0.5);
 
     PERKS.forEach((def, i) => this.rows.push(this.createRow(def, cx - ROW_W / 2, 166 + i * (ROW_H + 10))));
 
@@ -98,8 +101,8 @@ export class WorkshopScene extends Phaser.Scene {
     g.fillStyle(def.color, 1);
     g.fillRoundedRect(x + 10, y + 12, 6, ROW_H - 24, 3);
     text(this, x + 34, y + 14, def.name, 22, def.color);
-    const effect = text(this, x + 34, y + 46, '', 16, COLORS.text, { fontStyle: 'normal' });
-    const next = text(this, x + 300, y + 46, '', 16, COLORS.textDim, { fontStyle: 'normal' });
+    const effect = text(this, x + 34, y + 47, '', 20, COLORS.text, { fontStyle: 'normal' });
+    const next = text(this, x + 300, y + 47, '', 20, COLORS.textDim, { fontStyle: 'normal' });
     const pips = this.add.graphics();
     const buy = new NeonButton(this, x + ROW_W - 116, y + ROW_H / 2, 200, 54, {
       label: '', fontSize: 18, color: COLORS.gold,

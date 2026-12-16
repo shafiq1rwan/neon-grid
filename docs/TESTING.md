@@ -42,8 +42,10 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Tutorial (fresh save)
 - [ ] The hand pointer goes "Tap to build" → "Pick a tower" → "Start the wave!", and never blocks taps on anything else.
+- [ ] A fresh save opens straight into Sector 1 after loading (no main menu); the next load shows the menu.
 - [ ] Tapping the beacon at any moment starts wave 1 and removes the hints.
-- [ ] Wave 1 starts within about 6 s of the first tower, or after 25 s if nothing is built.
+- [ ] During the tutorial the beacon says "tap to begin" and wave 1 never starts by itself, even after building a tower. Later runs count down as usual (about 6 s after the first tower, or 25 s).
+- [ ] With Endless unlocked: use ENDLESS, go back, then PLAY shows the sector list, not the Endless picker. The Workshop opened from the menu says PLAY, not "RETRY SECTOR N".
 - [ ] The hints don't come back on the next run.
 
 ### Building and economy

@@ -50,6 +50,9 @@ export class SectorScene extends Phaser.Scene {
   create(data?: { openEndless?: boolean }): void {
     this.starting = false;
     this.picker = null;
+    // Phaser keeps the last start data when a scene is started again without
+    // any, so forget it: a plain PLAY must not reopen the Endless picker.
+    this.sys.settings.data = {};
     centerCamera(this);
     this.add.image(-VIEW_PAD.x, -VIEW_PAD.y, bgKey(MAPS[0])).setOrigin(0);
     this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x05080f, 0.72).setOrigin(0);

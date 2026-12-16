@@ -66,11 +66,11 @@ export class HUD {
       pg.lineBetween(266, 26, 266, 70);
     })).setOrigin(0);
     this.progress = s.add.graphics();
-    const waveLabel = text(s, 40, 30, 'WAVE', 13, COLORS.textDim);
+    const waveLabel = text(s, 40, 28, 'WAVE', 15, COLORS.textDim);
     this.waveText = text(s, 40, 62, '1/10', 25, COLORS.text).setOrigin(0, 0.5);
 
-    const reactorLabel = text(s, 170, 30, 'REACTOR', 13, COLORS.textDim);
-    const creditsLabel = text(s, 298, 30, 'CREDITS', 13, COLORS.textDim);
+    const reactorLabel = text(s, 170, 28, 'REACTOR', 15, COLORS.textDim);
+    const creditsLabel = text(s, 298, 28, 'CREDITS', 15, COLORS.textDim);
     this.heart = s.add.image(180, 66, 'ui_heart').setScale(0.75);
     this.hpText = text(s, 204, 66, '20', 25, COLORS.text).setOrigin(0, 0.5);
     const coin = s.add.image(308, 66, 'ui_coin').setScale(0.75);
@@ -128,11 +128,11 @@ export class HUD {
       rg.strokeCircle(40, 40, 30);
     }));
     this.waveRing = s.add.graphics();
-    this.waveLabel = text(s, 0, 46, 'START', 15, COLORS.text, {
+    this.waveLabel = text(s, 0, 46, 'START', 17, COLORS.text, {
       stroke: '#05080f',
       strokeThickness: 4,
     }).setOrigin(0.5);
-    this.waveSub = text(s, 0, 64, '', 13, COLORS.gold, { stroke: '#05080f', strokeThickness: 4 }).setOrigin(0.5);
+    this.waveSub = text(s, 0, 66, '', 15, COLORS.gold, { stroke: '#05080f', strokeThickness: 4 }).setOrigin(0.5);
     const icon = s.add.image(0, 0, bakeShape(s, 'hud_chevrons', 64, 64, (ig) => {
       ig.translateCanvas(32, 32);
       Icons.chevrons(ig, COLORS.red);

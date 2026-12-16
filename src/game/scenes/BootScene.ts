@@ -7,6 +7,7 @@ import { generateEnemyTextures } from '../rendering/EnemyRenderer';
 import { ensureMapBackground, generateSharedEnvironment } from '../rendering/EnvironmentRenderer';
 import { generateTowerTextures } from '../rendering/TowerRenderer';
 import { PathData } from '../utils/MathUtils';
+import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
 import { text } from '../ui/widgets';
 
@@ -35,7 +36,10 @@ export class BootScene extends Phaser.Scene {
       // Only sector 1 is baked up front (menu + first game); later sectors bake on demand.
       ensureMapBackground(this, first, first.paths.map((lane) => new PathData(lane, first.cornerRadius)));
       platform.gameLoadingFinished();
-      this.scene.start(SCENES.menu);
+      // First-time players skip the menu and start playing as soon as loading
+      // ends (CrazyGames Full Launch request); returning players get the menu.
+      if (storage.data.plays === 0) this.scene.start(SCENES.game, { mapIndex: 0 });
+      else this.scene.start(SCENES.menu);
     });
   }
 }

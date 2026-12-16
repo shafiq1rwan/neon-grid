@@ -9,6 +9,15 @@ CrazyGames Full Launch (their 2026-12-04 review: "Full Launch changes required")
 - **CrazyGames ad rules:** no midgame ad until the player has had 60 s of gameplay in the session (a new player's first PLAY no longer shows one), and no midgame on a break that offered Revive (Retry beside Revive, the Workshop retry, or Retry after a revive). Poki is unchanged.
 - **CrazyGames saves go through the SDK Data module** ("Progress Save", required for Full Launch). A returning player's local save is copied in once.
 
+CrazyGames' second Full Launch review (2026-12-16):
+
+- **First-time players skip the main menu:** the game opens straight into Sector 1 as soon as loading ends. Returning players (any earlier run) get the menu as before.
+- **During the tutorial, wave 1 waits for the player:** the START beacon shows "tap to begin" and has no countdown until it is tapped (or Space is pressed). After the tutorial, the countdown works as before.
+- **Bigger text on small screens:** pause menu, Challenges, result screen, Run details, build drawer roles (desktop layout), Workshop descriptions, the HUD's WAVE / REACTOR / CREDITS labels and the START beacon. Quiet links (Sound, Challenges, Restart, Main menu, Menu, Run details, Workshop, Back) are 22 px semibold instead of 16 px.
+
+### Fixed
+- **PLAY opened the Endless map picker** after the player had used the menu's ENDLESS button once. Phaser keeps a scene's last start data when it is started again without any, so `openEndless` stuck. The same bug made the Workshop opened from the menu show "RETRY SECTOR N" from an earlier result screen. Both scenes now forget their start data once read.
+
 ## 1.2.5 — 2026-10-28
 
 Early-game hook. In the v1.2.3 / v1.2.4 player fit tests (6m 47s / 6m 32s), about 38% of players stopped before wave 6 of Sector 1 without losing: nothing to do between waves.

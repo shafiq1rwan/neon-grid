@@ -40,7 +40,17 @@ CrazyGames replied on 2026-12-04 with "Full Launch changes required": follow the
 - ✅ No midgame before 60 s of gameplay, and none on a break that offered Revive (see the adapter table).
 - ✅ Progress Save through the Data module. **Select "Progress Save" in the submission form**: without it the Data module is disabled.
 - ⏳ Readable UI at all their test sizes (907×510, 1216×684, 1077×606, 821×462 windowed; 1366×768, 1920×1080, 1536×864, 1280×720 fullscreen; 800×450 mobile; 1080×607 tablet). At 800×450 the 1280×720 layout shows at 62.5%, so 12–14 px labels land at about 7.5–9 px.
+- ✅ Readable UI at all their test sizes: see the second review below.
 - Optional: `game.happytime()` for big moments (e.g. finishing the campaign); visual polish; avoid Escape as a key (it also leaves fullscreen; P pauses too).
+
+### Second review (2026-12-16)
+
+After the Full Launch build was uploaded, CrazyGames asked for:
+
+1. ✅ **First-time players go straight into gameplay**, not the main menu. `BootScene` starts Sector 1 when the save has no runs (`plays === 0`); returning players get the menu. During that first tutorial, wave 1 must not start by itself: the tutorial sets `waves.hold`, so the START beacon shows "tap to begin" until tapped.
+2. ✅ **Bigger text** on small frames and Chromebooks: pause menu links and labels, Challenges subtitles, result screen caption / stat labels / footer links / "Watch an ad", Run details, build drawer roles, Workshop descriptions. Checked at 800×450 and 1077×606.
+3. ✅ **PLAY opened the Endless map picker** once Endless had been used: Phaser reuses a scene's last start data when none is passed, so `SectorScene` and `WorkshopScene` now clear `sys.settings.data` after reading it.
+4. Optional: more rewarded ads, e.g. extra credits during a run, or a power-up that wipes out the enemies on screen when the reactor is in danger. Not done yet.
 
 ## Submission notes
 

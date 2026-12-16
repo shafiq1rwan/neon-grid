@@ -259,13 +259,13 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 
 ### Tutorial (first run, Sector 1 only; never blocks)
 
-Playtests showed players want to start immediately, so the tutorial is hints only: a bouncing hand pointer, a tap ripple and 2–3 big words. It doesn't pause anything and has no text boxes, buttons or Skip.
+Playtests showed players want to start immediately, so the tutorial is hints only: a bouncing hand pointer, a tap ripple and 2–3 big words. It doesn't pause anything and has no text boxes, buttons or Skip. First-time players (no runs saved) skip the main menu: the game opens straight into Sector 1.
 
 1. Hand on a platform: **"Tap to build"**.
 2. Hand on the Pulse card: **"Pick a tower"**. If the menu is closed without building, it goes back to step 1.
 3. Hand on the beacon: **"Start the wave!"**
 
-The hints disappear (and the tutorial counts as done) as soon as wave 1 starts, whether from the beacon, the countdown or the Space key. The beacon always works. Wave 1 starts at most 6 seconds after the first tower is built.
+The hints disappear (and the tutorial counts as done) as soon as wave 1 starts, from the beacon or the Space key. The beacon always works. While the tutorial runs, wave 1 never starts by itself: the beacon shows "tap to begin" with no countdown (a CrazyGames request). Without the tutorial, wave 1 starts at most 6 seconds after the first tower is built.
 
 ### Supply drops (v1.2.5)
 
