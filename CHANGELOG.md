@@ -15,6 +15,9 @@ CrazyGames' second Full Launch review (2026-12-16):
 - **During the tutorial, wave 1 waits for the player:** the START beacon shows "tap to begin" and has no countdown until it is tapped (or Space is pressed). After the tutorial, the countdown works as before.
 - **Bigger text on small screens:** pause menu, Challenges, result screen, Run details, build drawer roles (desktop layout), Workshop descriptions, the HUD's WAVE / REACTOR / CREDITS labels and the START beacon. Quiet links (Sound, Challenges, Restart, Main menu, Menu, Run details, Workshop, Back) are 22 px semibold instead of 16 px.
 
+### Added
+- **Rewarded credit boost** (CrazyGames' optional suggestion): a gold button with the video icon, under the top-right buttons, offers `+N` credits for watching an ad. N = 100 + 10 × the current wave (110 after wave 1). It shows only once a wave has finished spawning (the lull before the next wave), never before wave 1, during a hack lock, with a drawer open or while paused, and at most once per run (`AD_BOOST` in config.ts). The world freezes while the ad plays and the credits come only if it finished. Hidden when rewarded ads are unavailable (adblock, ads off).
+
 ### Fixed
 - **PLAY opened the Endless map picker** after the player had used the menu's ENDLESS button once. Phaser keeps a scene's last start data when it is started again without any, so `openEndless` stuck. The same bug made the Workshop opened from the menu show "RETRY SECTOR N" from an earlier result screen. Both scenes now forget their start data once read.
 

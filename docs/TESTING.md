@@ -45,6 +45,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] A fresh save opens straight into Sector 1 after loading (no main menu); the next load shows the menu.
 - [ ] Tapping the beacon at any moment starts wave 1 and removes the hints.
 - [ ] During the tutorial the beacon says "tap to begin" and wave 1 never starts by itself, even after building a tower. Later runs count down as usual (about 6 s after the first tower, or 25 s).
+- [ ] Credit boost: after wave 1 finishes spawning, a gold "+110" button with a video icon appears top right (hidden while a drawer is open). Watching the ad freezes the world, then adds the credits; closing it early adds nothing. It doesn't come back later in the run, and it never covers Sector 4's top-right platform.
 - [ ] With Endless unlocked: use ENDLESS, go back, then PLAY shows the sector list, not the Endless picker. The Workshop opened from the menu says PLAY, not "RETRY SECTOR N".
 - [ ] The hints don't come back on the next run.
 

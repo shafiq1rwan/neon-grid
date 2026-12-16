@@ -5,6 +5,7 @@ import type { GameScene } from '../scenes/GameScene';
 import { sfx } from '../audio/SoundSystem';
 import { fullscreen } from '../utils/Fullscreen';
 import { Icons, NeonButton, bakeShape, drawPanel, text } from './widgets';
+import { AD_ICON_RES, adIcon } from './AdIcon';
 
 /** Always-visible heads-up display: wave, reactor HP, credits and controls. */
 export class HUD {
@@ -16,6 +17,10 @@ export class HUD {
   private readonly speedBtn: NeonButton;
   private readonly muteBtn: NeonButton;
   private readonly fullBtn: NeonButton | null = null;
+  /** Opt-in rewarded ad for credits, under the top-right buttons. */
+  private readonly boostBtn: NeonButton;
+  private readonly boostCoin: Phaser.GameObjects.Image;
+  private shownBoost = -1;
   readonly pauseBtn: NeonButton;
   private readonly waveBtn: Phaser.GameObjects.Container;
   private readonly waveRing: Phaser.GameObjects.Graphics;
@@ -53,6 +58,7 @@ export class HUD {
       onMute: () => void;
       onCallWave: () => void;
       onHackTip: () => void;
+      onBoost: () => void;
     },
   ) {
     const s = scene;
@@ -113,6 +119,20 @@ export class HUD {
       });
       this.right.add(this.fullBtn);
     }
+
+    // Rewarded credits: video icon (portal rule for rewarded buttons), gold, not green
+    // right-aligned with the pause button, clear of Sector 4's platform at (1040, 150)
+    this.boostBtn = new NeonButton(s, GAME_WIDTH - 108, 130, 176, 56, {
+      label: '', fontSize: 22, color: COLORS.gold,
+      panelStyle: { corners: false, glow: false, radius: 12 },
+      onClick: handlers.onBoost,
+    });
+    this.boostBtn.add(s.add.image(-62, 0, adIcon(s)).setScale(1 / AD_ICON_RES));
+    this.boostCoin = s.add.image(0, 0, 'ui_coin').setScale(0.7);
+    this.boostBtn.add(this.boostCoin);
+    this.boostBtn.label?.setColor(css(COLORS.gold));
+    this.boostBtn.setVisible(false);
+    this.right.add(this.boostBtn);
 
     // "call next wave" beacon near the road entrance
     const wp = game.map.waveButton;
@@ -288,6 +308,28 @@ export class HUD {
       this.shownFull = fullscreen.active;
       this.fullBtn.setIcon(fullscreen.active ? Icons.collapse : Icons.expand);
     }
+    // rewarded credit boost: only in a lull between waves, never over an open drawer
+    const boost = game.boostOffered && game.selection.kind === 'none' ? game.boostAmount : 0;
+    if (boost !== this.shownBoost) {
+      const appearing = this.shownBoost <= 0 && boost > 0;
+      this.shownBoost = boost;
+      this.boostBtn.setVisible(boost > 0);
+      if (boost > 0) {
+        const label = this.boostBtn.label!;
+        label.setText(`+${boost}`);
+        // centre "+150 (coin)" in the space right of the video icon
+        const groupW = label.width + 6 + 22;
+        const left = -36 + (36 + 78 - groupW) / 2;
+        label.setX(left + label.width / 2);
+        this.boostCoin.setX(left + label.width + 6 + 11);
+      }
+      if (appearing) {
+        this.scene.tweens.killTweensOf(this.boostBtn);
+        this.boostBtn.setScale(0.6);
+        this.scene.tweens.add({ targets: this.boostBtn, scale: 1, duration: 260, ease: 'Back.easeOut' });
+      }
+    }
+
     const muted = sfx.isMuted();
     if (muted !== this.shownMuted) {
       this.shownMuted = muted;

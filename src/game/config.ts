@@ -60,6 +60,16 @@ export const ECONOMY = {
   startingHp: 20,
 } as const;
 
+/**
+ * Opt-in rewarded ad during a run (HUD button, shown once a wave has finished
+ * spawning): credits = base + perWave × the wave number. Offered once per run.
+ */
+export const AD_BOOST = {
+  base: 100,
+  perWave: 10,
+  perRun: 1,
+} as const;
+
 export const WAVE_TIMING = {
   /** Seconds before the first wave starts automatically. */
   firstWaveCountdown: 25,

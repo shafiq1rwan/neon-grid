@@ -20,7 +20,7 @@ Neon Wasteland was declined by Poki on 2026-11-26 after its web fit test (10:07 
 | `gameplayStart()` / `gameplayStop()` | `game.gameplayStart()` / `gameplayStop()` (Basic Launch needs `gameplayStart`). |
 | `commercialBreak()` | `ad.requestAd('midgame')` when ads are on. Skipped until the player has had 60 s of gameplay this session (no ad before real play, so a new player's first PLAY has none), and skipped once after a Revive offer (see below). The SDK itself also caps midgames at one per 3 minutes. |
 | `rewardedOffered()` | Called when the result screen shows Revive. CrazyGames allows either a midgame on restart or a rewarded "keep playing" on the same break, not both, so the next midgame (Retry, Workshop retry, Retry after a revive) is skipped. |
-| `rewardedBreak()` | `ad.requestAd('rewarded')`. The reward is granted only on `adFinished`. |
+| `rewardedBreak()` | `ad.requestAd('rewarded')`. The reward is granted only on `adFinished`. Used by Revive and the in-run credit boost (the GameScene is paused while it plays, then `gameplayStart()` again). |
 | Audio | Muted on `adStarted`, not on request. `game.settings.muteAudio` and its change listener override the in-game sound toggle (`sfx.setHostMuted`). |
 | `measure()` | No-op. CrazyGames has no Game Events equivalent. |
 | `saveStore` | `SDK.data` (Data module). `main.ts` calls `storage.usePortalStore()` after `init()`, so progress is saved through CrazyGames, not the game's own localStorage key. A returning player's local save is copied in once when the store is empty. If the SDK only finishes after the 3 s timeout, that session keeps the local save. |
@@ -50,7 +50,7 @@ After the Full Launch build was uploaded, CrazyGames asked for:
 1. ✅ **First-time players go straight into gameplay**, not the main menu. `BootScene` starts Sector 1 when the save has no runs (`plays === 0`); returning players get the menu. During that first tutorial, wave 1 must not start by itself: the tutorial sets `waves.hold`, so the START beacon shows "tap to begin" until tapped.
 2. ✅ **Bigger text** on small frames and Chromebooks: pause menu links and labels, Challenges subtitles, result screen caption / stat labels / footer links / "Watch an ad", Run details, build drawer roles, Workshop descriptions. Checked at 800×450 and 1077×606.
 3. ✅ **PLAY opened the Endless map picker** once Endless had been used: Phaser reuses a scene's last start data when none is passed, so `SectorScene` and `WorkshopScene` now clear `sys.settings.data` after reading it.
-4. Optional: more rewarded ads, e.g. extra credits during a run, or a power-up that wipes out the enemies on screen when the reactor is in danger. Not done yet.
+4. ✅ Optional, more rewarded ads: a **credit boost** button (video icon, `+N` credits) in the lull after each wave finishes spawning, once per run (`GameScene.boostOffered` / `claimBoost()`, `AD_BOOST` in config.ts). It doesn't call `rewardedOffered()`, so it never skips a midgame. Their other idea, a power-up that wipes out the enemies on screen, was left out: it would be an ad offer in the middle of a fight and would undercut hacking.
 
 ## Submission notes
 

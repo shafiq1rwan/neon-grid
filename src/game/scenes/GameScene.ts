@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, DEPTH, ECONOMY, SCENES, VIEW_PAD, WAVE_TIMING } from '../config';
+import { AD_BOOST, COLORS, DEPTH, ECONOMY, SCENES, VIEW_PAD, WAVE_TIMING } from '../config';
 import { MAPS, type MapDef } from '../data/maps';
 import { densify } from '../data/waves';
 import { challengeMet, challengesFor, emptyRunStats, needsWin, type RunStats } from '../data/challenges';
@@ -103,6 +103,9 @@ export class GameScene extends Phaser.Scene {
   revived = false;
   playTime = 0;
   selection: Selection = { kind: 'none' };
+  /** Rewarded credit boosts taken this run, and whether one's ad is playing. */
+  boostsUsed = 0;
+  boostPending = false;
 
   private hints: Phaser.GameObjects.Image[] = [];
   private rangeGfx!: Phaser.GameObjects.Graphics;
@@ -166,6 +169,8 @@ export class GameScene extends Phaser.Scene {
     this.victory = false;
     this.isPaused = false;
     this.revived = false;
+    this.boostsUsed = 0;
+    this.boostPending = false;
     this.playTime = 0;
     this.elapsed = 0;
     this.reactorFlash = 0;
@@ -569,6 +574,45 @@ export class GameScene extends Phaser.Scene {
     this.scene.resume();
     platform.gameplayStart();
     this.events.emit(GameEvents.resumed);
+  }
+
+  /** Credits the rewarded boost pays right now. */
+  get boostAmount(): number {
+    return AD_BOOST.base + AD_BOOST.perWave * this.waves.displayNumber;
+  }
+
+  /**
+   * The opt-in "watch an ad for credits" offer: once a wave has finished
+   * spawning (a lull, not the opening rush), once per run.
+   */
+  get boostOffered(): boolean {
+    return !this.over && !this.isPaused && !this.boostPending && this.boostsUsed < AD_BOOST.perRun
+      && this.waves.state === 'waiting' && !this.hack.locking && platform.rewardedAvailable;
+  }
+
+  /** Play the rewarded ad with the world frozen; credits only if it finished. */
+  async claimBoost(): Promise<boolean> {
+    if (!this.boostOffered) return false;
+    this.boostPending = true;
+    this.deselect();
+    this.scene.pause();
+    const ok = await platform.rewardedBreak();
+    this.boostPending = false;
+    if (!this.sys.isActive() && !this.sys.isPaused()) return false; // the scene was left meanwhile
+    // the tab may have been hidden during the ad, which opens the pause menu: leave it paused then
+    if (!this.isPaused) {
+      this.scene.resume();
+      platform.gameplayStart();
+    }
+    if (!ok) return false;
+    this.boostsUsed++;
+    const amount = this.boostAmount;
+    this.economy.earn(amount);
+    sfx.play('coin');
+    const { x, y } = this.map.reactor;
+    this.effects.popup(x, y - 60, `+${amount}`);
+    for (let i = 0; i < 6; i++) this.events.emit(GameEvents.coins, x + (i - 2.5) * 16, y - 40);
+    return true;
   }
 
   /** Rewarded continue after defeat: restore some HP and clear the field. */

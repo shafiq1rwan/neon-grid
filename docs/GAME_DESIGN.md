@@ -308,7 +308,7 @@ Unlocks once Sector 1 is cleared. It is reached from the **ENDLESS** strip under
 - **Per-map difficulty** (map geometry differs): Sector 1 map 1.0, Sector 2 1.1, Sector 3 1.6, Sector 4 1.3. Start credits: at least 400.
 - **Rewards:** best wave per map is saved and shown (sector select, picker, menu). One Workshop star each when the best run on any map reaches waves **10, 20 and 30** (3 stars, so 23 stars in total with sectors and challenges). Workshop perks apply in Endless too.
 - **Result screen:** "NEW BEST!" or "RUN OVER", wave reached and personal best, machines destroyed, time survived, and a short summary of new milestone stars. Run details holds the milestone breakdown. RETRY restarts Endless on the same map; the Workshop offers RETRY ENDLESS.
-- **Ads:** as everywhere: a commercial break when a run starts or restarts, the opt-in revive after a loss, never mid-run. No tutorial, challenges or build nudge in Endless.
+- **Ads:** as everywhere: a commercial break when a run starts or restarts, the opt-in revive after a loss and the opt-in credit boost; no forced ad mid-run. No tutorial, challenges or build nudge in Endless.
 
 ### Challenges (v1.2.0)
 
@@ -324,6 +324,7 @@ Each sector has two optional challenges (`data/challenges.ts`), each worth one W
 Skill challenges (hacks, perfect hacks, combos, early calls) count even when the run is lost, so first-time players who lose Sector 1 still earn stars to spend. *(win)* challenges need a victory. "Calling early" means starting a wave from the beacon or Space while the next-wave countdown is running (not before wave 1).
 - **Victory screen:** NEXT SECTOR (with a commercial break), REPLAY or MENU. Clearing the last sector (Sector 4) shows CAMPAIGN COMPLETE.
 - **Revive after defeat:** once per run, an optional rewarded ad gives +10 reactor HP and clears the field.
+- **Credit boost:** once per run, after a wave has finished spawning, a gold button with a video icon offers 100 + 10 × wave credits for an optional rewarded ad. The world is frozen while the ad plays. Campaign and Endless.
 
 ## Art direction
 

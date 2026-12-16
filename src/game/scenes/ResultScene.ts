@@ -6,6 +6,7 @@ import { platform } from '../platform';
 import { storage } from '../utils/Storage';
 import { sfx } from '../audio/SoundSystem';
 import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
+import { AD_ICON_RES, adIcon } from '../ui/AdIcon';
 import { bakeTexture, glow, noGlow, type Ctx } from '../rendering/CanvasKit';
 import { centerCamera, viewBounds } from '../utils/View';
 import type { GameScene, ResultData } from './GameScene';
@@ -146,7 +147,7 @@ export class ResultScene extends Phaser.Scene {
       });
       // Poki rule: the rewarded button shows a video icon (drawn to match the neon style)
       revive.label?.setX(16);
-      revive.add(this.add.image(-76, 0, this.adIcon()).setScale(1 / RES));
+      revive.add(this.add.image(-76, 0, adIcon(this)).setScale(1 / AD_ICON_RES));
       root.add(revive);
       root.add(text(this, cx + 122, actionY + 49, 'Watch an ad', 17, COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0.5));
@@ -231,57 +232,6 @@ export class ResultScene extends Phaser.Scene {
     fx.title.setX(GAME_WIDTH / 2 + (glitching ? (Math.random() - 0.5) * amp : 0));
     // the letters briefly flicker during a glitch
     fx.title.setAlpha(glitching && Math.random() < 0.25 ? 0.4 : 1);
-  }
-
-  /** Neon "watch a video" clapperboard (baked once). */
-  private adIcon(): string {
-    const key = 'ui_ad_video';
-    if (!this.textures.exists(key)) {
-      bakeTexture(this, key, 40 * RES, 36 * RES, (ctx) => {
-        ctx.scale(RES, RES);
-        ctx.lineJoin = 'round';
-        const gold = css(COLORS.gold);
-        glow(ctx, COLORS.gold, 6);
-        // board
-        ctx.fillStyle = '#1a2338';
-        ctx.strokeStyle = gold;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.roundRect(5, 13, 30, 19, 3);
-        ctx.fill();
-        ctx.stroke();
-        // clapper with stripes
-        ctx.beginPath();
-        ctx.moveTo(5, 11);
-        ctx.lineTo(33, 4);
-        ctx.lineTo(34.5, 9.5);
-        ctx.lineTo(6.5, 16);
-        ctx.closePath();
-        ctx.fillStyle = gold;
-        ctx.fill();
-        noGlow(ctx);
-        ctx.fillStyle = '#1a2338';
-        for (let i = 0; i < 3; i++) {
-          const sx = 11 + i * 7.5;
-          ctx.beginPath();
-          ctx.moveTo(sx, 10.2 - i * 1.85);
-          ctx.lineTo(sx + 3.5, 9.3 - i * 1.85);
-          ctx.lineTo(sx + 1.5, 13.6 - i * 1.85);
-          ctx.lineTo(sx - 2, 14.5 - i * 1.85);
-          ctx.closePath();
-          ctx.fill();
-        }
-        // play triangle
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(17, 17.5);
-        ctx.lineTo(25.5, 22.5);
-        ctx.lineTo(17, 27.5);
-        ctx.closePath();
-        ctx.fill();
-      });
-    }
-    return key;
   }
 
   private resultPanel(y: number, height: number, accent: number): Phaser.GameObjects.Container {

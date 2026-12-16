@@ -79,6 +79,7 @@ export class UIScene extends Phaser.Scene {
       onMute: () => this.toggleMute(),
       onCallWave: () => this.callWave(),
       onHackTip: () => this.toast('TAP A MACHINE ON THE ROAD TO HACK IT', false),
+      onBoost: () => void this.gs.claimBoost(),
     });
 
     this.menu = new TowerMenu(
