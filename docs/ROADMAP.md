@@ -1,0 +1,187 @@
+# Roadmap
+
+The content plan after CrazyGames Full Launch. Drafted 2026-12-16, while the Full Launch build (commit `7f30249`) is under review. Nothing here ships until that build is approved; don't change the reviewed build.
+
+**Why these updates:**
+- Players asked for more: *"add more bosses and levels … Idea for new turret: Flaming ballista"* (Poki web fit test comment, 2026-11).
+- 13% of Sector 1 starters finish all four sectors and then move to Endless.
+- Christmas and winter are close, and a neon city under snow fits the theme without a reskin.
+- Players love collecting, and owning things others don't have, to show off. The game's own hook for that is hacking: "hack to collect".
+
+## Principles
+
+- **Winter, not Christmas.** The season look runs by date from about 1 Dec to 15 Feb, so it's still worth shipping if approval comes late. Holiday-only touches (gift caches) end around 6 Jan.
+- **Gameplay weather stays out of the campaign.** Campaign balance is tuned with the bot (see [BALANCING.md](BALANCING.md)). Weather that changes stats goes into Endless, where variety matters more than exact tuning.
+- **One balance risk per update.** A new tower, a boss and an item economy each change balance, so they ship in separate updates, each followed by a balance-bot run.
+- **Data, not code paths.** New maps, enemies and towers go in `src/game/data/` (see [ARCHITECTURE.md](ARCHITECTURE.md), "how to add towers, enemies and maps").
+- **Ads keep the current rules.** Opt-in rewarded ads only (CLAUDE.md), and never a forced ad during combat.
+- **Collectibles are cosmetic and earned.** Nothing collected makes a tower stronger, and nothing rare can be bought or watched for directly. Rarity comes from drop rates and time limits; there is no server, so there's no trading and no "only 100 exist".
+
+## Timeline
+
+| Update | Target | Contents | Status |
+|---|---|---|---|
+| **v1.2.6** | Right after Full Launch approval | Rewarded credit boost | ✅ Done (commit `4e99782`), not uploaded |
+| **v1.3 "Winter Protocol"** | Before 24 Dec; New Year at the latest | Snow and frost by date, gift caches, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | Planned |
+| **v1.4 "Thermite"** | January | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
+| **v1.5 "Arsenal"** | Late January / February | Usable items; weather forecasts in Endless | Planned |
+| **v1.6 "Archive"** | February / March | Glitched machines, the Archive collection, tower and reactor skins, collection card | Planned |
+
+To check with CrazyGames before v1.3:
+
+- Do updates go through QA again, and how long does it take? If it takes several days, v1.3 must be ready by about 20 Dec to be live for Christmas.
+- Can the listing carry a winter or Christmas tag for the season?
+
+To check before v1.6: may a game offer an image to save or share (the collection card), or only to save?
+
+## v1.2.6: credit boost
+
+Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
+
+- It shows in the lull after a wave finishes spawning, at most once per run (`AD_BOOST` in config.ts).
+- Upload it as an update once Full Launch is approved. Update note: "Added an optional rewarded ad between waves that gives bonus credits, once per run."
+
+## v1.3 "Winter Protocol"
+
+**Season look (cosmetic, by date)**
+
+- **Snow:** falling snow over the battlefield. Use a pooled particle layer or a baked, scrolling snow texture, never per-frame `Graphics` fills (see the performance rules in CLAUDE.md). It must be light enough for phones.
+- **Frost:** frosted road edges, a frost rim on the reactor and platforms, and steam from vents, baked into the background in `BootScene` like the rest of the art.
+- **Menu:** a frosted title. Optional: a quiet wind sound in the synth audio.
+- **Gift caches (holiday only):** supply pods look like glowing gift caches until about 6 Jan.
+- A single season helper (e.g. `utils/Season.ts`) decides what is active by date, and a debug override makes it testable at any time.
+
+**Sector 5 "Frostline"**
+
+- A frozen rail yard: two roads that merge before the reactor. It stays in the campaign after winter (the snow goes, the map stays).
+- Waves 1–12, unlocked by clearing Sector 4.
+- It unlocks no new tower yet (Thermite comes in v1.4), so use the existing six.
+- Endless gets a Frostline map too.
+
+**New enemy: Plow Crawler**
+
+- A heavy machine with a front shield: damage from the front is heavily reduced, damage from the side or behind is full.
+- It rewards towers placed late along the road and gives Missile splash and Laser pierce a new job.
+- Hacking skips it like every machine (`Targeting` already does). A hacked Plow Crawler must never damage the reactor.
+
+**Frostbitten reactor skin (limited, the first collectible)**
+
+- Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026" on it.
+- It plants the "limited, I was there" idea before the full collection arrives in v1.6. Next winter brings a different skin.
+- **Minimal plumbing, reused by v1.6:**
+  - a saved list of owned cosmetics in `SaveData`, which goes through Progress Save so it follows the CrazyGames account;
+  - an equipped reactor skin;
+  - a reactor texture variant baked in `BootScene`;
+  - a way to equip it, e.g. a small toggle in the Workshop.
+
+**Done when:**
+- The balance bot clears Sector 5 with the weak strategies within the target HP band (BALANCING.md).
+- The season switches on and off by date, and the Frostbitten skin can only be earned while it is on.
+- Phones hold their frame rate with snow on.
+- GAME_DESIGN.md has the new stat tables.
+
+## v1.4 "Thermite"
+
+**Thermite Launcher (new tower, unlocked in Sector 5)**
+
+- This is the player's flaming ballista, reskinned for the neon/AI world. It lobs plasma bolts that make machines *overheat*: burn damage over time for a few seconds.
+- No current tower deals damage over time (Pulse, Cannon, Missile, Tesla, Laser, Cryo).
+- **Burn stacks** on dense waves, which makes it the swarm answer.
+- **Thermal shock:** bonus damage when it hits a machine frozen by Cryo. That combo fits the winter update.
+- It needs a new attack kind in `towers.ts` and a burn status on enemies, with no per-frame allocations.
+
+**Frost Drone (new enemy)**
+
+- When it is destroyed near a tower, it chills that tower for a few seconds (lower fire rate).
+- It punishes clumping all towers in one spot.
+
+**Glacier Core (boss, Sector 5 finale)**
+
+- A slow fortress. Halfway along the road it drops an ice wall that blocks shots until destroyed.
+- The same boss, scaled down, can serve as the **mid-sector mini-boss** around wave 5 (old backlog item).
+
+**Done when:**
+- The bot clears Sectors 1–5 with Thermite in the tower set.
+- Burn never ticks on hacked machines.
+
+## v1.5 "Arsenal"
+
+**Usable items**
+
+- **How they're found:** supply pods, some wave-clear rewards and the rewarded ad can give an item instead of credits.
+- **Storage:** up to 3 items, used from a small HUD bar next to the HACK pill.
+- **EMP Burst:** stuns every machine on screen for 3 s.
+- **Repair Kit:** +3 reactor HP (not above max).
+- **Overclock:** every tower fires 2× for 8 s.
+- **Ads:** a rewarded option ("watch an ad, get an EMP") replaces CrazyGames' "wipe out all enemies" idea fairly. The player earns or chooses it; it is never a mid-fight ad offer.
+- **Open questions:**
+  - Do items carry over between runs (saved), or only within a run? Saved items are a stronger reason to return, which matters for Day 1 retention.
+  - Should they be campaign-only, or also usable in Endless?
+
+**Weather forecasts (Endless only)**
+
+Each Endless run rolls a forecast shown before wave 1:
+
+- **Blizzard:** machines 15% slower, tower range 10% shorter.
+- **Ion storm:** Tesla chains one extra target.
+- **Fog:** machines are hidden until they come within a short distance.
+- **Clear:** no change.
+
+## v1.6 "Archive" (collectibles)
+
+Players love collecting and owning things others don't have. Here, collecting runs through **hacking**, the mechanic only this game has: "hack to collect". Everything is cosmetic (see Principles).
+
+**Glitched machines**
+
+- Now and then a machine spawns *glitched*: shimmering, colour-shifted, with its own sound. Start at about 1 in 150.
+- **Hack it before it dies** to capture its **core**. Shoot it down instead and the core is lost.
+- This gives players a reason to watch the road instead of only running at 2x.
+- **Rarer variants:**
+  - **Gold** (about 1 in 1,000);
+  - **boss cores**, only possible on Titan and Glacier Core waves.
+- **Design checks:**
+  - a glitched machine has the same stats as a normal one;
+  - hacking it follows the usual rules (a hacked machine never damages the reactor);
+  - the spawn roll must not allocate in hot loops.
+
+**The Archive (collection screen)**
+
+- A display case with one slot per machine type × variant. Captured cores glow; missing ones show as dark silhouettes.
+- **Rarity tiers:** Common, Rare, Glitched, Gold, Seasonal.
+- A completion percentage on the main menu ("Archive 34%").
+
+**Cosmetics unlocked by cores**
+
+- **Tower skins** (e.g. a holographic Tesla, a gold-plated Cannon), **reactor skins** and **beacon trails**.
+- They show on the battlefield, so they appear in screenshots and gameplay videos people post.
+- Each one is baked in `BootScene` as a texture variant, like the rest of the art. Only equipped skins need to exist on a phone, so bake lazily if memory becomes a concern.
+
+**Seasonal collectibles**
+
+- Each season adds a few cores and skins that can only be earned while it runs, dated on the item (e.g. "Winter 2026"). The v1.3 Frostbitten skin is the first.
+
+**Collection card (show-off)**
+
+- One button makes a neon "ID card" image: the player's CrazyGames username (SDK user module), rarest cores, Archive percentage and best Endless wave.
+- The player can save it, or share it if CrazyGames allows (to check, see Timeline).
+- Using the username here would turn the submission form's "Uses CrazyGames username & avatar" from N/A into Yes.
+
+**Rewarded ads**
+
+- Optional: a **scanner** that makes the next glitched machine more likely for one run.
+- The rare items themselves are never directly for an ad.
+
+**Saving**
+
+- Cores, skins and the equipped choice go in `SaveData` through Progress Save, so the collection follows the player's account across devices.
+
+**Done when:**
+- Glitched machines appear at the intended rates, measured with the balance bot over many runs.
+- The Archive, equipped skins and the collection card work at 800×450.
+- Phones hold their frame rate with skins on.
+
+## Unscheduled
+
+- **Early-game hook:** a visible wave 5 goal and reward, quicker first 3 waves (about 32% of web players pick 2x), an Endless teaser. A quarter of Poki web players left before Sector 1 wave 4 without losing. Fit it into whichever update comes first if CrazyGames' conversion stays low.
+- **Overcharge:** see the STATUS.md backlog.
+- **More bosses** for Sectors 1–4, once the Glacier Core proves the boss framework.

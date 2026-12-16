@@ -39,6 +39,7 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 
 ## Docs
 - `docs/STATUS.md`: start here. Status, Poki progress, backlog, new-PC setup.
+- `docs/ROADMAP.md`: content plan after CrazyGames Full Launch (winter season, Sector 5, Thermite, items, weather, collectibles).
 - `docs/GAME_DESIGN.md`: rules and full stat tables. Update it when data changes.
 - `docs/ARCHITECTURE.md`: scenes, systems, rendering, how to add towers, enemies and maps.
 - `docs/BALANCING.md`: tuning levers and bot validation results.
