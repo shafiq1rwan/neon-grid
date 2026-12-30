@@ -17,6 +17,8 @@ const CORE_W = 120;
 const CORE_H = 44;
 /** Flames sit over the machines but under the towers, so the nozzle stays readable. */
 const FLAME_DEPTH = DEPTH.TOWER - 1;
+/** The nozzle is on top of a tall tower: fire sprayed downwards passes in front of it. */
+const FLAME_FRONT_DEPTH = DEPTH.TOWER + 0.95;
 
 /** Colour of a puff over its life, from the nozzle to the tip. */
 const RAMP_STOPS = [0xbfeaff, 0xfff3c4, 0xffd25a, 0xff9a2a, 0xff5a18, 0xc22a0c, 0x4a0f08];
@@ -99,6 +101,7 @@ export class FlameJet {
   private readonly core: Phaser.GameObjects.Image;
   private readonly pilot: Phaser.GameObjects.Image;
   private time = Math.random() * 10;
+  private front = false;
 
   constructor(scene: Phaser.Scene) {
     this.fan = scene.add.image(0, 0, 'fx_flame_fan').setOrigin(0, 0.5).setDepth(DEPTH.ENEMY_SHADOW - 1)
@@ -121,6 +124,13 @@ export class FlameJet {
     const t = this.time;
     this.pilot.setPosition(x, y).setRotation(t * 5).setScale(0.2 + Math.sin(t * 23) * 0.03 + heat * 0.2);
     const on = heat > 0.12;
+    const front = Math.sin(aim) > 0.1;
+    if (front !== this.front) {
+      this.front = front;
+      const depth = front ? FLAME_FRONT_DEPTH : FLAME_DEPTH;
+      this.core.setDepth(depth);
+      for (const p of this.puffs) p.img.setDepth(depth);
+    }
     this.fan.setVisible(on);
     this.core.setVisible(on);
     if (on) {

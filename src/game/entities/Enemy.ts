@@ -129,6 +129,7 @@ export class Enemy {
       this.rig = new WalkerRig(scene);
       this.aura = scene.add
         .image(0, 0, 'fx_glow')
+        .setDepth(DEPTH.ENEMY - 0.5)
         .setTint(def.color)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setScale((def.radius * 4) / 64)
@@ -142,7 +143,7 @@ export class Enemy {
       this.spawnTimer = def.spawn.interval * 0.6;
       this.hatch = scene.add
         .image(0, 0, 'spawner_hatch')
-        .setDepth(DEPTH.ENEMY + 0.4)
+        .setDepth(DEPTH.ENEMY + 0.5)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setAlpha(0);
     }

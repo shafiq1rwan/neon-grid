@@ -60,7 +60,7 @@ export class TowerSystem {
     this.effects.ring(tower.x, tower.y, 30, 0xffffff, 300);
     this.effects.burst(tower.x, tower.y - 10, c, 20);
     this.effects.flash(tower.x, tower.pivotY, c, 1.6, 260);
-    this.effects.popup(tower.x, tower.y - 40, `LEVEL ${tower.level}`, '#ffffff');
+    this.effects.popup(tower.x, tower.y - 40, `LEVEL ${tower.level}`, 0xffffff);
     this.scene.cameras.main.shake(90, 0.0022);
     sfx.play('upgrade');
   }
@@ -154,15 +154,16 @@ export class TowerSystem {
       case 'bolt':
         t.muzzle(m);
         this.projectiles.fire('bolt', m.x, m.y, t.aim, s.projectileSpeed ?? 600, target, s.damage, t.def);
-        this.effects.flash(m.x, m.y, c, 0.45, 70);
+        this.effects.muzzle(m.x, m.y, t.aim, c, 0.5 + t.level * 0.08);
         t.recoil = 0.35;
         sfx.play('pulse');
         break;
       case 'shell':
         t.muzzle(m, t.level === 3 ? (t.missileSide *= -1) * 7 : 0);
         this.projectiles.fire('shell', m.x, m.y, t.aim, s.projectileSpeed ?? 560, target, s.damage, t.def);
-        this.effects.flash(m.x, m.y, c, 1.1, 120);
-        this.effects.burst(m.x, m.y, c, 4);
+        this.effects.muzzle(m.x, m.y, t.aim, c, 1 + t.level * 0.12);
+        this.effects.muzzle(m.x, m.y, t.aim, 0xffffff, 0.55);
+        this.effects.burst(m.x, m.y, c, 3);
         this.effects.puff(m.x, m.y, 1);
         t.recoil = 1;
         sfx.play('cannon');
@@ -182,7 +183,7 @@ export class TowerSystem {
           t.def,
           s.splashRadius ?? 60,
         );
-        this.effects.flash(m.x, m.y, c, 0.6, 90);
+        this.effects.muzzle(m.x, m.y, t.aim + Math.PI, c, 0.6);
         this.effects.puff(m.x, m.y, 2);
         t.recoil = 0.5;
         sfx.play('missile');
@@ -230,7 +231,7 @@ export class TowerSystem {
       this.enemies.damage(e, s.damage, t.def);
       this.enemies.applySlow(e, s.slow ?? 0.3, s.slowDuration ?? 1.5);
     }
-    this.effects.ring(t.x, t.y, s.range, t.def.color, 520);
+    this.effects.frostWave(t.x, t.y, s.range, t.def.color);
     this.effects.burst(t.x, t.pivotY, t.def.color, 6);
     this.effects.burst(t.x, t.pivotY, 0xffffff, 3);
     t.recoil = 1;
@@ -250,7 +251,7 @@ export class TowerSystem {
     t.cooldown = FLAME_TICK;
     const s = t.stats;
     const before = this.enemies.kills;
-    const hits = Targeting.cone(this.enemies.list, t.x, t.pivotY, t.aim, s.range, FLAME_ARC, this.flameBuf);
+    const hits = Targeting.cone(this.enemies.list, t.x, t.pivotY, t.aim, t.reach, FLAME_ARC, this.flameBuf);
     for (const e of hits) this.enemies.scorch(e, s.damage * FLAME_TICK, s.burn ?? 0, s.burnDuration ?? 2);
     this.enemies.comboFrom(before, target.x, target.y);
   }

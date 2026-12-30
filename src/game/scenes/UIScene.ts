@@ -7,6 +7,7 @@ import { TOWERS, type TowerType } from '../data/towers';
 import { iconKey } from '../rendering/TowerRenderer';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
+import { FONT_COMBO } from '../rendering/Atlas';
 import { enemyIconKey, enemyKey } from '../rendering/EnemyRenderer';
 import { storage } from '../utils/Storage';
 import { challengeProgress, challengesFor, needsWin } from '../data/challenges';
@@ -364,9 +365,8 @@ export class UIScene extends Phaser.Scene {
   /** "x4 COMBO!" popping up where one blast, missile or chain took out several machines. */
   private showCombo(count: number, x: number, y: number): void {
     const big = count >= 5;
-    const t = text(this, x, y - 30, `x${count} COMBO!`, big ? 30 : 24, big ? COLORS.pink : COLORS.gold, {
-      stroke: '#05080f', strokeThickness: 6,
-    })
+    const t = this.add.bitmapText(x, y - 30, FONT_COMBO, `x${count} COMBO!`, big ? 30 : 24)
+      .setTint(big ? COLORS.pink : COLORS.gold)
       .setOrigin(0.5)
       .setDepth(28)
       .setScale(0.4);
@@ -401,7 +401,7 @@ export class UIScene extends Phaser.Scene {
     drawPanel(g, -w / 2, -h / 2, w, h, { color: def.color, fillAlpha: 0.97, radius: 14 });
     g.fillStyle(def.color, 0.1);
     g.fillCircle(-w / 2 + 80, 0, 58);
-    const icon = this.add.image(-w / 2 + 80, 2, iconKey(def.type, 1)).setScale(1.05);
+    const icon = this.add.image(-w / 2 + 80, 2, iconKey(def.type, 1)).setScale(0.95);
     const head = text(this, -w / 2 + 160, -h / 2 + 24, 'NEW TOWER UNLOCKED', 16, COLORS.gold);
     const name = text(this, -w / 2 + 160, -h / 2 + 48, def.name, 30, def.color);
     const desc = text(this, -w / 2 + 160, -h / 2 + 92, def.description, 17, COLORS.text, {

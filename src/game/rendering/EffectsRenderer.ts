@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { COLORS, DEPTH, FONT, css } from '../config';
+import { COLORS, DEPTH, css } from '../config';
 import { ObjectPool } from '../utils/ObjectPool';
+import { FONT_POPUP } from './Atlas';
 import { generateFlameTextures } from './FlameRenderer';
-import { bakeTexture, circle, fillPoly, fillRR, glow, radial, shade, type Ctx } from './CanvasKit';
+import { bakeTexture, circle, fillPoly, fillRR, glow, radial, type Ctx } from './CanvasKit';
 
 /* ------------------------------------------------------------------ */
 /* Texture baking                                                      */
@@ -86,42 +87,67 @@ export function generateEffectTextures(scene: Phaser.Scene): void {
     ctx.fill();
   });
 
-  projectile(scene, 'proj_bolt', 30, 12, (ctx) => {
-    ctx.save();
-    glow(ctx, COLORS.cyan, 8);
-    ctx.fillStyle = radial(ctx, 20, 6, 14, [
-      [0, '#ffffff'],
-      [0.4, css(COLORS.cyan)],
-      [1, css(COLORS.cyan, 0)],
-    ]);
-    ctx.beginPath();
-    ctx.ellipse(18, 6, 11, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  // muzzle flash pointing +X from its left edge
+  bakeTexture(scene, 'fx_muzzle', 44, 30, (ctx) => {
+    ctx.translate(2, 15);
+    for (const [len, w, a] of [[40, 7, 0.35], [30, 5, 0.6], [18, 3.2, 1]]) {
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      for (const [turn, k] of [[0, 1], [-0.55, 0.55], [0.55, 0.55]]) {
+        ctx.save();
+        ctx.rotate(turn);
+        ctx.beginPath();
+        ctx.moveTo(0, -w * 0.4);
+        ctx.quadraticCurveTo(len * k * 0.35, -w * k, len * k, 0);
+        ctx.quadraticCurveTo(len * k * 0.35, w * k, 0, w * 0.4);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
   });
-  projectile(scene, 'proj_shell', 28, 18, (ctx) => {
+  // frost wave: a thin ring with ice splinters flying outwards
+  bakeTexture(scene, 'fx_frost_ring', FROST_RING_R * 2 + 28, FROST_RING_R * 2 + 28, (ctx) => {
+    ctx.translate(FROST_RING_R + 14, FROST_RING_R + 14);
     ctx.save();
-    glow(ctx, COLORS.pink, 10);
-    ctx.fillStyle = css(COLORS.pink, 0.45);
-    ctx.beginPath();
-    ctx.ellipse(12, 9, 11, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
+    glow(ctx, 0xffffff, 6);
+    circle(ctx, 0, 0, FROST_RING_R, undefined, 'rgba(255,255,255,0.75)', 1.6);
     ctx.restore();
-    fillRR(ctx, 12, 5, 11, 8, 3.5, '#ffd6ee');
-    circle(ctx, 20, 9, 3, '#ffffff');
+    for (let k = 0; k < 28; k++) {
+      const long = k % 2 ? 1 : 0.6;
+      ctx.save();
+      ctx.rotate((k * Math.PI) / 14 + (k % 3) * 0.05);
+      fillPoly(ctx, [FROST_RING_R - 7 * long, 0, FROST_RING_R, -1.8, FROST_RING_R + 5 * long, 0, FROST_RING_R, 1.8], `rgba(255,255,255,${0.55 + long * 0.35})`);
+      ctx.restore();
+    }
   });
-  projectile(scene, 'proj_missile', 34, 14, (ctx) => {
+
+  projectile(scene, 'proj_bolt', 34, 12, (ctx) => {
     ctx.save();
-    glow(ctx, COLORS.orange, 10);
-    fillPoly(ctx, [10, 4, 0, 7, 10, 10], css(COLORS.orange));
+    glow(ctx, COLORS.cyan, 5);
+    fillPoly(ctx, [2, 6, 18, 2.6, 31, 6, 18, 9.4], css(COLORS.cyan));
     ctx.restore();
-    fillRR(ctx, 10, 4.5, 16, 5, 2, '#cfd6e4');
-    fillPoly(ctx, [12, 4.5, 9, 1.5, 15, 4.5], '#8792a8');
-    fillPoly(ctx, [12, 9.5, 9, 12.5, 15, 9.5], '#8792a8');
+    fillPoly(ctx, [11, 6, 20, 4.4, 28, 6, 20, 7.6], '#ffffff');
+  });
+  // a real steel shell with a tracer burning behind it
+  projectile(scene, 'proj_shell', 32, 16, (ctx) => {
+    ctx.save();
+    glow(ctx, COLORS.pink, 6);
+    fillPoly(ctx, [14, 5, 1, 8, 14, 11], css(COLORS.pink));
+    ctx.restore();
+    fillPoly(ctx, [12, 6.8, 5, 8, 12, 9.2], '#ffffff');
+    fillPoly(ctx, [12, 4, 22, 4, 29, 8, 22, 12, 12, 12], '#aab4c8', '#0a101b', 1.2);
+    fillPoly(ctx, [13, 5, 22, 5, 26, 7.4, 13, 7.4], '#e4eaf4');
+    fillPoly(ctx, [15, 4, 18, 4, 18, 12, 15, 12], css(COLORS.pink));
+  });
+  projectile(scene, 'proj_missile', 38, 16, (ctx) => {
     ctx.save();
     glow(ctx, COLORS.orange, 6);
-    fillPoly(ctx, [26, 4.5, 31, 7, 26, 9.5], css(shade(COLORS.orange, 1.2)));
+    fillPoly(ctx, [11, 5, 0, 8, 11, 11], css(COLORS.orange));
     ctx.restore();
+    fillPoly(ctx, [11, 6.6, 5, 8, 11, 9.4], '#fff3c4');
+    for (const s of [-1, 1]) fillPoly(ctx, [10, 8 + s * 2, 9, 8 + s * 6.4, 16, 8 + s * 2.4], '#9a5a1a', '#0a101b', 1);
+    fillRR(ctx, 10, 5, 18, 6, 1.6, '#aab4c8', '#0a101b', 1.1);
+    fillRR(ctx, 11, 5.7, 16, 1.8, 0.8, '#e4eaf4');
+    fillPoly(ctx, [27, 5, 35, 8, 27, 11], css(COLORS.orange), '#0a101b', 1);
   });
 
   // pulsing build hint for empty platforms
@@ -286,6 +312,12 @@ interface ArcFx {
   width: number;
 }
 
+/** Radius of the ring in the frost wave texture. */
+const FROST_RING_R = 84;
+
+/** Most sparks of one colour alive at the same time. */
+const SPARKS_MAX = 90;
+
 /**
  * Pooled, lightweight combat effects. One shared Graphics object draws all
  * transient lines (tesla arcs, laser beams) and is cleared each frame.
@@ -301,10 +333,18 @@ export class Effects {
   private readonly vapour: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly ringPool: ObjectPool<Phaser.GameObjects.Image>;
   private readonly flashPool: ObjectPool<Phaser.GameObjects.Image>;
-  private readonly textPool: ObjectPool<Phaser.GameObjects.Text>;
+  private readonly muzzlePool: ObjectPool<Phaser.GameObjects.Image>;
+  private readonly textPool: ObjectPool<Phaser.GameObjects.BitmapText>;
   readonly gfx: Phaser.GameObjects.Graphics;
+  /** Round lights on beam ends, reused every frame (filled circles in a Graphics are slow to draw). */
+  private readonly dots: Phaser.GameObjects.Image[] = [];
+  private dotsUsed = 0;
   private readonly arcs: ArcFx[] = [];
   private timeScale = 1;
+  /** Share of the optional particles that is drawn: 1 normally, less while the device can't keep up. */
+  private detail = 1;
+  private frameAvg = 1 / 60;
+  private detailTimer = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.gfx = scene.add.graphics().setDepth(DEPTH.EFFECT).setBlendMode(Phaser.BlendModes.ADD);
@@ -324,7 +364,7 @@ export class Effects {
       rotate: { min: 0, max: 360 }, gravityY: 100,
       scale: { start: 0.9, end: 0.35 }, alpha: { start: 1, end: 0 },
       emitting: false, maxParticles: 80,
-    }).setDepth(DEPTH.EFFECT);
+    }).setDepth(DEPTH.EFFECT - 1);
     // small flames licking up from burning machines
     this.fire = scene.add.particles(0, 0, 'fx_flame', {
       lifespan: { min: 260, max: 420 }, speedX: { min: -9, max: 9 }, speedY: { min: -46, max: -22 },
@@ -356,19 +396,14 @@ export class Effects {
       () => scene.add.image(0, 0, 'fx_flash').setDepth(DEPTH.EFFECT + 1).setBlendMode(Phaser.BlendModes.ADD),
       (img) => img.setVisible(false),
     );
+    this.muzzlePool = new ObjectPool(
+      () => scene.add.image(0, 0, 'fx_muzzle').setOrigin(0.05, 0.5).setDepth(DEPTH.EFFECT).setBlendMode(Phaser.BlendModes.ADD),
+      (img) => img.setVisible(false),
+    );
     this.textPool = new ObjectPool(
       () =>
-        scene.add
-          .text(0, 0, '', {
-            fontFamily: FONT,
-            fontSize: '17px',
-            fontStyle: 'bold',
-            color: '#ffd34d',
-            stroke: '#05080f',
-            strokeThickness: 4,
-          })
-          .setOrigin(0.5)
-          .setDepth(DEPTH.FLOAT),
+        // bitmap text: a normal Text would redraw and re-upload its picture for every kill
+        scene.add.bitmapText(0, 0, FONT_POPUP, '').setOrigin(0.5).setDepth(DEPTH.FLOAT),
       (t) => t.setVisible(false),
     );
   }
@@ -426,11 +461,32 @@ export class Effects {
     for (const e of this.trailEmitters.values()) e.timeScale = scale;
   }
 
+  /**
+   * Watch the real frame time and thin out sparks and trails when a device
+   * falls behind, so a crowded road stays smooth. `real` is in seconds.
+   */
+  watchLoad(real: number): void {
+    this.frameAvg += (real - this.frameAvg) * 0.05;
+    this.detailTimer -= real;
+    if (this.detailTimer > 0) return;
+    if (this.frameAvg > 1 / 50 && this.detail > 0.35) {
+      this.detail = Math.max(0.35, this.detail - 0.25);
+      this.detailTimer = 0.8;
+    } else if (this.frameAvg < 1 / 57 && this.detail < 1) {
+      // recover slowly, or it would swing back and forth
+      this.detail = Math.min(1, this.detail + 0.1);
+      this.detailTimer = 3;
+    }
+  }
+
   burst(x: number, y: number, color: number, count: number): void {
-    this.sparks(color).explode(count, x, y);
+    const e = this.sparks(color);
+    const n = Math.min(Math.ceil(count * this.detail), SPARKS_MAX - e.getAliveParticleCount());
+    if (n > 0) e.explode(n, x, y);
   }
 
   trail(x: number, y: number, color: number): void {
+    if (this.detail < 1 && Math.random() > this.detail) return;
     this.trails(color).emitParticleAt(x, y, 1);
   }
 
@@ -499,6 +555,30 @@ export class Effects {
     });
   }
 
+  /** Flash out of a barrel, in the direction it fires. */
+  muzzle(x: number, y: number, angle: number, color: number, scale: number): void {
+    const img = this.muzzlePool.get();
+    img.setPosition(x, y).setRotation(angle).setTint(color).setAlpha(1).setScale(scale * 0.6, scale).setVisible(true);
+    this.scene.tweens.add({
+      targets: img, alpha: 0, scaleX: scale * 1.15, scaleY: scale * 0.5, duration: 110,
+      onComplete: () => this.muzzlePool.release(img),
+    });
+  }
+
+  /** Cryo pulse: a wave of ice splinters that turns a little as it spreads. */
+  frostWave(x: number, y: number, radius: number, color: number): void {
+    const img = this.ringPool.get();
+    const target = radius / FROST_RING_R;
+    img.setTexture('fx_frost_ring').setPosition(x, y).setVisible(true).setTint(color).setAlpha(1).setScale(target * 0.15).setRotation(0);
+    this.scene.tweens.add({
+      targets: img, scale: target, rotation: 0.18, alpha: { from: 1, to: 0 }, duration: 560, ease: 'Cubic.easeOut',
+      onComplete: () => {
+        img.setTexture('fx_ring').setRotation(0);
+        this.ringPool.release(img);
+      },
+    });
+  }
+
   explosion(x: number, y: number, radius: number, color: number): void {
     this.ring(x, y, radius, color, 420);
     this.flash(x, y, color, radius / 30, 180);
@@ -521,9 +601,9 @@ export class Effects {
     }
   }
 
-  popup(x: number, y: number, text: string, color = '#ffd34d'): void {
+  popup(x: number, y: number, text: string, color = 0xffd34d): void {
     const t = this.textPool.get();
-    t.setText(text).setColor(color).setPosition(x, y).setVisible(true).setAlpha(1).setScale(0.6);
+    t.setText(text).setTint(color).setPosition(x, y).setVisible(true).setAlpha(1).setScale(0.6);
     this.scene.tweens.add({
       targets: t,
       y: y - 34,
@@ -562,6 +642,8 @@ export class Effects {
   beginFrame(dt: number): void {
     const g = this.gfx;
     g.clear();
+    for (let i = this.dotsUsed; i < this.dots.length; i++) this.dots[i].setVisible(false);
+    this.dotsUsed = 0;
     for (let i = this.arcs.length - 1; i >= 0; i--) {
       const a = this.arcs[i];
       a.ttl -= dt;
@@ -577,6 +659,17 @@ export class Effects {
       g.lineStyle(Math.max(1, a.width * 0.4), 0xffffff, k);
       this.strokePts(a.pts);
     }
+  }
+
+  /** A round light for this frame only. */
+  dot(x: number, y: number, radius: number, color: number, alpha: number): void {
+    let img = this.dots[this.dotsUsed];
+    if (!img) {
+      img = this.scene.add.image(0, 0, 'fx_dot').setDepth(DEPTH.EFFECT).setBlendMode(Phaser.BlendModes.ADD);
+      this.dots.push(img);
+    }
+    this.dotsUsed++;
+    img.setPosition(x, y).setScale((radius * 1.3) / 8).setTint(color).setAlpha(alpha).setVisible(true);
   }
 
   private strokePts(pts: number[]): void {
@@ -599,13 +692,10 @@ export class Effects {
     if (power > 0.3) {
       g.lineStyle(Math.max(1, w * 0.35), 0xffffff, power);
       g.lineBetween(x1, y1, x2, y2);
-      g.fillStyle(color, 0.5 * power);
-      g.fillCircle(x2, y2, 4 + power * 5 * wobble);
-      g.fillStyle(0xffffff, 0.8 * power);
-      g.fillCircle(x2, y2, 2 + power * 2);
+      this.dot(x2, y2, 4 + power * 5 * wobble, color, 0.7 * power);
+      this.dot(x2, y2, 2 + power * 2, 0xffffff, power);
     }
-    g.fillStyle(color, 0.6);
-    g.fillCircle(x1, y1, 2 + power * 3);
+    this.dot(x1, y1, 2 + power * 3, color, 0.8);
   }
 
   destroy(): void {

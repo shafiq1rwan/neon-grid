@@ -71,7 +71,8 @@ src/game/systems/
   SnowSystem.ts             falling snow (`Snowfall`: one Blitter, fixed number of flakes), winter only
 src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
-  TowerRenderer.ts          base / gun / icon textures per type × level
+  Atlas.ts                  packs all battle art into one texture after baking, and the bitmap fonts
+  TowerRenderer.ts          mount / gun / icon textures per type × level, from MachineKit parts
   MachineKit.ts             shared enemy parts (armor, tracks, fans, guns, cores) and `bakeMachine`, which adds the neon outline
   EnemyRenderer.ts          enemy, shield bubble, spawner hatch textures
   EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery)
@@ -92,10 +93,13 @@ scripts/package.mjs         zips dist/ into release/<name>-v<version>.zip
 
 ## Rendering strategy
 
+- **One battle texture.** On phones Phaser's mobile pipeline starts a new draw call at every change of texture, so `packTextures` (Atlas.ts) moves all battle art into one atlas at boot. Keys stay the same. A packed key can't be baked again. Sprites with additive blending keep a fixed depth of their own (`DEPTH.ENEMY ± 0.5`, `DEPTH.TOWER + 0.9`): interleaving them with normal sprites splits the batch.
+- **Changing text** in a fight uses the bitmap fonts in Atlas.ts (`FONT_POPUP`, `FONT_COMBO`, `FONT_COUNTER`). A normal `Text` redraws and re-uploads its picture on every `setText`.
+- **Load watch.** `Effects.watchLoad` follows the real frame time and thins out sparks and trails below about 50 fps.
 - **Bake once.** All vector art is drawn with Canvas2D at boot (`bakeTexture`). Glow comes from `shadowBlur`, computed once. At runtime only sprites draw. There are no shaders or post effects.
 - **One full-screen layer.** `placeViewBackground` crops the map's background to the visible area and paints the vignette into it (rebuilt on resize or map change). Full-screen transparent layers are the dearest thing on weak GPUs, so don't add new ones to the battlefield. MSAA is off (`antialiasGL: false`).
 - **Seasons.** `utils/Season.ts` decides the look once at load, by local date. In winter, `EnvironmentRenderer` calls the snow and frost helpers while it bakes. They use their own random stream (`snow`), never the map's `rng`, so the scenery doesn't move when the season changes. Falling snow runs on world time: it stops when the game pauses and slows during a hack.
-- **Towers** are a static `base` texture plus a rotating `gun` texture (and a black-tinted copy of the gun as its shadow) plus an additive `fx_glow` core. Upgrading swaps textures. The Tesla tower is one tall base texture plus a floating orb sprite.
+- **Towers** are a static `base` texture plus a rotating `gun` texture (and a black-tinted copy of the gun as its shadow) plus an additive `fx_glow` core. Upgrading swaps textures. The platform painted in the background is the tower's only base, and the part that shoots is always straight above its centre (`weaponY`). Tesla and Cryo have no gun: they are one tall texture, and Tesla adds a floating orb sprite.
 - **Enemies** are one rotated sprite plus a shadow. Tanks swap between 4 baked tread frames and flyers with fans between 3 baked fan frames. Specters add a shield sprite; Spawners add a hatch glow.
 - **One shared `Graphics` object** draws all transient lines (tesla arcs, laser beams) and is cleared each frame. **One more** draws every health bar.
 - **Particles:** one emitter per colour, created lazily, using `explode()` / `emitParticleAt()`.

@@ -78,13 +78,16 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Every tower rotates (except Tesla) and attacks the enemy furthest along the road.
 - [ ] Pulse fires bolts. Cannon recoils with a flash. Missiles splash with a shockwave ring. Tesla chains arcs. Laser charges, then holds a beam.
 - [ ] Shields absorb damage and shatter visibly; Tesla clearly melts them.
-- [ ] The Flame Tower shows a small blue pilot flame while waiting. Its fire hits every machine in the cone; they glow orange and keep burning for a few seconds. Fire on a frozen machine makes steam. Hacked machines never burn.
+- [ ] The Flame Tower shows a small blue pilot flame while waiting, and its two pumps move slowly; they speed up while it fires. Fire sprayed downwards passes in front of the tower. Its fire hits every machine in the cone; they glow orange and keep burning for a few seconds. Fire on a frozen machine makes steam. Hacked machines never burn.
 - [ ] Wave 5 brings the Rail Walker. The wave cards before it count down, its banner says MINI-BOSS and the bar at the top shows its health. Its feet stay planted as it walks, also around bends. Each of its three armor plates breaks off with coins (+15), it stops for a moment, and it speeds up once all are gone. Destroying it pays +50 and a hack charge; the next card says BOSS DESTROYED!
 - [ ] Cryo pulses tint machines icy blue and visibly slow them; the Titan and Juggernauts slow less.
 - [ ] The Juggernaut switches to its damaged texture below 50% HP.
 - [ ] Juggernaut/Titan treads animate with travel distance and slow with frost. Exhaust trails the rear; damage smoke appears below 50% HP and thickens below 25%.
 - [ ] Tank armor hits spark; tank destruction throws fragments, with a larger Titan blast. Pause freezes these effects; 2x accelerates them; restart leaves no duplicate emitters.
 - [ ] Spawners glow, then release swarmlings that keep following the road.
+- [ ] Every tower sits on the middle of its platform at all three levels, and shots leave from its muzzle.
+- [ ] A crowded late wave (Endless 15+) stays smooth on a real phone, with popups, combos and coins on screen.
+- [ ] Switch to another app and back during a fight: all art is still there.
 - [ ] Every enemy has a thin outline in its own color, and its details stay readable at phone size. Fans spin on Drones, Swarmlings, Spawners and Repair Drones, and stop when the game is paused.
 - [ ] Health bars appear only on damaged enemies.
 - [ ] Enemies reaching the reactor cost HP, with a red flash and a small screen shake.

@@ -10,8 +10,12 @@
 - **Boss health bar** at the top of the screen for the Rail Walker and the Titan, with gold notches where the next armor plate breaks.
 
 ### Changed
+- **Much lighter crowded fights on phones:** a road with 90 machines took about 280 draw calls per frame on a phone and now takes about 48, and enemies hardly add any. All battle art shares one texture, changing numbers ("+5", combos, credits) no longer re-upload text pictures, and sparks thin out if a device still falls behind.
+- **All towers redrawn** to match the new enemies and mounted exactly on the middle of their platform (they used to stand on a second, lower base). Armor in the tower's color grows with each level. Tesla, Cryo and Flame stand tall, so they are easy to tell from the gun turrets.
+- **New shot effects and tower sounds:** muzzle flashes point where the gun aims, the Cannon fires a steel shell with a tracer, Cryo sends out a wave of ice splinters, and most tower sounds have more weight.
 - **All enemies redrawn** to match the Rail Walker: armor plates over dark metal, a thin neon outline in each machine's color, spinning fans on the flyers, and torn armor on damaged tanks. Most are drawn slightly smaller so they sit inside the road. Stats and hit sizes are unchanged.
 - **The Titan is now a battering ram:** one big red arrowhead pushed by a tracked twin-gun turret.
+- **Sector 4 is easier in the middle:** machines in waves 3 to 11 have 3–15% less HP (the finale 3% less), and wave 3 brings fewer Burrowers for a bigger clear bonus. In bot tests with random builds it was lost half the time; now about 1 in 18.
 - Sector 1 wave 5 has the Rail Walker instead of two Juggernauts; Juggernauts now first appear in wave 6. Wave 5 of the other sectors swaps some machines for it.
 
 ## 1.3.0 "Winter Protocol" — packaged 2026-12-30, not uploaded yet

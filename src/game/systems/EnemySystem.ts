@@ -245,8 +245,7 @@ export class EnemySystem {
       g.lineBetween(m.x, m.y - 3, o.x, o.y - 3);
       g.lineStyle(2.4, c, 0.9 * k);
       g.lineBetween(m.x, m.y - 3, o.x, o.y - 3);
-      g.fillStyle(0xffffff, 0.9 * k);
-      g.fillCircle(o.x, o.y - 3, 2.5 + 3 * k);
+      this.effects.dot(o.x, o.y - 3, 2.5 + 3 * k, 0xffffff, k);
     }
   }
 
@@ -330,6 +329,10 @@ export class EnemySystem {
     if (e.sprite.texture.key !== key) e.sprite.setTexture(key);
   }
 
+  /**
+   * Additive layers (auras, shields, hack marks) keep one fixed depth each: mixing them
+   * between the machines would split the drawing into a new batch per machine.
+   */
   private place(e: Enemy, _dt: number): void {
     const t = this.time + e.phase;
     let bob = 0;
@@ -391,15 +394,13 @@ export class EnemySystem {
     if (e.hackGlow) {
       e.hackGlow
         .setPosition(e.x, e.y - 3)
-        .setAlpha(0.45 + Math.sin(t * 6) * 0.12)
-        .setDepth(depth - 0.0001);
+        .setAlpha(0.45 + Math.sin(t * 6) * 0.12);
     }
     if (e.hackMark) {
       e.hackMark
         .setPosition(e.x, e.y - e.def.radius - 16 + Math.sin(t * 5) * 2)
         .setRotation(Math.sin(t * 3) * 0.2)
-        .setAlpha(0.75 + Math.sin(t * 9) * 0.25)
-        .setDepth(depth + 0.0002);
+        .setAlpha(0.75 + Math.sin(t * 9) * 0.25);
     }
     e.shadow.setPosition(e.x + 3, e.y + 6);
     if (e.mound) {
@@ -417,15 +418,14 @@ export class EnemySystem {
       e.rig.update(e.sprite, e.x, e.y, e.angle, e.dist, t, depth, this.effects);
       e.aura?.setAlpha(e.plates > 0 ? 0 : 0.4 + Math.sin(t * 14) * 0.18);
     }
-    if (e.aura) e.aura.setPosition(e.x, e.y + bob - 3).setDepth(depth - 0.0002);
+    if (e.aura) e.aura.setPosition(e.x, e.y + bob - 3);
     if (e.shieldSprite) {
       e.shieldSprite
         .setPosition(e.x, e.y + bob - 3)
         .setRotation(t * 0.6)
-        .setAlpha(0.65 + Math.sin(t * 5) * 0.15)
-        .setDepth(depth + 0.0001);
+        .setAlpha(0.65 + Math.sin(t * 5) * 0.15);
     }
-    if (e.hatch) e.hatch.setPosition(e.x, e.y + bob - 3).setRotation(e.angle).setDepth(depth + 0.0001);
+    if (e.hatch) e.hatch.setPosition(e.x, e.y + bob - 3).setRotation(e.angle);
   }
 
   private updateSpawner(e: Enemy, dt: number): void {
@@ -587,7 +587,7 @@ export class EnemySystem {
     sfx.play('plate');
     if (e.plates === 0 && e.hp > 0) {
       this.effects.ring(e.x, e.y, 80, e.def.color, 560);
-      this.effects.popup(e.x, e.y - 52, 'ARMOR GONE!', '#ff9aa8');
+      this.effects.popup(e.x, e.y - 52, 'ARMOR GONE!', 0xff9aa8);
     }
     this.callbacks.onPlate(e, def.credits);
   }
@@ -639,9 +639,10 @@ export class EnemySystem {
       e.shadow.setAlpha(1);
       e.mound?.setVisible(false);
     }
-    e.hackMark = this.scene.add.image(e.x, e.y, 'hack_mark').setBlendMode(Phaser.BlendModes.ADD);
+    e.hackMark = this.scene.add.image(e.x, e.y, 'hack_mark').setDepth(DEPTH.ENEMY + 0.5).setBlendMode(Phaser.BlendModes.ADD);
     e.hackGlow = this.scene.add
       .image(e.x, e.y, 'fx_glow')
+      .setDepth(DEPTH.ENEMY - 0.5)
       .setTint(COLORS.cyan)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setScale((e.def.radius * 3.4) / 64);

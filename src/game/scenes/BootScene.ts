@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config';
 import { MAPS } from '../data/maps';
 import { platform } from '../platform';
+import { bakeFonts, packTextures, registerFonts } from '../rendering/Atlas';
 import { generateEffectTextures } from '../rendering/EffectsRenderer';
 import { generateEnemyTextures } from '../rendering/EnemyRenderer';
 import { ensureMapBackground, generateSharedEnvironment } from '../rendering/EnvironmentRenderer';
@@ -29,10 +30,16 @@ export class BootScene extends Phaser.Scene {
     // Let the loading label render before the (synchronous) texture bake.
     this.time.delayedCall(30, () => {
       const first = MAPS[0];
+      const before = new Set(this.textures.getTextureKeys());
       generateEffectTextures(this);
       generateTowerTextures(this);
       generateEnemyTextures(this);
       generateSharedEnvironment(this);
+      bakeFonts(this);
+      // everything drawn during a fight shares one texture; menu icons and the vignette stay separate
+      const packed = this.textures.getTextureKeys().filter((k) => !before.has(k) && !k.endsWith('_icon') && k !== 'vignette' && this.textures.get(k).source[0].width <= 512);
+      packTextures(this, packed);
+      registerFonts(this);
       // Only sector 1 is baked up front (menu + first game); later sectors bake on demand.
       ensureMapBackground(this, first, first.paths.map((lane) => new PathData(lane, first.cornerRadius)));
       platform.gameLoadingFinished();

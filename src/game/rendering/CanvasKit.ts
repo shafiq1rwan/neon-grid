@@ -8,6 +8,9 @@ import { css } from '../config';
  */
 export type Ctx = CanvasRenderingContext2D;
 
+/** Keys whose pixels live in the shared atlas (see Atlas.ts). They can't be baked again. */
+export const packedKeys = new Set<string>();
+
 export function bakeTexture(
   scene: Phaser.Scene,
   key: string,
@@ -15,6 +18,7 @@ export function bakeTexture(
   height: number,
   draw: (ctx: Ctx) => void,
 ): void {
+  if (packedKeys.has(key)) throw new Error(`Texture ${key} is in the atlas and can't be baked again`);
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const tex = scene.textures.createCanvas(key, Math.ceil(width), Math.ceil(height));
   if (!tex) return;

@@ -38,8 +38,9 @@ export class Projectile {
       .image(0, 0, PROJECTILE_TEXTURE[kind])
       .setDepth(DEPTH.PROJECTILE)
       .setVisible(false);
-    if (kind !== 'missile') this.sprite.setBlendMode(Phaser.BlendModes.ADD);
-    if (kind === 'missile') this.sprite.setOrigin(0.7, 0.5);
+    // solid shots use normal blending: above the glowing bolts, not mixed between them
+    if (kind === 'bolt') this.sprite.setBlendMode(Phaser.BlendModes.ADD);
+    else this.sprite.setOrigin(0.7, 0.5).setDepth(DEPTH.PROJECTILE + 0.1);
   }
 
   launch(

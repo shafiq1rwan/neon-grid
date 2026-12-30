@@ -217,40 +217,40 @@ export const WAVES_SECTOR_4: WaveDef[] = [
   // 2: Repair Drones trail the pack and patch it up
   { hpScale: 1.4, clearBonus: 40, groups: [g('drone', 12, 0.9), g('medic', 3, 3, 3)] },
   // 3: Burrowers dig under the defences
-  { hpScale: 1.5, clearBonus: 50, groups: [g('burrower', 4, 2.4), g('runner', 10, 0.6, 6)] },
+  { hpScale: 1.45, clearBonus: 60, groups: [g('burrower', 3, 2.4), g('runner', 10, 0.6, 6)] },
   {
-    hpScale: 1.65,
+    hpScale: 1.45,
     clearBonus: 60,
     groups: [g('juggernaut', 1, 1, 0, 0), g('medic', 2, 3, 1, 0), g('drone', 16, 0.7, 4, 1)],
   },
-  { hpScale: 1.8, clearBonus: 65, groups: [g('specter', 4, 1.6), g('walker', 1, 1, 4, 0), g('burrower', 4, 1.8, 6)] },
+  { hpScale: 1.6, clearBonus: 65, groups: [g('specter', 4, 1.6), g('walker', 1, 1, 4, 0), g('burrower', 4, 1.8, 6)] },
   {
-    hpScale: 1.95,
+    hpScale: 1.65,
     clearBonus: 80,
     groups: [g('spawner', 1, 1, 0, 0), g('medic', 2, 4, 2, 0), g('runner', 14, 0.45, 6, 1), g('burrower', 4, 2, 10)],
   },
   {
-    hpScale: 2.1,
+    hpScale: 1.8,
     clearBonus: 85,
     groups: [g('juggernaut', 3, 4.5), g('medic', 3, 3, 3), g('specter', 6, 1.3, 8)],
   },
   {
-    hpScale: 2.25,
+    hpScale: 1.95,
     clearBonus: 100,
     groups: [g('burrower', 6, 1.4), g('juggernaut', 2, 4, 3), g('drone', 16, 0.6, 6)],
   },
   {
-    hpScale: 2.45,
+    hpScale: 2.2,
     clearBonus: 105,
     groups: [g('spawner', 2, 6), g('medic', 4, 2.5, 3), g('specter', 8, 1.2, 8), g('juggernaut', 2, 5, 12)],
   },
   {
-    hpScale: 2.7,
+    hpScale: 2.5,
     clearBonus: 115,
     groups: [g('juggernaut', 5, 3.5), g('burrower', 8, 1.3, 4), g('medic', 3, 3, 6), g('runner', 14, 0.4, 12)],
   },
   {
-    hpScale: 2.85,
+    hpScale: 2.7,
     clearBonus: 145,
     groups: [
       g('specter', 10, 1.1),
@@ -262,7 +262,7 @@ export const WAVES_SECTOR_4: WaveDef[] = [
   },
   // 12: finale — the Titan with a repair escort while burrowers dig past
   {
-    hpScale: 3.3,
+    hpScale: 3.2,
     clearBonus: 0,
     groups: [
       g('drone', 18, 0.5, 2),

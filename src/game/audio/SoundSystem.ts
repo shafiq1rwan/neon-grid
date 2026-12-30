@@ -182,27 +182,36 @@ class SoundSystem {
         [784, 587, 440].forEach((f, i) => this.tone('triangle', f, f, t + i * 0.05, 0.08, 0.12));
         break;
       case 'pulse':
-        this.tone('triangle', 1400, 500, t, 0.07, 0.07);
+        // a tight zap with a little weight under it
+        this.tone('triangle', 1250, 320, t, 0.08, 0.07);
+        this.tone('square', 420, 140, t, 0.05, 0.022);
         break;
       case 'cannon':
-        this.noiseBurst(t, 0.18, 900, 'lowpass', 0.45);
-        this.tone('sine', 140, 40, t, 0.22, 0.4);
+        // heavy thump, then the breech clacks shut
+        this.noiseBurst(t, 0.2, 1100, 'lowpass', 0.42, 160);
+        this.tone('sine', 125, 34, t, 0.28, 0.42);
+        this.tone('square', 190, 150, t + 0.15, 0.035, 0.03);
         break;
       case 'missile':
-        this.noiseBurst(t, 0.32, 1200, 'bandpass', 0.22, 3000);
-        this.tone('sawtooth', 300, 120, t, 0.18, 0.04);
+        // the tube pops, then the motor lights
+        this.noiseBurst(t, 0.06, 700, 'lowpass', 0.3);
+        this.noiseBurst(t + 0.03, 0.36, 900, 'bandpass', 0.22, 2600);
+        this.tone('sawtooth', 210, 90, t, 0.2, 0.045);
         break;
       case 'explosion':
         this.noiseBurst(t, 0.42, 700, 'lowpass', 0.5, 90);
         this.tone('sine', 90, 30, t, 0.35, 0.4);
         break;
       case 'tesla':
+        // a crack, then the coil buzzes
+        this.noiseBurst(t, 0.05, 4200, 'highpass', 0.18);
         this.buzz(t, 0.16);
-        this.noiseBurst(t, 0.1, 3000, 'highpass', 0.12);
+        this.tone('sine', 110, 55, t, 0.14, 0.12);
         break;
       case 'laser':
-        this.tone('sawtooth', 880, 1320, t, 0.18, 0.05);
-        this.tone('sine', 440, 660, t, 0.2, 0.08);
+        // the beam locks on: a deep hum under the bright edge
+        this.tone('sawtooth', 660, 990, t, 0.2, 0.045);
+        this.tone('sine', 165, 220, t, 0.28, 0.13);
         break;
       case 'star1':
       case 'star2':
@@ -274,9 +283,10 @@ class SoundSystem {
         this.tone('square', 180, 140, t, 0.12, 0.08);
         break;
       case 'frost':
-        this.noiseBurst(t, 0.35, 4000, 'highpass', 0.14);
-        this.tone('sine', 1900, 900, t, 0.3, 0.05);
-        this.tone('triangle', 2600, 2200, t + 0.04, 0.2, 0.03);
+        // a cold thud, then ice splinters
+        this.tone('sine', 180, 70, t, 0.18, 0.14);
+        this.noiseBurst(t, 0.32, 3600, 'highpass', 0.12);
+        [2300, 2900, 1900].forEach((f, i) => this.tone('triangle', f, f * 0.85, t + 0.03 + i * 0.045, 0.09, 0.028));
         break;
       case 'flame':
         // overlapping soft roars make one continuous burn

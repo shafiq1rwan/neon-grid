@@ -95,7 +95,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
 - v1.2.6, the credit boost and the Chromebook speed-up (uploaded, waiting to go live; built from the branch `release/1.2.6`, commit `5eadaf0`, without the winter look or Sector 5. Rebuild it from that branch, not from `main`);
 - v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", the Plow Crawler, the limited Frostbitten reactor skin, new sector and Endless screens): **packaged as 1.3.0, not uploaded**. Still to do: a check on a real Chromebook and phone. Release by mid-January: the skin can't be earned after 15 February. Rebuild it from the commit that says 1.3.0, not from later `main`, which has the Flame Tower;
-- v1.4 "Thermite" (Flame Tower in Sector 5 and the wave 5 mini-boss "Rail Walker": built, need a play test; still to do: targeting choice, undo, damage numbers per tower);
+- v1.4 "Thermite" (Flame Tower in Sector 5, the wave 5 mini-boss "Rail Walker", redrawn enemies and towers, an easier Sector 4 and much faster crowded fights on phones: built, need a play test; still to do: targeting choice, undo, damage numbers per tower);
 - v1.5 "Evolution" (two evolutions per tower, Hard mode, 3x speed, settings);
 - v1.6 "Skybridge" (freight train, fuel tanks, Daily Run, Sector 6);
 - v1.7 "Black Market" (tower mods, glitched machines).

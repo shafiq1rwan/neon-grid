@@ -5,14 +5,31 @@ import type { GameScene } from '../scenes/GameScene';
 import { sfx } from '../audio/SoundSystem';
 import { fullscreen } from '../utils/Fullscreen';
 import { Icons, NeonButton, bakeShape, drawPanel, text } from './widgets';
+import { FONT_COUNTER } from '../rendering/Atlas';
 import { AD_ICON_RES, adIcon } from './AdIcon';
 import { tapText } from '../utils/InputWords';
+
+/** A hack charge, full or empty (baked once). */
+function hackPip(scene: Phaser.Scene, on: boolean): string {
+  return bakeShape(scene, `hud_pip_${on ? 'on' : 'off'}`, 30, 30, (g) => {
+    const pts = [[15, 6], [24, 15], [15, 24], [6, 15]].map(([x, y]) => new Phaser.Geom.Point(x, y));
+    if (on) {
+      g.fillStyle(COLORS.cyan, 0.25);
+      g.fillCircle(15, 15, 13);
+    }
+    g.fillStyle(on ? COLORS.cyan : 0x1a2338, 1);
+    g.fillPoints(pts, true);
+    g.lineStyle(1.5, on ? 0xe8fdff : 0x2f4061, 1);
+    g.strokePoints(pts, true);
+  });
+}
 
 /** Always-visible heads-up display: wave, reactor HP, credits and controls. */
 export class HUD {
   private readonly waveText: Phaser.GameObjects.Text;
   private readonly hpText: Phaser.GameObjects.Text;
-  private readonly creditText: Phaser.GameObjects.Text;
+  /** Bitmap text: it changes almost every frame while credits roll up. */
+  private readonly creditText: Phaser.GameObjects.BitmapText;
   private readonly heart: Phaser.GameObjects.Image;
   private readonly progress: Phaser.GameObjects.Graphics;
   private readonly speedBtn: NeonButton;
@@ -34,7 +51,7 @@ export class HUD {
   private readonly right: Phaser.GameObjects.Container;
   /** Hack charges pill under the stats panel. */
   private readonly hackPill: Phaser.GameObjects.Container;
-  private readonly hackPips: Phaser.GameObjects.Graphics;
+  private readonly hackPips: Phaser.GameObjects.Image[] = [];
   private readonly hackBar: Phaser.GameObjects.Graphics;
   private shownCharges = -1;
   private shownChargeFrac = -1;
@@ -83,7 +100,7 @@ export class HUD {
     this.hpText = text(s, 204, 66, '20', 25, COLORS.text).setOrigin(0, 0.5);
     const coin = s.add.image(308, 66, 'ui_coin').setScale(0.75);
     this.coinIcon = coin;
-    this.creditText = text(s, 332, 66, '0', 25, COLORS.gold).setOrigin(0, 0.5);
+    this.creditText = s.add.bitmapText(332, 66, FONT_COUNTER, '0').setTint(COLORS.gold).setOrigin(0, 0.5);
     this.left = s.add.container(0, 0, [g, this.progress, waveLabel, reactorLabel, creditsLabel,
       this.waveText, this.heart, this.hpText, coin, this.creditText]);
 
@@ -92,11 +109,11 @@ export class HUD {
       drawPanel(pg, 8, 8, 196, 44, { color: COLORS.cyan, fillAlpha: 0.94, corners: false, radius: 12 });
     })).setOrigin(0);
     const hackLabel = text(s, -82, -1, 'HACK', 16, COLORS.cyan).setOrigin(0, 0.5);
-    this.hackPips = s.add.graphics();
+    for (let i = 0; i < HACK.maxCharges; i++) this.hackPips.push(s.add.image(2 + i * 30, -2, hackPip(s, false)));
     this.hackBar = s.add.graphics();
     const pillHit = s.add.zone(0, 0, 196, 44).setInteractive({ useHandCursor: true });
     pillHit.on('pointerup', () => handlers.onHackTip());
-    this.hackPill = s.add.container(20 + 98, 104 + 22, [pillBg, hackLabel, this.hackPips, this.hackBar, pillHit]);
+    this.hackPill = s.add.container(20 + 98, 104 + 22, [pillBg, hackLabel, ...this.hackPips, this.hackBar, pillHit]);
     this.left.add(this.hackPill);
 
     const by = 48;
@@ -228,26 +245,7 @@ export class HUD {
     const frac = game.hack.chargeFraction;
     if (charges !== this.shownCharges) {
       this.shownCharges = charges;
-      const g = this.hackPips;
-      g.clear();
-      for (let i = 0; i < HACK.maxCharges; i++) {
-        const x = 2 + i * 30;
-        const on = i < charges;
-        const pts = [
-          new Phaser.Geom.Point(x, -11),
-          new Phaser.Geom.Point(x + 9, -2),
-          new Phaser.Geom.Point(x, 7),
-          new Phaser.Geom.Point(x - 9, -2),
-        ];
-        if (on) {
-          g.fillStyle(COLORS.cyan, 0.25);
-          g.fillCircle(x, -2, 13);
-        }
-        g.fillStyle(on ? COLORS.cyan : 0x1a2338, 1);
-        g.fillPoints(pts, true);
-        g.lineStyle(1.5, on ? 0xe8fdff : 0x2f4061, 1);
-        g.strokePoints(pts, true);
-      }
+      this.hackPips.forEach((pip, i) => pip.setTexture(hackPip(this.scene, i < charges)));
     }
     if (Math.abs(frac - this.shownChargeFrac) > 0.001) {
       this.shownChargeFrac = frac;
@@ -296,9 +294,9 @@ export class HUD {
       this.rollCredits = gap > 0 ? Math.min(credits, this.rollCredits + step) : Math.max(credits, this.rollCredits - step);
       this.creditText.setText(`${Math.round(this.rollCredits)}`);
       // a big haul flashes gold
-      this.creditText.setColor(gap > 40 ? '#fff4b0' : css(COLORS.gold));
+      this.creditText.setTint(gap > 40 ? 0xfff4b0 : COLORS.gold);
     } else if (this.creditText.text !== `${credits}`) {
-      this.creditText.setText(`${credits}`).setColor(css(COLORS.gold));
+      this.creditText.setText(`${credits}`).setTint(COLORS.gold);
     }
 
     if (game.speed !== this.shownSpeed) {

@@ -92,12 +92,15 @@ export class ProjectileSystem {
     switch (p.kind) {
       case 'bolt':
         this.hitTarget(p, src);
-        this.effects.burst(p.x, p.y, COLORS.cyan, 3);
+        this.effects.flash(p.x, p.y, COLORS.cyan, 0.3, 80);
+        this.effects.burst(p.x, p.y, COLORS.cyan, 2);
         break;
       case 'shell':
         this.hitTarget(p, src);
         this.effects.flash(p.tx, p.ty, COLORS.pink, 0.9, 120);
-        this.effects.burst(p.tx, p.ty, COLORS.pink, 8);
+        this.effects.ring(p.tx, p.ty, 22, COLORS.pink, 220);
+        this.effects.burst(p.tx, p.ty, COLORS.pink, 6);
+        this.effects.burst(p.tx, p.ty, 0xffe2a3, 3);
         break;
       case 'missile': {
         const before = this.enemies.kills;

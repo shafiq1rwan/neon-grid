@@ -129,7 +129,7 @@ export class HackSystem {
     if (!e) return false;
     if (e.def.boss) {
       this.effects.ring(e.x, e.y, 70, COLORS.red, 380);
-      this.effects.popup(e.x, e.y - 40, 'FIREWALL', '#ff526f');
+      this.effects.popup(e.x, e.y - 40, 'FIREWALL', 0xff526f);
       sfx.play('hackDeny');
       this.callbacks.onDenied('firewall');
       return true;
@@ -137,7 +137,7 @@ export class HackSystem {
     const cost = this.costOf(e);
     if (this.charges < cost) {
       this.effects.ring(e.x, e.y, 40, COLORS.red, 260);
-      this.effects.popup(e.x, e.y - 30, cost > 1 ? `NEEDS ${cost} CHARGES` : 'NO CHARGE', '#ff9b32');
+      this.effects.popup(e.x, e.y - 30, cost > 1 ? `NEEDS ${cost} CHARGES` : 'NO CHARGE', 0xff9b32);
       sfx.play('hackDeny');
       this.callbacks.onDenied('charge');
       return true;
@@ -212,7 +212,7 @@ export class HackSystem {
       this.scene.cameras.main.shake(140, 0.004);
       sfx.play('hackPerfect');
     } else {
-      this.effects.popup(e.x, e.y - 34, 'HACKED', '#7ff6ff');
+      this.effects.popup(e.x, e.y - 34, 'HACKED', 0x7ff6ff);
       sfx.play('hack');
     }
     this.callbacks.onHacked(perfect ? 'perfect' : 'good');

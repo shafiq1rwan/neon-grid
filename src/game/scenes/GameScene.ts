@@ -553,7 +553,7 @@ export class GameScene extends Phaser.Scene {
     this.towers.build(index, type);
     this.runStats.peakTowers = Math.max(this.runStats.peakTowers, this.towers.count);
     this.hints[index].setVisible(false);
-    this.effects.popup(this.map.platforms[index].x, this.map.platforms[index].y - 30, `-${cost}`, '#ff9b32');
+    this.effects.popup(this.map.platforms[index].x, this.map.platforms[index].y - 30, `-${cost}`, 0xff9b32);
     this.deselect();
     // players want action: once the first tower is down, wave 1 comes quickly
     const w = this.waves;
@@ -690,6 +690,7 @@ export class GameScene extends Phaser.Scene {
     // the hack lock runs on real time; the world drops into bullet time while it does
     if (!this.over) this.hack.update(real);
     this.sinceKill += real;
+    this.effects.watchLoad(delta / 1000);
     // a short slow motion after the last kill of a wave
     if (this.slowMo > 0) this.slowMo -= real;
     const scale = this.speed * this.hack.warp * (this.slowMo > 0 ? 0.3 : 1);
@@ -731,13 +732,13 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < 4; i++) this.events.emit(GameEvents.coins, x + (i - 1.5) * 18, y - 10 - (i % 2) * 12);
     this.effects.ring(x, y, 120, COLORS.gold, 620);
     this.effects.burst(x, y, COLORS.gold, 26);
-    if (this.hack.grantCharge()) this.effects.popup(x, y - 44, '+1 HACK', '#7ff6ff');
+    if (this.hack.grantCharge()) this.effects.popup(x, y - 44, '+1 HACK', 0x7ff6ff);
   }
 
   /** Supply pod tapped: every third pod brings a hack charge (if not full), the rest pay credits. */
   private collectSupply(x: number, y: number): SupplyReward {
     if (this.supply.collected % 3 === 2 && this.hack.grantCharge()) {
-      this.effects.popup(x, y - 30, '+1 HACK', '#7ff6ff');
+      this.effects.popup(x, y - 30, '+1 HACK', 0x7ff6ff);
       return { kind: 'hack' };
     }
     const amount = 30 + 8 * this.waves.displayNumber;
@@ -799,7 +800,7 @@ export class GameScene extends Phaser.Scene {
     const r = this.map.reactor;
     this.effects.ring(r.x, r.y, 80, COLORS.red, 400);
     this.effects.burst(r.x, r.y, COLORS.red, 10);
-    this.effects.popup(r.x, r.y - 50, `-${damage} HP`, '#ff526f');
+    this.effects.popup(r.x, r.y - 50, `-${damage} HP`, 0xff526f);
     this.cameras.main.shake(140, 0.0035);
     sfx.play('leak');
     if (this.hp <= 0) this.endGame(false);

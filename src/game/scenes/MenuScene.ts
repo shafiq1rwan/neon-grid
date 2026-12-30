@@ -79,7 +79,7 @@ export class MenuScene extends Phaser.Scene {
       const hero = type === 'missile';
       const halo = this.add.image(x, 346, 'fx_glow').setTint(def.color)
         .setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(150, 94).setAlpha(0.18);
-      const img = this.add.image(x, 334, iconKey(type, 3)).setScale(hero ? 1.65 : 1.35);
+      const img = this.add.image(x, 334, iconKey(type, 3)).setScale(hero ? 1.25 : 1.05);
       this.tweens.add({ targets: img, y: 328, duration: 1300 + i * 100,
         yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.tweens.add({ targets: halo, alpha: 0.28, duration: 1800 + i * 100,

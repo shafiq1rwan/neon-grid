@@ -226,8 +226,24 @@ It has to be a goal, not a new way to lose. Bot results before and after, with t
 | 1 Endless | no upgrades / mixed | L10 / wave 22 | L10 / wave 23 |
 
 - In Sector 1 only the 4-tower bot let it through (2 of 3 runs, 4 HP each time). All the others destroyed it every time.
-- **Sector 4 is a little less steady.** In detailed runs the boss itself never got through there. The change in credits moves the bot's later purchases, and in some games one Spawner of wave 8 then slips past (5 HP). The bot still won every game. If real players struggle there, soften wave 8, not the boss.
+- **Sector 4 is a little less steady.** In detailed runs the boss itself never got through there. The change in credits moves the bot's later purchases, and in some games the Spawner of wave 6 then slips past during wave 8 (5 HP). The bot still won every game. The middle waves were softened afterwards, see below.
 - Main levers: `hp` in `data/enemies.ts` first, then `plates.credits`.
+
+## Sector 4 softened in the middle (v1.4, unreleased)
+
+The first play test on the test site found Sector 4 hard to beat, and it was harder than Sector 5. The leaks came from the middle, not the finale: wave 3 Burrowers, the wave 4 Juggernaut, the wave 6 Spawner and the wave 7–8 Juggernauts (they reach the reactor one or two waves later).
+
+Changes: hpScale of waves 3–12 from 1.5/1.65/1.8/1.95/2.1/2.25/2.45/2.7/2.85/3.3 to 1.45/1.45/1.6/1.65/1.8/1.95/2.2/2.5/2.7/3.2; wave 3 has 3 Burrowers (was 4) and pays 60 (was 50). `difficulty` and `startCredits` are unchanged, and Endless isn't affected. No Workshop perks:
+
+| Strategy | Before | After |
+| --- | --- | --- |
+| mixed (4 runs) | 4, 9, 9, 9 HP | 13, 15, 15, 15 HP |
+| perfect hacker (4 runs) | 11–14 HP | 17 HP |
+| random builds (36 runs) | 18 losses | 2 losses |
+| no upgrades (4 runs) | L9 | L9–L10 |
+| 5 towers only (4 runs) | L6 | L6 |
+
+Random platforms and a random tower order are the closest thing to a real player. Mixed alone hid the problem, because it never lost. This replaces the older target of 4–10 HP for mixed.
 
 ## Re-validating balance
 

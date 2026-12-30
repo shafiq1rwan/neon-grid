@@ -91,7 +91,7 @@ Cost is the build cost for Lv1 and the upgrade cost for Lv2/Lv3.
 
 ### Flame Tower rules
 
-- The cone is 48° wide (`FLAME_ARC`). Damage lands every 0.2 s, and armor is subtracted from every tick, so Juggernauts and Titans shrug most of it off.
+- The cone is 48° wide (`FLAME_ARC`). It starts at the nozzle on top of the tower and ends at the edge of the range circle (`Tower.reach`). Damage lands every 0.2 s, and armor is subtracted from every tick, so Juggernauts and Titans shrug most of it off.
 - **Burn** ticks every 0.5 s and goes on after the machine leaves the fire. It also runs while the machine is in the fire. Several flames don't stack: the hottest burn wins.
 - **Thermal shock:** the flames themselves deal +35% to a machine slowed by Cryo, on top of Cryo's own +15% (about 1.55× in total), with a burst of steam.
 - Hacking a machine puts its fire out, and hacked machines never catch fire. Digging in puts a Burrower's fire out.
@@ -268,16 +268,16 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 | --- | --- | --- | --- | --- |
 | 1 | 1.30 | 16 | Drones | 30 |
 | 2 | 1.40 | 15 | **Repair Drones introduced** behind a drone pack | 40 |
-| 3 | 1.50 | 14 | **Burrowers introduced** + runners | 50 |
-| 4 | 1.65 | 19 | Juggernaut with a repair escort (north), drones (south) | 60 |
-| 5 | 1.80 | 9 | **Mini-boss: Rail Walker** (north), Specters + Burrowers | 65 |
-| 6 | 1.95 | 21 | Spawner + repair escort, runners, Burrowers | 80 |
-| 7 | 2.10 | 12 | Juggernauts, Repair Drones, Specters | 85 |
-| 8 | 2.25 | 24 | Burrowers, Juggernauts, drones | 100 |
-| 9 | 2.45 | 16 | Spawners, Repair Drones, Specters, Juggernauts | 105 |
-| 10 | 2.70 | 30 | Juggernaut column, Burrowers, Repair Drones, runners | 115 |
-| 11 | 2.85 | 27 | Everything at once | 145 |
-| 12 | 3.30 | 45 | **Finale:** Titan + 4 Repair Drones (north), 4 Juggernauts (south), 10 Burrowers, Specters, drones | — |
+| 3 | 1.45 | 13 | **Burrowers introduced** + runners | 60 |
+| 4 | 1.45 | 19 | Juggernaut with a repair escort (north), drones (south) | 60 |
+| 5 | 1.60 | 9 | **Mini-boss: Rail Walker** (north), Specters + Burrowers | 65 |
+| 6 | 1.65 | 21 | Spawner + repair escort, runners, Burrowers | 80 |
+| 7 | 1.80 | 12 | Juggernauts, Repair Drones, Specters | 85 |
+| 8 | 1.95 | 24 | Burrowers, Juggernauts, drones | 100 |
+| 9 | 2.20 | 16 | Spawners, Repair Drones, Specters, Juggernauts | 105 |
+| 10 | 2.50 | 30 | Juggernaut column, Burrowers, Repair Drones, runners | 115 |
+| 11 | 2.70 | 27 | Everything at once | 145 |
+| 12 | 3.20 | 45 | **Finale:** Titan + 4 Repair Drones (north), 4 Juggernauts (south), 10 Burrowers, Specters, drones | — |
 
 ### Sector 5: Frostline
 
@@ -401,7 +401,7 @@ Skill challenges (hacks, perfect hacks, combos, early calls) count even when the
 
 - **Style:** 2.5D top-down neon cyberpunk, roughly 70% dark metal and 30% neon accents.
 - **Palette:** background `#0B1020`, metal `#19243A`, raised surfaces `#28364F`, cyan `#00E5FF`, pink `#FF3DAE`, orange `#FF9B32`, purple `#A78BFA`, green `#4DFF88`, enemy red `#FF526F`.
-- **Tower anatomy:** extruded octagonal foundation, raised armor plate, neon strips, bolts, vents and seams, an illuminated core, and a rotating weapon with a drop shadow. The Tesla tower is a tall pylon with coils and a floating orb.
+- **Tower anatomy:** seen from above and bolted to the middle of the platform: a turntable held by four clamps that grow into armor with each level, a gun with armor in the tower's color, a thin neon outline, an illuminated core and a drop shadow. One to three lights on the platform's front edge show the level. Three towers stand tall: Tesla is a coil mast with a floating orb between two horns, Cryo is a large ice crystal floating between steel claws, and Flame is a glass tank of glowing fuel with a turning spray nozzle on top; the pump on each side works slowly while it waits and fast while it fires, and pushes drops of gas up the hoses.
 
 **Winter look.** From 1 December to 15 February the city is under snow (purely cosmetic). Snow is moonlit blue-grey, not white, and stays off the asphalt, so machines and neon remain the brightest things on screen.
 
