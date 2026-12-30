@@ -95,8 +95,8 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 - v1.2.6, the credit boost (done);
 - v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", Plow Crawler, the limited Frostbitten reactor skin);
 - v1.4 "Thermite" (the player-requested burn tower, Frost Drone, Glacier Core boss);
-- v1.5 "Arsenal" (usable items, Endless weather);
-- v1.6 "Archive" (collectibles: glitched machines captured by hacking, the Archive, cosmetic skins, a collection card).
+- v1.5 "Arsenal" (usable items, Endless weather, Hack Trials mini-game);
+- v1.6 "Archive" (collectibles: glitched machines captured by hacking, the Archive, cosmetic skins, a collection card, Daily Decrypt mini-game).
 
 The early-game hook is listed there under Unscheduled.
 

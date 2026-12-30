@@ -1,20 +1,21 @@
 # Roadmap
 
-The content plan after CrazyGames Full Launch. Drafted 2026-12-16, while the Full Launch build (commit `7f30249`) is under review. Nothing here ships until that build is approved; don't change the reviewed build.
+The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised 2026-12-30), while the Full Launch build (commit `7f30249`) is under review. Nothing here ships until that build is approved; don't change the reviewed build.
 
 **Why these updates:**
 - Players asked for more: *"add more bosses and levels … Idea for new turret: Flaming ballista"* (Poki web fit test comment, 2026-11).
 - 13% of Sector 1 starters finish all four sectors and then move to Endless.
-- Christmas and winter are close, and a neon city under snow fits the theme without a reskin.
+- It's winter, and a neon city under snow fits the theme without a reskin.
 - Players love collecting, and owning things others don't have, to show off. The game's own hook for that is hacking: "hack to collect".
 
 ## Principles
 
-- **Winter, not Christmas.** The season look runs by date from about 1 Dec to 15 Feb, so it's still worth shipping if approval comes late. Holiday-only touches (gift caches) end around 6 Jan.
+- **Winter, not Christmas.** The season look runs by date from about 1 Dec to 15 Feb, so a mid-January release still gets about a month of it. Christmas 2026 was missed, so holiday-only touches (gift caches) wait for next December.
 - **Gameplay weather stays out of the campaign.** Campaign balance is tuned with the bot (see [BALANCING.md](BALANCING.md)). Weather that changes stats goes into Endless, where variety matters more than exact tuning.
 - **One balance risk per update.** A new tower, a boss and an item economy each change balance, so they ship in separate updates, each followed by a balance-bot run.
 - **Data, not code paths.** New maps, enemies and towers go in `src/game/data/` (see [ARCHITECTURE.md](ARCHITECTURE.md), "how to add towers, enemies and maps").
 - **Ads keep the current rules.** Opt-in rewarded ads only (CLAUDE.md), and never a forced ad during combat.
+- **Mini-games feed the main game.** They are short, hacking-themed and optional. They reward stars, cores or cosmetics, never interrupt a wave and are never required to progress.
 - **Collectibles are cosmetic and earned.** Nothing collected makes a tower stronger, and nothing rare can be bought or watched for directly. Rarity comes from drop rates and time limits; there is no server, so there's no trading and no "only 100 exist".
 
 ## Timeline
@@ -22,15 +23,15 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16, while the Ful
 | Update | Target | Contents | Status |
 |---|---|---|---|
 | **v1.2.6** | Right after Full Launch approval | Rewarded credit boost | ✅ Done (commit `4e99782`), not uploaded |
-| **v1.3 "Winter Protocol"** | Before 24 Dec; New Year at the latest | Snow and frost by date, gift caches, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | Planned |
-| **v1.4 "Thermite"** | January | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
-| **v1.5 "Arsenal"** | Late January / February | Usable items; weather forecasts in Endless | Planned |
-| **v1.6 "Archive"** | February / March | Glitched machines, the Archive collection, tower and reactor skins, collection card | Planned |
+| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | Planned |
+| **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
+| **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game | Planned |
+| **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game | Planned |
 
 To check with CrazyGames before v1.3:
 
-- Do updates go through QA again, and how long does it take? If it takes several days, v1.3 must be ready by about 20 Dec to be live for Christmas.
-- Can the listing carry a winter or Christmas tag for the season?
+- Do updates go through QA again, and how long does it take? The winter look ends about 15 Feb, so every day in QA shortens the season.
+- Can the listing carry a winter tag for the season?
 
 To check before v1.6: may a game offer an image to save or share (the collection card), or only to save?
 
@@ -48,7 +49,7 @@ Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
 - **Snow:** falling snow over the battlefield. Use a pooled particle layer or a baked, scrolling snow texture, never per-frame `Graphics` fills (see the performance rules in CLAUDE.md). It must be light enough for phones.
 - **Frost:** frosted road edges, a frost rim on the reactor and platforms, and steam from vents, baked into the background in `BootScene` like the rest of the art.
 - **Menu:** a frosted title. Optional: a quiet wind sound in the synth audio.
-- **Gift caches (holiday only):** supply pods look like glowing gift caches until about 6 Jan.
+- **Gift caches (not in v1.3, next December):** supply pods look like glowing gift caches from about 1 Dec to 6 Jan.
 - A single season helper (e.g. `utils/Season.ts`) decides what is active by date, and a debug override makes it testable at any time.
 
 **Sector 5 "Frostline"**
@@ -66,7 +67,7 @@ Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
 
 **Frostbitten reactor skin (limited, the first collectible)**
 
-- Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026" on it.
+- Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026/27" on it.
 - It plants the "limited, I was there" idea before the full collection arrives in v1.6. Next winter brings a different skin.
 - **Minimal plumbing, reused by v1.6:**
   - a saved list of owned cosmetics in `SaveData`, which goes through Progress Save so it follows the CrazyGames account;
@@ -127,6 +128,13 @@ Each Endless run rolls a forecast shown before wave 1:
 - **Fog:** machines are hidden until they come within a short distance.
 - **Clear:** no change.
 
+**Mini-game: Hack Trials**
+
+- A 60-second score-attack mode that is pure hacking: machines rush along a short road, and the player chains as many Perfect Hacks as possible.
+- Its score is a combo-based personal best, shown on the menu. Reaching a few score thresholds (e.g. 20 / 40 / 60) earns a Workshop star each, once.
+- **Why now:** it is almost free to build, because it reuses `HackSystem`, the enemy art and a map. It also trains players on the signature mechanic.
+- An entry on the menu next to Endless, unlocked with Endless (after Sector 1). No ads inside the 60 seconds; a midgame only on Play / Retry as usual.
+
 ## v1.6 "Archive" (collectibles)
 
 Players love collecting and owning things others don't have. Here, collecting runs through **hacking**, the mechanic only this game has: "hack to collect". Everything is cosmetic (see Principles).
@@ -158,13 +166,24 @@ Players love collecting and owning things others don't have. Here, collecting ru
 
 **Seasonal collectibles**
 
-- Each season adds a few cores and skins that can only be earned while it runs, dated on the item (e.g. "Winter 2026"). The v1.3 Frostbitten skin is the first.
+- Each season adds a few cores and skins that can only be earned while it runs, dated on the item (e.g. "Winter 2026/27"). The v1.3 Frostbitten skin is the first.
 
 **Collection card (show-off)**
 
 - One button makes a neon "ID card" image: the player's CrazyGames username (SDK user module), rarest cores, Archive percentage and best Endless wave.
 - The player can save it, or share it if CrazyGames allows (to check, see Timeline).
 - Using the username here would turn the submission form's "Uses CrazyGames username & avatar" from N/A into Yes.
+
+**Mini-game: Daily Decrypt**
+
+- A 30–60 second puzzle each day: rotate circuit tiles to route power from the source to the core.
+- **Same puzzle for everyone that day:** generated from the date as a seed, so no server is needed.
+- **Streak counter:** the reward is a guaranteed core or a Workshop star, with a bonus on longer streaks (e.g. day 3 and day 7). A missed day resets the streak.
+- **Why:** a reason to come back tomorrow, which should help **Day 1 retention**, one of the metrics CrazyGames scores. Compare the dashboard before and after release.
+- **Rules:**
+  - every daily puzzle must be solvable (verify the generator with a solver over many seeds);
+  - the date comes from the player's clock, so a changed clock can repeat a day; that's acceptable for a cosmetic reward;
+  - the streak and the last day solved go in `SaveData` (Progress Save).
 
 **Rewarded ads**
 
@@ -185,3 +204,5 @@ Players love collecting and owning things others don't have. Here, collecting ru
 - **Early-game hook:** a visible wave 5 goal and reward, quicker first 3 waves (about 32% of web players pick 2x), an Endless teaser. A quarter of Poki web players left before Sector 1 wave 4 without losing. Fit it into whichever update comes first if CrazyGames' conversion stays low.
 - **Overcharge:** see the STATUS.md backlog.
 - **More bosses** for Sectors 1–4, once the Glacier Core proves the boss framework.
+- **Mini-game: Breach Run.** After a boss wave, an optional 20-second arcade bonus: steer a data packet through the machine's firewall, dodging lasers, for bonus credits or a core. A reward, never a requirement; skipping costs nothing.
+- **Mini-game: Core Salvage.** A quick memory/match game in the Archive: flip panels to find matching circuit pairs and earn duplicate cores, which can be traded in for a missing skin. Gives duplicate cores a use, so it only makes sense after v1.6.
