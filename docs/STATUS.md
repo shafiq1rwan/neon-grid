@@ -2,7 +2,7 @@
 
 Where the project stands, what's in flight and what to do next. Read this first when picking the project up on a new machine (or in a new AI-assistant session).
 
-_Last updated: 2026-12-30 · version **1.2.6** on `main` (packaged, not uploaded); **1.2.5** is the CrazyGames release_
+_Last updated: 2026-12-30 · **live on CrazyGames** as Neon Grid since 2026-12-30 · **1.2.6** uploaded (their upload 5), not served yet: the page still runs upload 4, from before the rename · v1.3 packaged as **1.3.0**, not uploaded_
 
 ## Set up on a new PC
 
@@ -81,7 +81,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 | **v1.2.0** for the **last** web fit test retry: Sector 1 rebalance, Workshop + challenges, Sector 4 with two new enemies | ⏳ Built (`release/neon-wasteland-v1.2.0.zip`). Next: upload and request the final web fit test. Compare: S1 completion (was 22%), S1 w08 fails (was 33%), average playtime (was 7:32, target ~10:00) |
 | Final review | ❌ Declined 2026-11-26 (see web fit test #2 above) |
 | **CrazyGames** | ⏳ **Submitted 2026-11-26** (v1.2.5, `npm run package:crazygames`: no Poki SDK or branding, ads off for Basic Launch, so no Revive). Category Strategy, tag Tower Defense. Covers and gameplay videos in `release/crazygames-assets/` (not in git). Next: CrazyGames' manual QA, then Basic Launch; Basic Launch scores playtime, Day 1 retention, conversion and CTR. Details and Full Launch to-dos in [CRAZYGAMES.md](CRAZYGAMES.md) |
-| CrazyGames **Full Launch** | ⏳ Their 2026-12-04 review: "Full Launch changes required" (Basic Launch passed). Done, unreleased: ads on, no midgame before 60 s of play or beside a Revive offer, saves through the SDK Data module (select "Progress Save" when submitting). Second review (2026-12-16): first-time players straight into Sector 1 with wave 1 waiting for START, bigger text, PLAY no longer opens the Endless picker. Uploaded (commit 7f30249). **2026-12-30: scheduled for release** under the title **Neon Grid** (renamed in the game too), with two minor requests, both done: no Esc in the on-screen controls, and "Click" instead of "Tap" on desktop. Next: upload `release/neon-wasteland-v1.2.5-crazygames-release/` (7f30249 plus only the rename and those two fixes). Their optional idea, more rewarded ads, is done as a once-per-run credit boost (commit 4e99782) and goes out as a follow-up update after Full Launch. Checklist in [CRAZYGAMES.md → Full Launch](CRAZYGAMES.md#full-launch) |
+| CrazyGames **Full Launch** | ✅ **Released 2026-12-30** as Neon Grid: <https://www.crazygames.com/game/neon-grid-fiq>. On release day the live build, covers and description still said "Neon Wasteland". Their 2026-12-04 review: "Full Launch changes required" (Basic Launch passed). Done, unreleased: ads on, no midgame before 60 s of play or beside a Revive offer, saves through the SDK Data module (select "Progress Save" when submitting). Second review (2026-12-16): first-time players straight into Sector 1 with wave 1 waiting for START, bigger text, PLAY no longer opens the Endless picker. Uploaded (commit 7f30249). **2026-12-30: scheduled for release** under the title **Neon Grid** (renamed in the game too), with two minor requests, both done: no Esc in the on-screen controls, and "Click" instead of "Tap" on desktop. Next: upload `release/neon-wasteland-v1.2.5-crazygames-release/` (7f30249 plus only the rename and those two fixes). Their optional idea, more rewarded ads, is done as a once-per-run credit boost (commit 4e99782) and goes out as a follow-up update after Full Launch. Checklist in [CRAZYGAMES.md → Full Launch](CRAZYGAMES.md#full-launch) |
 
 **Game Events (Poki dashboard → Game Events):** since v1.1.1 the game sends sector, wave, tutorial and hack events (list in [POKI_INTEGRATION.md](POKI_INTEGRATION.md#game-events-measure)). Builds before v1.1.1 only show `game / loading`. Use the wave funnel (`wave / s1-w01` …) to find the wave where players quit or fail most.
 
@@ -93,13 +93,14 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 ## Backlog (prioritised)
 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
-- v1.2.6, the credit boost and the Chromebook speed-up (packaged, not uploaded; built from the local branch `release/1.2.6`, commit `5eadaf0`, without the winter look or Sector 5. Rebuild it from that branch, not from `main`);
-- v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", the Plow Crawler and the limited Frostbitten reactor skin: all built on `main`, not released; still to do: a check on a real Chromebook and phone, then bump the version and package. Release by mid-January: the skin can't be earned after 15 February);
-- v1.4 "Thermite" (the player-requested burn tower, Frost Drone, Glacier Core boss);
-- v1.5 "Arsenal" (usable items, Endless weather, Hack Trials mini-game);
-- v1.6 "Archive" (collectibles: glitched machines captured by hacking, the Archive, cosmetic skins, a collection card, Daily Decrypt mini-game).
+- v1.2.6, the credit boost and the Chromebook speed-up (uploaded, waiting to go live; built from the branch `release/1.2.6`, commit `5eadaf0`, without the winter look or Sector 5. Rebuild it from that branch, not from `main`);
+- v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", the Plow Crawler, the limited Frostbitten reactor skin, new sector and Endless screens): **packaged as 1.3.0, not uploaded**. Still to do: a check on a real Chromebook and phone. Release by mid-January: the skin can't be earned after 15 February. Rebuild it from the commit that says 1.3.0, not from later `main`, which moves on to v1.4;
+- v1.4 "Thermite" (Flame Tower in Sector 5, wave 5 mini-boss, targeting choice, undo, damage numbers per tower);
+- v1.5 "Evolution" (two evolutions per tower, Hard mode, 3x speed, settings);
+- v1.6 "Skybridge" (freight train, fuel tanks, Daily Run, Sector 6);
+- v1.7 "Black Market" (tower mods, glitched machines).
 
-The early-game hook is listed there under Unscheduled.
+The rest of the early-game hook is listed there under Unscheduled.
 
 The older items below are from the Poki period; some are done or superseded.
 

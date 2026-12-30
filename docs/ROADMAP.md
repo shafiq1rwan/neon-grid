@@ -4,7 +4,8 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 
 **Why these updates:**
 - Players asked for more: *"add more bosses and levels … Idea for new turret: Flaming ballista"* (Poki web fit test comment, 2026-11).
-- 13% of Sector 1 starters finish all four sectors and then move to Endless.
+- A quarter of web players left before Sector 1 wave 4 **without losing**, so some new content should show up early: the wave 5 mini-boss and the tower evolutions do that.
+- 13% of Sector 1 starters finish all four sectors and then move to Endless (about 1,700 Endless runs in 6,096 plays). They need reasons to replay, not only more maps.
 - It's winter, and a neon city under snow fits the theme without a reskin.
 - Players love collecting, and owning things others don't have, to show off. The game's own hook for that is hacking: "hack to collect".
 
@@ -22,18 +23,22 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 
 | Update | Target | Contents | Status |
 |---|---|---|---|
-| **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost, faster on Chromebooks | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
-| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | ✅ Built, not released. Left: check on a real Chromebook and phone, then package |
-| **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
-| **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game; Spring and Summer looks | Planned |
-| **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game; Halloween look | Planned |
+| **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost, faster on Chromebooks | ✅ Uploaded to CrazyGames, waiting to go live |
+| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin, new sector and Endless screens | 📦 Packaged as 1.3.0, not uploaded. Left: check on a real Chromebook and phone |
+| **v1.4 "Thermite"** | February | Flame Tower (unlocks in Sector 5 "Frostline"), wave 5 mini-boss, targeting choice, undo a tower, damage numbers per tower | Planned |
+| **v1.5 "Evolution"** | March | Two evolutions for each of the 7 towers, Hard mode, 3x speed, settings; Spring and Summer looks | Planned |
+| **v1.6 "Skybridge"** | April | Freight train and fuel tanks, old turrets to hack, Daily Run, Sector 6 "Skybridge" | Planned |
+| **v1.7 "Black Market"** | May | Tower mods, glitched machines; Halloween look | Planned |
+| **Later** | Not dated | Frost Drone, Glacier Core boss, usable items, Endless weather, Hack Trials, the Archive collection, Daily Decrypt | Kept, see below |
+
+Reordered 2026-12-30: after launch the game's main gap is content that players meet early and can replay. Update names after v1.3 are working titles.
 
 To check with CrazyGames before v1.3:
 
 - Do updates go through QA again, and how long does it take? The winter look ends about 15 Feb, so every day in QA shortens the season.
 - Can the listing carry a winter tag for the season?
 
-To check before v1.6: may a game offer an image to save or share (the collection card), or only to save?
+To check before the Archive (Later): may a game offer an image to save or share (the collection card), or only to save?
 
 ## Season calendar
 
@@ -44,7 +49,7 @@ Each season's look switches on by itself, by the player's local date, every year
 | Winter | 1 Dec – 15 Feb | Snow and frost | v1.3 (built) |
 | Spring | 20 Mar – 30 Apr | Neon cherry blossom petals | v1.5 |
 | Summer | 1 Jul – 31 Aug | Heat haze, orange sunset light | v1.5 |
-| Halloween | 15 Oct – 2 Nov | Fog, purple and orange neon | v1.6 |
+| Halloween | 15 Oct – 2 Nov | Fog, purple and orange neon | v1.7 |
 
 Dates other than winter's are proposals. If v1.5 goes live after 20 March, Spring starts late in its first year.
 
@@ -76,7 +81,7 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 
 - A frozen rail yard: two roads that merge before the reactor. It stays in the campaign after winter (the snow goes, the map stays).
 - Waves 1–12, unlocked by clearing Sector 4.
-- It unlocks no new tower yet (Thermite comes in v1.4), so use the existing six.
+- It unlocks no new tower. The Flame Tower joins it in v1.4.
 - Endless gets a Frostline map too.
 
 **New enemy: Plow Crawler**: ✅ built 2026-12-30 (Missile splash and Lasers ignore the blade)
@@ -88,8 +93,8 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 **Frostbitten reactor skin (limited, the first collectible)**: ✅ built 2026-12-30 (`data/skins.ts`, `rendering/ReactorRenderer.ts`, REACTOR SKINS in the Workshop)
 
 - Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026/27" on it.
-- It plants the "limited, I was there" idea before the full collection arrives in v1.6. Next winter brings a different skin.
-- **Minimal plumbing, reused by v1.6:**
+- It plants the "limited, I was there" idea before the full collection (the Archive, Later). Next winter brings a different skin.
+- **Minimal plumbing, reused by the Archive:**
   - a saved list of owned cosmetics in `SaveData`, which goes through Progress Save so it follows the CrazyGames account;
   - an equipped reactor skin;
   - a reactor texture variant, baked the first time it is shown;
@@ -103,13 +108,73 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 
 ## v1.4 "Thermite"
 
-**Thermite Launcher (new tower, unlocked in Sector 5)**
+**Flame Tower (new tower, unlocked in Sector 5 "Frostline")**
 
-- This is the player's flaming ballista, reskinned for the neon/AI world. It lobs plasma bolts that make machines *overheat*: burn damage over time for a few seconds.
-- No current tower deals damage over time (Pulse, Cannon, Missile, Tesla, Laser, Cryo).
-- **Burn stacks** on dense waves, which makes it the swarm answer.
-- **Thermal shock:** bonus damage when it hits a machine frozen by Cryo. That combo fits the winter update.
-- It needs a new attack kind in `towers.ts` and a burn status on enemies, with no per-frame allocations.
+- This is the player's flaming ballista, reskinned for the neon/AI world. (Earlier drafts called it the Thermite Launcher.) It unlocks in Frostline: fire against ice, and the Plow Crawler's blade can't stop it.
+- **A short cone of fire** that hits every machine inside it. It has to stand close to the road.
+- **Burn:** machines keep burning for a few seconds after they leave the flames. No other tower deals damage over time.
+- **Good against** swarms, Drones and Runners. **Weak against** big armored machines.
+- **Thermal shock:** extra damage to machines slowed by Cryo.
+- **Flames go around the Plow Crawler's blade.**
+- Burn never ticks on hacked machines, and nothing allocates per frame.
+
+**Wave 5 mini-boss:** a visible goal in the first minutes, with a reward. It answers the quiet exits in Sector 1 waves 2–4.
+
+**Controls and feedback**
+
+- **Targeting choice** per tower: first, strongest or closest.
+- **Undo a tower:** full refund for a few seconds after building.
+- **Damage numbers per tower** in the upgrade panel, and the best tower on the results screen.
+
+**Done when:**
+- The bot clears Sector 5 with the Flame Tower in the tower set, and it is neither ignored nor the only answer.
+- Burn never ticks on hacked machines.
+- The mini-boss doesn't raise the loss rate of the weak bot strategies in Sector 1.
+
+## v1.5 "Evolution"
+
+**Tower evolutions:** at max level a tower takes one of two paths, which changes how it plays and looks.
+
+| Tower | Path A | Path B |
+|---|---|---|
+| Pulse | Gatling: very high fire rate | Splitter: shots split to nearby machines |
+| Cannon | Railgun: long range, pierces a line | Mortar: splash |
+| Missile | Cluster: many small missiles | Hunter: seeks the strongest machine |
+| Tesla | Storm: longer chains | Stun Coil: brief stuns |
+| Laser | Melter: damage grows on one target | Prism: splits the beam |
+| Cryo | Blizzard: a constant slow field | Shatter: frozen machines burst when killed |
+| Flamethrower | Inferno: longer, wider flames | Napalm: leaves the road burning |
+
+**Hard mode** per sector, for extra stars. **3x speed** after clearing a sector. **Settings:** volume slider and a screen-shake switch.
+
+## v1.6 "Skybridge"
+
+- **Freight train** on Frostline's rails: crosses now and then and crushes what is on the track.
+- **Fuel tanks** beside the road: shoot or burn them for a blast (a natural partner for the Flamethrower).
+- **Old turrets** on the map that the player can hack back to life.
+- **Daily Run:** one Endless map and rule set per day, generated from the date, so no server is needed.
+- **Sector 6 "Skybridge".**
+
+## v1.7 "Black Market"
+
+**Tower mods:** one slot per tower. Bosses and supply pods offer a choice of 1 of 3 (range, fire rate, bonus credits, burn).
+
+**Glitched machines**
+
+- Now and then a machine spawns *glitched*: shimmering, colour-shifted, with its own sound. Start at about 1 in 150.
+- **Hack it before it dies** to capture its **core**. Shoot it down instead and the core is lost.
+- This gives players a reason to watch the road instead of only running at 2x.
+- **Rarer variants:**
+  - **Gold** (about 1 in 1,000);
+  - **boss cores**, only possible on Titan and Glacier Core waves.
+- **Design checks:**
+  - a glitched machine has the same stats as a normal one;
+  - hacking it follows the usual rules (a hacked machine never damages the reactor);
+  - the spawn roll must not allocate in hot loops.
+
+## Later (kept, not dated)
+
+### Glacier
 
 **Frost Drone (new enemy)**
 
@@ -119,13 +184,8 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 **Glacier Core (boss, Sector 5 finale)**
 
 - A slow fortress. Halfway along the road it drops an ice wall that blocks shots until destroyed.
-- The same boss, scaled down, can serve as the **mid-sector mini-boss** around wave 5 (old backlog item).
 
-**Done when:**
-- The bot clears Sectors 1–5 with Thermite in the tower set.
-- Burn never ticks on hacked machines.
-
-## v1.5 "Arsenal"
+### Arsenal
 
 **Usable items**
 
@@ -155,22 +215,11 @@ Each Endless run rolls a forecast shown before wave 1:
 - **Why now:** it is almost free to build, because it reuses `HackSystem`, the enemy art and a map. It also trains players on the signature mechanic.
 - An entry on the menu next to Endless, unlocked with Endless (after Sector 1). No ads inside the 60 seconds; a midgame only on Play / Retry as usual.
 
-## v1.6 "Archive" (collectibles)
+### Archive (collectibles)
 
 Players love collecting and owning things others don't have. Here, collecting runs through **hacking**, the mechanic only this game has: "hack to collect". Everything is cosmetic (see Principles).
 
-**Glitched machines**
-
-- Now and then a machine spawns *glitched*: shimmering, colour-shifted, with its own sound. Start at about 1 in 150.
-- **Hack it before it dies** to capture its **core**. Shoot it down instead and the core is lost.
-- This gives players a reason to watch the road instead of only running at 2x.
-- **Rarer variants:**
-  - **Gold** (about 1 in 1,000);
-  - **boss cores**, only possible on Titan and Glacier Core waves.
-- **Design checks:**
-  - a glitched machine has the same stats as a normal one;
-  - hacking it follows the usual rules (a hacked machine never damages the reactor);
-  - the spawn roll must not allocate in hot loops.
+Glitched machines come first, in v1.7; the Archive gives their cores a home.
 
 **The Archive (collection screen)**
 
@@ -221,8 +270,8 @@ Players love collecting and owning things others don't have. Here, collecting ru
 
 ## Unscheduled
 
-- **Early-game hook:** a visible wave 5 goal and reward, quicker first 3 waves (about 32% of web players pick 2x), an Endless teaser. A quarter of Poki web players left before Sector 1 wave 4 without losing. Fit it into whichever update comes first if CrazyGames' conversion stays low.
+- **Early-game hook** (the wave 5 goal is now in v1.4): quicker first 3 waves (about 32% of web players pick 2x), an Endless teaser. A quarter of Poki web players left before Sector 1 wave 4 without losing. Do it sooner if CrazyGames' conversion stays low.
 - **Overcharge:** see the STATUS.md backlog.
 - **More bosses** for Sectors 1–4, once the Glacier Core proves the boss framework.
 - **Mini-game: Breach Run.** After a boss wave, an optional 20-second arcade bonus: steer a data packet through the machine's firewall, dodging lasers, for bonus credits or a core. A reward, never a requirement; skipping costs nothing.
-- **Mini-game: Core Salvage.** A quick memory/match game in the Archive: flip panels to find matching circuit pairs and earn duplicate cores, which can be traded in for a missing skin. Gives duplicate cores a use, so it only makes sense after v1.6.
+- **Mini-game: Core Salvage.** A quick memory/match game in the Archive: flip panels to find matching circuit pairs and earn duplicate cores, which can be traded in for a missing skin. Gives duplicate cores a use, so it only makes sense after the Archive.

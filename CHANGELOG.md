@@ -1,8 +1,6 @@
 # Changelog
 
-## Unreleased
-
-Planned as part of v1.3 "Winter Protocol".
+## 1.3.0 "Winter Protocol" — packaged 2026-12-30, not uploaded yet
 
 ### Added
 - **Winter look** (cosmetic, by date): from 1 December to 15 February, by the player's local date, every sector is under snow: drifts on the ground, banks along the kerbs, snow on roofs, wrecks and rubble, icicles, frost on the tower platforms and the reactor, steam from rooftop vents, and falling snow. The menu title is snow-capped. Outside those dates the art is pixel-identical to before. Dev builds can force it with `?season=winter` or `?season=none`.
@@ -14,7 +12,7 @@ Planned as part of v1.3 "Winter Protocol".
 - **New sector select:** the chosen sector's real map fills the screen, with its briefing and a big PLAY; the next unfinished sector is already chosen. Tiles below show the other sectors with real map pictures, and Endless. Faster than the old card grid on weak graphics chips (24 to 32 fps with no GPU).
 - **Endless map choice** is now the same full screen instead of a popup: the Endless tile switches to it (violet), with the best wave on each map and a bar showing progress to the stars at waves 10, 20 and 30. The last tile goes back to the campaign.
 
-## 1.2.6 — not uploaded yet
+## 1.2.6 — uploaded to CrazyGames 2026-12-30
 
 The first update after the CrazyGames release.
 
