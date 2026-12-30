@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AD_BOOST, COLORS, DEPTH, ECONOMY, SCENES, VIEW_PAD, WAVE_TIMING } from '../config';
+import { AD_BOOST, COLORS, DEPTH, ECONOMY, SCENES, WAVE_TIMING } from '../config';
 import { MAPS, type MapDef } from '../data/maps';
 import { densify } from '../data/waves';
 import { challengeMet, challengesFor, emptyRunStats, needsWin, type RunStats } from '../data/challenges';
@@ -11,7 +11,7 @@ import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { Effects } from '../rendering/EffectsRenderer';
 import type { SignInfo } from '../rendering/EnvironmentRenderer';
-import { PLATFORM_RADIUS, bgKey, ensureMapBackground } from '../rendering/EnvironmentRenderer';
+import { PLATFORM_RADIUS, ensureMapBackground, placeViewBackground } from '../rendering/EnvironmentRenderer';
 import { EconomySystem } from '../systems/EconomySystem';
 import { EnemySystem } from '../systems/EnemySystem';
 import { HackSystem, type HackOutcome } from '../systems/HackSystem';
@@ -186,10 +186,10 @@ export class GameScene extends Phaser.Scene {
 
     this.paths = this.map.paths.map((lane) => new PathData(lane, this.map.cornerRadius));
     const signs = ensureMapBackground(this, this.map, this.paths);
-    this.add.image(-VIEW_PAD.x, -VIEW_PAD.y, bgKey(this.map)).setOrigin(0).setDepth(DEPTH.BG);
-    // screen-space vignette over the background only
-    const vignette = this.add.image(0, 0, 'vignette').setOrigin(0).setScrollFactor(0).setDepth(DEPTH.BG + 1);
-    centerCamera(this, (view) => vignette.setDisplaySize(view.width, view.height));
+    let background: Phaser.GameObjects.Image | null = null;
+    centerCamera(this, () => {
+      background = placeViewBackground(this, background, this.map, DEPTH.BG);
+    });
     this.createAmbience(signs);
     this.createReactor();
 

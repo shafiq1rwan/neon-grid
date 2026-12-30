@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, VIEW_PAD, css } from '../config';
 import type { BuildingDef, MapDef, PropDef, Vec2 } from '../data/maps';
 import { PathData, createRng, dist2 } from '../utils/MathUtils';
+import { viewBounds } from '../utils/View';
 import {
   bakeTexture,
   bolt,
@@ -113,6 +114,37 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
   });
   scene.registry.set(signsKey, signs);
   return signs;
+}
+
+/**
+ * The map's background cropped to the visible area with the vignette already
+ * painted on, so the battlefield costs one full-screen draw per frame instead of
+ * two (the vignette was the dearest layer on weak GPUs). Rebuilt when the view
+ * size or the map changes.
+ */
+export function placeViewBackground(scene: Phaser.Scene, image: Phaser.GameObjects.Image | null, map: MapDef, depth: number): Phaser.GameObjects.Image {
+  const view = viewBounds(scene);
+  // whole pixels, so the baked art is copied without blurring
+  const x = Math.floor(view.left);
+  const y = Math.floor(view.top);
+  const w = Math.ceil(view.right) - x;
+  const h = Math.ceil(view.bottom) - y;
+  const key = 'view_bg';
+  const wanted = `${map.id}|${w}|${h}`;
+  if (!scene.textures.exists(key) || scene.registry.get(key) !== wanted) {
+    const source = (name: string) => scene.textures.get(name).getSourceImage() as HTMLCanvasElement;
+    const paint = (ctx: Ctx) => {
+      ctx.fillStyle = css(COLORS.bg);
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(source(bgKey(map)), AREA.x - x, AREA.y - y);
+      ctx.drawImage(source('vignette'), 0, 0, w, h);
+    };
+    // the image must not hold the old texture while it is replaced
+    image?.setTexture('__DEFAULT');
+    bakeTexture(scene, key, w, h, paint);
+    scene.registry.set(key, wanted);
+  }
+  return (image ?? scene.add.image(0, 0, key).setOrigin(0).setDepth(depth)).setTexture(key).setPosition(x, y);
 }
 
 /** Seeded procedural buildings and props that keep clear of roads and platforms. */
