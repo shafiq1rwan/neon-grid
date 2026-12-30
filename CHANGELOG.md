@@ -10,7 +10,6 @@ Planned as part of v1.3 "Winter Protocol".
 - **Plow Crawler** (new enemy, first seen in Sector 5 wave 3): its blade blocks 70% of Pulse, Cannon and Tesla damage from the front. Splash, lasers, frost and hack blasts ignore it, and so do shots from the side or behind. Hacking one costs 2 charges. In Endless it joins every map from wave 16.
 
 ### Changed
-- **Faster on weak graphics chips (Chromebooks):** the screen-edge vignette is painted into the background instead of blended over it every frame, and MSAA is off. With software rendering, the heaviest fight went from 24 to 36 fps.
 - **Sector select and the Endless map picker** use three columns, so five sectors fit (and a sixth will).
 
 ## 1.2.6 — not uploaded yet
@@ -19,6 +18,9 @@ The first update after the CrazyGames release.
 
 ### Added
 - **Rewarded credit boost** (CrazyGames' optional suggestion): a gold button with the video icon, under the top-right buttons, offers `+N` credits for watching an ad. N = 100 + 10 × the current wave (110 after wave 1). It shows only once a wave has finished spawning (the lull before the next wave), never before wave 1, during a hack lock, with a drawer open or while paused, and at most once per run (`AD_BOOST` in config.ts). The world freezes while the ad plays and the credits come only if it finished. Hidden when rewarded ads are unavailable (adblock, ads off).
+
+### Changed
+- **Faster on weak graphics chips (Chromebooks):** the screen-edge vignette is painted into the background instead of blended over it every frame, and MSAA is off. With software rendering (no GPU), Sector 1 went from 28 to 45 fps.
 
 ## 1.2.5, CrazyGames release — 2026-12-30
 

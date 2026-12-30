@@ -93,7 +93,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 ## Backlog (prioritised)
 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
-- v1.2.6, the credit boost (packaged, not uploaded; built from `be50a43`, without the winter look);
+- v1.2.6, the credit boost and the Chromebook speed-up (packaged, not uploaded; built from the local branch `release/1.2.6`, commit `5eadaf0`, without the winter look or Sector 5. Rebuild it from that branch, not from `main`);
 - v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline" and the Plow Crawler: built, not released; still to do: the limited Frostbitten reactor skin);
 - v1.4 "Thermite" (the player-requested burn tower, Frost Drone, Glacier Core boss);
 - v1.5 "Arsenal" (usable items, Endless weather, Hack Trials mini-game);

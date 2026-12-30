@@ -22,7 +22,7 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 
 | Update | Target | Contents | Status |
 |---|---|---|---|
-| **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
+| **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost, faster on Chromebooks | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
 | **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | In progress: season look, Sector 5 and its Endless map built, not released. Left: the Frostbitten skin |
 | **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
 | **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game; Spring and Summer looks | Planned |
@@ -57,10 +57,10 @@ Dates other than winter's are proposals. If v1.5 goes live after 20 March, Sprin
 
 ## v1.2.6: credit boost
 
-Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
+Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, without the v1.3 content). An opt-in rewarded ad for 100 + 10 × wave credits:
 
 - It shows in the lull after a wave finishes spawning, at most once per run (`AD_BOOST` in config.ts).
-- Upload it as an update once Full Launch is approved. Update note: "Added an optional rewarded ad between waves that gives bonus credits, once per run."
+- Upload it as an update once Full Launch is approved. Update note: "Added an optional rewarded ad between waves that gives bonus credits, once per run. Improved performance on Chromebooks and other low-end devices."
 
 ## v1.3 "Winter Protocol"
 
