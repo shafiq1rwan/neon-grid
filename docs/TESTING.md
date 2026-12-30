@@ -58,7 +58,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Tapping the beacon at any moment starts wave 1 and removes the hints.
 - [ ] During the tutorial the beacon says "tap to begin" and wave 1 never starts by itself, even after building a tower. Later runs count down as usual (about 6 s after the first tower, or 25 s).
 - [ ] Credit boost: after wave 1 finishes spawning, a gold "+110" button with a video icon appears top right (hidden while a drawer is open). Watching the ad freezes the world, then adds the credits; closing it early adds nothing. It doesn't come back later in the run, and it never covers Sector 4's top-right platform.
-- [ ] With Endless unlocked: use ENDLESS, go back, then PLAY shows the sector list, not the Endless picker. The Workshop opened from the menu says PLAY, not "RETRY SECTOR N".
+- [ ] With Endless unlocked: use ENDLESS, go back, then PLAY shows the campaign, not the Endless side. The Workshop opened from the menu says PLAY, not "RETRY SECTOR N".
 - [ ] The hints don't come back on the next run.
 
 ### Building and economy
@@ -98,10 +98,11 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Endless mode
 - [ ] Before Sector 1 is cleared, the Endless tile on sector select says "Clear Sector 1" and shakes when tapped.
-- [ ] Unlocked: tapping it opens the map picker; only cleared sectors' maps can be chosen; each shows its best wave. ✕, tapping outside and Esc close it.
+- [ ] Unlocked: tapping it switches the screen to Endless (violet). Tiles show each map's best wave; maps of uncleared sectors say CLEAR SECTOR N FIRST. The Campaign tile and Esc go back.
+- [ ] The bar fills to the best run on any map, and the stars at waves 10, 20 and 30 light up once reached.
 - [ ] A run starts with at least 400 credits, no tutorial or build nudge; the HUD shows "WAVE 7" (no total) and dots counting to the next boss wave. Pause shows sector, wave, reactor HP and personal best, with no Challenges link.
 - [ ] Waves keep coming; every 10th is "BOSS WAVE N" (red banner) with Titans; new enemy types are announced as they join.
-- [ ] Defeat shows "NEW BEST!" / "RUN OVER", wave reached and best, W10/W20/W30 stars and "+1 ★ NEW" for new milestones. The best wave is saved per map and appears on the Endless tile, in the picker and on the menu line.
+- [ ] Defeat shows "NEW BEST!" / "RUN OVER", wave reached and best, W10/W20/W30 stars and "+1 ★ NEW" for new milestones. The best wave is saved per map and appears on the Endless tile, on that map's tile in Endless and on the menu line.
 - [ ] RETRY and the Workshop's RETRY ENDLESS restart Endless on the same map (with the usual commercial break); Revive works as in the campaign.
 
 ### Juice (v1.2.5)

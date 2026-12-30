@@ -12,7 +12,7 @@ Planned as part of v1.3 "Winter Protocol".
 
 ### Changed
 - **New sector select:** the chosen sector's real map fills the screen, with its briefing and a big PLAY; the next unfinished sector is already chosen. Tiles below show the other sectors with real map pictures, and Endless. Faster than the old card grid on weak graphics chips (24 to 32 fps with no GPU).
-- **The Endless map picker** uses three columns, so five maps fit (and a sixth will).
+- **Endless map choice** is now the same full screen instead of a popup: the Endless tile switches to it (violet), with the best wave on each map and a bar showing progress to the stars at waves 10, 20 and 30. The last tile goes back to the campaign.
 
 ## 1.2.6 — not uploaded yet
 

@@ -15,7 +15,7 @@ import { ensureMapBackground, ensureMapThumb, placeViewBackground, thumbKey } fr
 import { addReactorPreview } from '../rendering/ReactorRenderer';
 import { iconKey } from '../rendering/TowerRenderer';
 import { addMenuSnow } from '../systems/SnowSystem';
-import { Icons, NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
+import { Icons, NeonButton, bakeShape, text } from '../ui/widgets';
 import { fullscreen } from '../utils/Fullscreen';
 import { PathData } from '../utils/MathUtils';
 import { IS_WINTER } from '../utils/Season';
@@ -34,9 +34,12 @@ const TILE_MAX_W = 196;
 const ROW_W = GAME_WIDTH - 48;
 /** Space around a baked tile frame for its glow. */
 const PAD = 14;
-const PICKER_COLS = 3;
 
 const DIM = 0xa9b8d8;
+const VIOLET = 0xd0a4ff;
+
+/** The same screen picks a campaign sector or an Endless map. */
+type Mode = 'campaign' | 'endless';
 
 interface Tile {
   root: Phaser.GameObjects.Container;
@@ -59,19 +62,22 @@ function lanesOf(map: MapDef): PathData[] {
 }
 
 /** Darkens the map behind the mission text (left), the tiles (bottom) and the buttons (top). */
-function shadeHero(locked: boolean): (ctx: Ctx, view: ViewBounds) => void {
+function shadeHero(locked: boolean, endless: boolean): (ctx: Ctx, view: ViewBounds) => void {
+  // Endless has a violet cast, so the two modes look different at a glance
+  const tone = endless ? '17,8,38' : '5,8,15';
   return (ctx, view) => {
     const fill = (x0: number, y0: number, x1: number, y1: number, stops: [number, number][]) => {
       const g = ctx.createLinearGradient(x0, y0, x1, y1);
-      for (const [at, alpha] of stops) g.addColorStop(at, `rgba(5,8,15,${alpha})`);
+      for (const [at, alpha] of stops) g.addColorStop(at, `rgba(${tone},${alpha})`);
       ctx.fillStyle = g;
       ctx.fillRect(view.left, view.top, view.width, view.height);
     };
     fill(0, 0, 820, 0, [[0, 0.94], [0.5, 0.84], [1, 0]]);
     fill(0, 430, 0, 560, [[0, 0], [1, 0.92]]);
     fill(0, 0, 0, 120, [[0, 0.8], [1, 0]]);
-    if (locked) {
-      ctx.fillStyle = 'rgba(5,8,15,0.55)';
+    const wash = locked ? 0.55 : endless ? 0.2 : 0;
+    if (wash > 0) {
+      ctx.fillStyle = `rgba(${tone},${wash})`;
       ctx.fillRect(view.left, view.top, view.width, view.height);
     }
   };
@@ -80,15 +86,18 @@ function shadeHero(locked: boolean): (ctx: Ctx, view: ViewBounds) => void {
 /**
  * Campaign sector select. The chosen sector's real map fills the screen with
  * its briefing and PLAY; the next unfinished sector is chosen on arrival, so
- * carrying on is one tap. Tiles below pick another sector, or Endless.
+ * carrying on is one tap. Tiles below pick another sector. The Endless tile
+ * switches the whole screen to choosing an Endless map, and back.
  */
 export class SectorScene extends Phaser.Scene {
   private starting = false;
-  private picker: Phaser.GameObjects.Container | null = null;
+  private mode: Mode = 'campaign';
   private selected = 0;
   /** First unlocked sector that hasn't been cleared, or -1 when all have. */
   private nextUp = -1;
   private tiles: Tile[] = [];
+  /** Last tile of the row: to Endless, or back to the campaign. */
+  private switchTile: Phaser.GameObjects.Container | null = null;
   private hero: Phaser.GameObjects.Image | null = null;
   private heroReactor: Phaser.GameObjects.Container | null = null;
   private heroTimer: Phaser.Time.TimerEvent | null = null;
@@ -101,17 +110,16 @@ export class SectorScene extends Phaser.Scene {
 
   create(data?: { openEndless?: boolean }): void {
     this.starting = false;
-    this.picker = null;
     this.tiles = [];
+    this.switchTile = null;
     this.hero = null;
     this.heroReactor = null;
     this.heroTimer = null;
     this.info = null;
     // Phaser keeps the last start data when a scene is started again without
-    // any, so forget it: a plain PLAY must not reopen the Endless picker.
+    // any, so forget it: a plain PLAY must not open Endless again.
     this.sys.settings.data = {};
     this.nextUp = MAPS.findIndex((_, i) => storage.isUnlocked(i) && storage.starsFor(i) === 0);
-    this.selected = this.nextUp >= 0 ? this.nextUp : MAPS.length - 1;
 
     this.cameras.main.setBackgroundColor(COLORS.bg);
     // the hero is baked for the current view, so a resize or rotation rebuilds it
@@ -119,21 +127,16 @@ export class SectorScene extends Phaser.Scene {
     if (IS_WINTER) addMenuSnow(this);
 
     this.createTopBar();
-    this.createTiles();
-    this.select(this.selected);
-    // from the menu's ENDLESS button: go straight to the map picker
-    if (data?.openEndless && storage.endlessUnlocked) this.openPicker();
+    // the menu's ENDLESS button opens the Endless side straight away
+    this.setMode(data?.openEndless && storage.endlessUnlocked ? 'endless' : 'campaign');
 
     const onKey = (ev: KeyboardEvent) => {
-      if (this.picker) {
-        if (ev.code === 'Escape') this.closePicker();
-        return;
-      }
-      if (ev.code === 'Escape') this.scene.start(SCENES.menu);
+      if (ev.code === 'Escape' && this.mode === 'endless') this.setMode('campaign');
+      else if (ev.code === 'Escape') this.scene.start(SCENES.menu);
       else if (ev.code === 'ArrowLeft' && this.selected > 0) this.select(this.selected - 1);
       else if (ev.code === 'ArrowRight' && this.selected < MAPS.length - 1) this.select(this.selected + 1);
       // `repeat`: Enter still held down from the menu must not start a run
-      else if (ev.code === 'Enter' && !ev.repeat && storage.isUnlocked(this.selected)) void this.startSector(this.selected);
+      else if (ev.code === 'Enter' && !ev.repeat && this.playable(this.selected)) void this.startSector(this.selected);
     };
     this.input.keyboard?.on('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', onKey));
@@ -154,6 +157,29 @@ export class SectorScene extends Phaser.Scene {
       right -= 222;
     }
     text(this, right, 52, `★ ${storage.totalStars} / ${MAPS.length * 3}`, 24, COLORS.gold).setOrigin(1, 0.5);
+  }
+
+  /* Campaign / Endless --------------------------------------------------- */
+
+  private setMode(mode: Mode): void {
+    this.mode = mode;
+    let index = this.nextUp >= 0 ? this.nextUp : MAPS.length - 1;
+    if (mode === 'endless') {
+      // stay on the sector being looked at if it can be played; otherwise the best run's map
+      const best = storage.endlessTop > 0 ? storage.data.endlessBest.indexOf(storage.endlessTop) : -1;
+      const lastCleared = MAPS.reduce((last, _, i) => (storage.starsFor(i) > 0 ? i : last), 0);
+      index = this.tiles.length > 0 && this.playable(this.selected) ? this.selected : best >= 0 ? best : lastCleared;
+    }
+    for (const tile of this.tiles) tile.root.destroy();
+    this.switchTile?.destroy();
+    this.tiles = [];
+    this.createTiles();
+    this.select(index);
+  }
+
+  /** Campaign: unlocked by clearing the sector before. Endless: only maps of cleared sectors. */
+  private playable(index: number): boolean {
+    return this.mode === 'endless' ? storage.starsFor(index) > 0 : storage.isUnlocked(index);
   }
 
   /* Hero: the chosen sector -------------------------------------------- */
@@ -178,10 +204,11 @@ export class SectorScene extends Phaser.Scene {
 
   private drawHero(): void {
     const map = MAPS[this.selected];
-    const locked = !storage.isUnlocked(this.selected);
+    const locked = !this.playable(this.selected);
+    const endless = this.mode === 'endless';
     ensureMapBackground(this, map, lanesOf(map));
     this.hero = placeViewBackground(this, this.hero, map, -2, {
-      name: locked ? 'hero-locked' : 'hero', paint: shadeHero(locked),
+      name: `hero-${this.mode}${locked ? '-locked' : ''}`, paint: shadeHero(locked, endless),
     });
     this.heroReactor?.destroy();
     this.heroReactor = addReactorPreview(this, map.reactor.x, map.reactor.y, equippedSkin().id).setDepth(-1);
@@ -191,24 +218,48 @@ export class SectorScene extends Phaser.Scene {
   private showInfo(index: number): void {
     this.info?.destroy();
     const map = MAPS[index];
-    const unlocked = storage.isUnlocked(index);
-    const stars = storage.starsFor(index);
     const c = this.add.container(0, 0);
     this.info = c;
-
-    const state = !unlocked ? 'Locked' : stars > 0 ? 'Cleared' : 'Next mission';
-    let y = 104;
-    c.add(text(this, INFO_X, y, `Sector ${index + 1}  ·  ${state}  ·  ${map.waves.length} waves`, 23,
-      !unlocked ? DIM : stars > 0 ? COLORS.gold : COLORS.cyan));
-    y += 30;
-    const name = text(this, INFO_X - 2, y, map.name, 56, COLORS.text, { stroke: '#04121a', strokeThickness: 6 });
+    const name = text(this, INFO_X - 2, 134, map.name, 56, COLORS.text, { stroke: '#04121a', strokeThickness: 6 });
     if (name.width > INFO_W) name.setScale(INFO_W / name.width);
     c.add(name);
-    y += 74;
-    const twist = text(this, INFO_X, y, map.subtitle, 21, DIM, { fontStyle: 'normal', wordWrap: { width: INFO_W } });
-    c.add(twist);
-    y += twist.height + 30;
+    if (this.mode === 'endless') this.endlessInfo(c, index);
+    else this.campaignInfo(c, index);
 
+    if (this.playable(index)) {
+      const endless = this.mode === 'endless';
+      const play = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
+        label: endless ? 'PLAY ENDLESS' : 'PLAY', fontSize: endless ? 28 : 34, color: COLORS.green, fill: 0x10291f,
+        onClick: () => void this.startSector(index),
+      });
+      play.label?.setX(18);
+      play.add(this.add.image(endless ? -106 : -60, 0, bakeShape(this, 'sector_play_icon', 40, 40, (g) => {
+        g.translateCanvas(18, 20);
+        g.scaleCanvas(1.3, 1.3);
+        Icons.play(g, COLORS.green);
+      })));
+      c.add(play);
+    } else {
+      // campaign: the sector before opens this one; Endless: this sector itself has to be cleared
+      const needed = this.mode === 'endless' ? index + 1 : index;
+      const locked = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
+        label: `CLEAR SECTOR ${needed} FIRST`, fontSize: 22, color: COLORS.textDim, onClick: () => undefined,
+      });
+      locked.setEnabled(false).label?.setColor(css(DIM));
+      c.add(locked);
+    }
+  }
+
+  private campaignInfo(c: Phaser.GameObjects.Container, index: number): void {
+    const map = MAPS[index];
+    const unlocked = storage.isUnlocked(index);
+    const stars = storage.starsFor(index);
+    const state = !unlocked ? 'Locked' : stars > 0 ? 'Cleared' : 'Next mission';
+    c.add(text(this, INFO_X, 104, `Sector ${index + 1}  ·  ${state}  ·  ${map.waves.length} waves`, 23,
+      !unlocked ? DIM : stars > 0 ? COLORS.gold : COLORS.cyan));
+    const twist = text(this, INFO_X, 208, map.subtitle, 21, DIM, { fontStyle: 'normal', wordWrap: { width: INFO_W } });
+    c.add(twist);
+    let y = 238 + twist.height;
     for (let s = 0; s < 3; s++) c.add(this.add.image(INFO_X + 17 + s * 40, y, this.starTexture(s < stars, 17)));
     this.addNews(c, index, INFO_X + 142, y);
     y += 36;
@@ -219,27 +270,6 @@ export class SectorScene extends Phaser.Scene {
       c.add(text(this, INFO_X + 400, y, done ? 'Done' : '+1 ★', 20, done ? COLORS.green : COLORS.gold).setOrigin(1, 0.5));
       y += 32;
     }
-
-    if (unlocked) {
-      const play = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
-        label: 'PLAY', fontSize: 34, color: COLORS.green, fill: 0x10291f,
-        onClick: () => void this.startSector(index),
-      });
-      play.label?.setX(18);
-      play.add(this.add.image(-60, 0, bakeShape(this, 'sector_play_icon', 40, 40, (g) => {
-        g.translateCanvas(18, 20);
-        g.scaleCanvas(1.3, 1.3);
-        Icons.play(g, COLORS.green);
-      })));
-      c.add(play);
-    } else {
-      const locked = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
-        label: `CLEAR SECTOR ${index} FIRST`, fontSize: 22, color: COLORS.textDim, onClick: () => undefined,
-      });
-      locked.setEnabled(false).label?.setColor(css(DIM));
-      c.add(locked);
-    }
-
     // limited reactor skin, while a win here would give it
     const reward = skinRewardFor(map.id);
     if (reward?.limited) {
@@ -247,6 +277,31 @@ export class SectorScene extends Phaser.Scene {
       c.add(text(this, INFO_X + 462, PLAY_Y, `Limited skin:\nwin by ${reward.limited.until}`, 20, COLORS.ice,
         { lineSpacing: 2, stroke: '#05080f', strokeThickness: 4 }).setOrigin(0, 0.5));
     }
+  }
+
+  /** Best wave here, and progress to the milestone stars (earned once, by the best run on any map). */
+  private endlessInfo(c: Phaser.GameObjects.Container, index: number): void {
+    const here = storage.endlessBestFor(index);
+    const top = storage.endlessTop;
+    const state = !this.playable(index) ? 'Locked' : here > 0 ? `Best here: wave ${here}` : 'Not played yet';
+    c.add(text(this, INFO_X, 104, `∞  Endless  ·  ${state}`, 23, this.playable(index) ? VIOLET : DIM));
+    c.add(text(this, INFO_X, 208, 'Waves never stop. How long can you hold?', 21, DIM, { fontStyle: 'normal' }));
+
+    const y = 278;
+    const w = 420;
+    const last = ENDLESS.milestones[ENDLESS.milestones.length - 1];
+    const at = (wave: number) => (Math.min(wave, last) / last) * w;
+    c.add(this.add.rectangle(INFO_X, y, w, 10, 0x2a3358).setOrigin(0, 0.5));
+    if (top > 0) c.add(this.add.rectangle(INFO_X, y, at(top), 10, COLORS.purple).setOrigin(0, 0.5));
+    for (const wave of ENDLESS.milestones) {
+      const earned = top >= wave;
+      c.add(this.add.image(INFO_X + at(wave), y - 1, this.starTexture(earned, 17)));
+      c.add(text(this, INFO_X + at(wave), y + 34, `Wave ${wave}`, 19, earned ? COLORS.gold : DIM).setOrigin(0.5));
+    }
+    const next = ENDLESS.milestones.find((wave) => top < wave);
+    const hint = next === undefined ? `Best run: wave ${top}. All ${ENDLESS.milestones.length} stars earned!`
+      : top > 0 ? `Best run: wave ${top}. Next ★ at wave ${next}.` : `Reach wave ${next} on any map for your first ★.`;
+    c.add(text(this, INFO_X, y + 74, hint, 21, COLORS.text, { fontStyle: 'normal' }).setOrigin(0, 0.5));
   }
 
   /** What the sector adds to the game: its new tower, otherwise its new machines. */
@@ -289,7 +344,7 @@ export class SectorScene extends Phaser.Scene {
     const step = this.tileW + TILE_GAP;
     const first = GAME_WIDTH / 2 - ((count - 1) / 2) * step;
     MAPS.forEach((map, i) => this.tiles.push(this.createSectorTile(map, i, first + i * step)));
-    this.createEndlessTile(first + (count - 1) * step);
+    this.createSwitchTile(first + (count - 1) * step);
   }
 
   private get pictureH(): number {
@@ -298,7 +353,8 @@ export class SectorScene extends Phaser.Scene {
 
   private createSectorTile(map: MapDef, index: number, x: number): Tile {
     const w = this.tileW;
-    const unlocked = storage.isUnlocked(index);
+    const unlocked = this.playable(index);
+    const endless = this.mode === 'endless';
     const stars = storage.starsFor(index);
     const root = this.add.container(x, ROW_TOP + TILE_H / 2);
     const frame = this.add.image(0, 0, '__DEFAULT');
@@ -319,12 +375,16 @@ export class SectorScene extends Phaser.Scene {
     if (!unlocked) {
       root.add(this.add.image(0, picture.y, this.lockTexture()));
       root.add(text(this, -w / 2 + 11, footY, 'Locked', 18, DIM, { fontStyle: 'normal' }).setOrigin(0, 0.5));
+    } else if (endless) {
+      const best = storage.endlessBestFor(index);
+      root.add(text(this, -w / 2 + 11, footY, best > 0 ? `Best wave ${best}` : 'Not played yet', 18, best > 0 ? COLORS.gold : DIM,
+        { fontStyle: best > 0 ? 'bold' : 'normal' }).setOrigin(0, 0.5));
     } else if (stars > 0) {
       for (let s = 0; s < 3; s++) root.add(this.add.image(-w / 2 + 22 + s * 27, footY, this.starTexture(s < stars, 11)));
     } else {
       root.add(text(this, -w / 2 + 11, footY, 'Next', 19, COLORS.cyan).setOrigin(0, 0.5));
     }
-    const reward = skinRewardFor(map.id);
+    const reward = endless ? undefined : skinRewardFor(map.id);
     if (reward) root.add(addReactorPreview(this, w / 2 - 32, -TILE_H / 2 + 26, reward.id, 0.4));
 
     this.addTap(root, () => {
@@ -338,13 +398,13 @@ export class SectorScene extends Phaser.Scene {
   private styleTile(index: number): void {
     const tile = this.tiles[index];
     const on = index === this.selected;
-    tile.frame.setTexture(this.frameTexture(on ? COLORS.cyan : 0x3a4a70, on));
+    tile.frame.setTexture(this.frameTexture(on ? (this.mode === 'endless' ? COLORS.purple : COLORS.cyan) : 0x3a4a70, on));
     tile.root.setY(ROW_TOP + TILE_H / 2 - (on ? 8 : 0));
   }
 
   private frameTexture(color: number, lit: boolean, fill: number = COLORS.panel): string {
     const w = this.tileW;
-    return bakeShape(this, `sector_tile_${w}_${color}_${lit}`, w + PAD * 2, TILE_H + PAD * 2, (g) => {
+    return bakeShape(this, `sector_tile_${w}_${color}_${lit}_${fill}`, w + PAD * 2, TILE_H + PAD * 2, (g) => {
       if (lit) {
         for (const [width, alpha] of [[14, 0.08], [9, 0.14], [5, 0.3]]) {
           g.lineStyle(width, color, alpha);
@@ -371,19 +431,31 @@ export class SectorScene extends Phaser.Scene {
     });
   }
 
-  private createEndlessTile(x: number): void {
+  private createSwitchTile(x: number): void {
     const w = this.tileW;
+    const root = this.add.container(x, ROW_TOP + TILE_H / 2);
+    this.switchTile = root;
+    const nameY = -TILE_H / 2 + this.pictureH + 19;
+    const face = (frame: number, fill: number, glyph: string, color: number, name: string, nameColor: number, foot: string, footColor: number) => {
+      root.add(this.add.image(0, 0, this.frameTexture(frame, false, fill)));
+      root.add(text(this, 0, -TILE_H / 2 + 50, glyph, 92, color).setOrigin(0.5));
+      root.add(text(this, -w / 2 + 11, nameY, name, 18, nameColor).setOrigin(0, 0.5));
+      const footText = text(this, -w / 2 + 11, nameY + 26, foot, 18, footColor).setOrigin(0, 0.5);
+      if (footText.width > w - 20) footText.setScale((w - 20) / footText.width);
+      root.add(footText);
+    };
+    if (this.mode === 'endless') {
+      face(COLORS.cyan, 0x0c2232, '‹', COLORS.cyan, 'Campaign', COLORS.text, `★ ${storage.totalStars} / ${MAPS.length * 3}`, COLORS.gold);
+      this.addTap(root, () => {
+        sfx.play('click');
+        this.setMode('campaign');
+      });
+      return;
+    }
     const unlocked = storage.endlessUnlocked;
     const best = storage.endlessTop;
-    const color = unlocked ? COLORS.purple : DIM;
-    const root = this.add.container(x, ROW_TOP + TILE_H / 2);
-    root.add(this.add.image(0, 0, this.frameTexture(unlocked ? COLORS.purple : 0x2a3550, false, 0x1c1138)));
-    root.add(text(this, 0, -TILE_H / 2 + 50, '∞', 92, color).setOrigin(0.5));
-    const nameY = -TILE_H / 2 + this.pictureH + 19;
-    root.add(text(this, -w / 2 + 11, nameY, 'Endless', 18, unlocked ? 0xd0a4ff : DIM).setOrigin(0, 0.5));
-    root.add(text(this, -w / 2 + 11, nameY + 26,
-      !unlocked ? 'Clear Sector 1' : best > 0 ? `Best wave ${best}` : 'How far can you go?', best > 0 ? 19 : 17,
-      unlocked ? COLORS.gold : DIM).setOrigin(0, 0.5));
+    face(unlocked ? COLORS.purple : 0x2a3550, 0x1c1138, '∞', unlocked ? COLORS.purple : DIM, 'Endless', unlocked ? VIOLET : DIM,
+      !unlocked ? 'Clear Sector 1' : best > 0 ? `Best wave ${best}` : 'How far can you go?', unlocked ? COLORS.gold : DIM);
     this.addTap(root, () => {
       if (!unlocked) {
         sfx.play('error');
@@ -391,7 +463,7 @@ export class SectorScene extends Phaser.Scene {
         return;
       }
       sfx.play('click');
-      this.openPicker();
+      this.setMode('endless');
     });
   }
 
@@ -446,70 +518,13 @@ export class SectorScene extends Phaser.Scene {
     g.fillCircle(px(map.reactor.x), map.reactor.y * k, 7);
   }
 
-  private async startSector(index: number, endless = false): Promise<void> {
+  private async startSector(index: number): Promise<void> {
     if (this.starting) return;
     this.starting = true;
     sfx.unlock();
     // still inside the tap gesture, so the browser allows fullscreen
     fullscreen.enterOnTouchDevices();
     await platform.commercialBreak();
-    this.scene.start(SCENES.game, { mapIndex: index, endless });
-  }
-
-  /* Endless ------------------------------------------------------------ */
-
-  /** Choose which cleared sector's map to play Endless on. */
-  private openPicker(): void {
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT / 2;
-    const c = this.add.container(0, 0).setDepth(50);
-    const dim = this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0.82)
-      .setOrigin(0).setInteractive();
-    dim.on('pointerup', () => this.closePicker());
-    const pw = 880;
-    const ph = 480;
-    const g = this.add.graphics();
-    drawPanel(g, cx - pw / 2, cy - ph / 2, pw, ph, { color: COLORS.purple, fillAlpha: 1, radius: 18 });
-    // swallow taps on the panel itself
-    const panelHit = this.add.zone(cx, cy, pw, ph).setInteractive();
-    c.add([dim, g, panelHit]);
-    c.add(text(this, cx, cy - ph / 2 + 44, '\u221e ENDLESS · CHOOSE A MAP', 28, COLORS.purple).setOrigin(0.5));
-    c.add(text(this, cx, cy - ph / 2 + 82, `Waves never stop. Reach wave ${ENDLESS.milestones.join(', ')} for a ★ each.`, 17, COLORS.textDim,
-      { fontStyle: 'normal' }).setOrigin(0.5));
-    const bw = 264;
-    const bh = 132;
-    MAPS.forEach((map, i) => {
-      const row = Math.floor(i / PICKER_COLS);
-      const inRow = Math.min(PICKER_COLS, MAPS.length - row * PICKER_COLS);
-      const bx = cx + ((i % PICKER_COLS) - (inRow - 1) / 2) * (bw + 16);
-      const by = cy - 40 + row * (bh + 20) + bh / 2 - 48;
-      const open = storage.starsFor(i) > 0;
-      const best = storage.endlessBestFor(i);
-      const label = open
-        ? `${map.name}\n${best > 0 ? `Best: wave ${best}` : 'Not played yet'}`
-        : `${map.name}\nClear Sector ${i + 1} first`;
-      const btn = new NeonButton(this, bx, by, bw, bh, {
-        label, fontSize: 20, color: open ? COLORS.purple : COLORS.textDim,
-        onClick: () => {
-          if (!open) return;
-          this.closePicker();
-          void this.startSector(i, true);
-        },
-      });
-      btn.label?.setAlign('center').setLineSpacing(8);
-      btn.setEnabled(open);
-      c.add(btn);
-    });
-    c.add(new NeonButton(this, cx + pw / 2 - 40, cy - ph / 2 + 40, 52, 52, {
-      label: '\u2715', fontSize: 22, color: COLORS.textDim,
-      panelStyle: { corners: false, glow: false },
-      onClick: () => this.closePicker(),
-    }));
-    this.picker = c;
-  }
-
-  private closePicker(): void {
-    this.picker?.destroy();
-    this.picker = null;
+    this.scene.start(SCENES.game, { mapIndex: index, endless: this.mode === 'endless' });
   }
 }
