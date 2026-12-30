@@ -44,14 +44,15 @@ Nothing else is machine-specific: there are no asset files to download, no envir
 - **Desktop spacing correction (2026-10-12):** centered build-card stacks, measured stat rows, and matching action buttons at 1280×720 (now 294×66px since the upgrade panel was narrowed to 640 in v1.1.1). Verified 8px top/bottom button padding and 12px action spacing across all tower levels. Preview: `output/mobile-upgrade-1280.png`.
 - **Compact desktop catalogue (2026-10-12):** reduced to 1100×228px at 1280×720, keeping all six towers visible. Build, label-fit, and card-action checks pass on desktop and phone layouts. Preview: `output/tower-catalogue-1280.png`.
 
-- **Campaign:** 4 sectors, 44 waves, about 30 minutes in total.
+- **Campaign:** 5 sectors, 56 waves, about 38 minutes in total.
   - Reactor Row: 10 waves, 4 towers, plus the tutorial.
   - Twin Gates: 10 waves, two lanes, unlocks Laser.
   - The Long Road: 12 waves, unlocks Cryo, Titan boss finale.
   - Crossfire Junction (v1.2.0): 12 waves, two roads that cross twice, Repair Drones and Burrowers, Titan finale with a repair escort.
+  - Frostline (v1.3, unreleased): 12 waves, two roads around a rail yard, Plow Crawlers, Titan finale.
 - **Towers:** six, each with 3 visual and stat levels: Pulse, Cannon, Missile, Tesla, Laser, Cryo.
-- **Enemies:** Drone, Rift Runner, Juggernaut, Shielded Specter, Swarm Spawner (+ Swarmlings), Titan boss, and (Sector 4) Repair Drone and Burrower.
-- **Progression:** per-sector stars (12) plus 8 challenges, spent in the Workshop on permanent upgrades (v1.2.0); sector unlocks, a sector select screen, and NEXT SECTOR on victory.
+- **Enemies:** Drone, Rift Runner, Juggernaut, Shielded Specter, Swarm Spawner (+ Swarmlings), Titan boss, (Sector 4) Repair Drone and Burrower, and (Sector 5) Plow Crawler.
+- **Progression:** per-sector stars (15) plus 10 challenges, spent in the Workshop on permanent upgrades (v1.2.0); sector unlocks, a sector select screen, and NEXT SECTOR on victory.
 - **Tutorial:** hint-only (hand pointer, 2–3 words). It never blocks play.
 - **Poki:** SDK adapter, commercial breaks between runs, and a rewarded revive that follows Poki's button rules.
 - **Screens:** full-screen on every aspect ratio (Phaser EXPAND), auto-fullscreen on phones outside Poki. Portrait phones play auto-rotated (no rotate prompt) since v1.1.1.
@@ -93,7 +94,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
 - v1.2.6, the credit boost (packaged, not uploaded; built from `be50a43`, without the winter look);
-- v1.3 "Winter Protocol" (snow and frost by date: built, not released; still to do: Sector 5 "Frostline", Plow Crawler, the limited Frostbitten reactor skin);
+- v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline" and the Plow Crawler: built, not released; still to do: the limited Frostbitten reactor skin);
 - v1.4 "Thermite" (the player-requested burn tower, Frost Drone, Glacier Core boss);
 - v1.5 "Arsenal" (usable items, Endless weather, Hack Trials mini-game);
 - v1.6 "Archive" (collectibles: glitched machines captured by hacking, the Archive, cosmetic skins, a collection card, Daily Decrypt mini-game).

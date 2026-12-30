@@ -45,6 +45,10 @@ export const CHALLENGES: ChallengeDef[][] = [
     { id: 's4-combo', kind: 'combo', target: 6, text: 'Get a x6 combo' },
     { id: 's4-early', kind: 'earlyCalls', target: 5, text: 'Call 5 waves early' },
   ],
+  [
+    { id: 's5-perfect', kind: 'perfectHacks', target: 6, text: 'Land 6 perfect hacks' },
+    { id: 's5-nosell', kind: 'noSell', target: 0, text: 'Win without selling a tower' },
+  ],
 ];
 
 export function challengesFor(mapIndex: number): ChallengeDef[] {

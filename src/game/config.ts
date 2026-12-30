@@ -96,7 +96,7 @@ export const HACK = {
   maxCharges: 3,
   /** Kills needed to earn a charge (every third wave start also gives one). */
   killsPerCharge: 28,
-  /** Charges a Juggernaut hack costs (a deliberate big play). */
+  /** Charges a Juggernaut or Plow Crawler hack costs (a deliberate big play). */
   heavyCost: 2,
   /** Real seconds for the lock-on ring to close. */
   lockTime: 0.85,

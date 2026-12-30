@@ -89,6 +89,7 @@ scripts/package.mjs         zips dist/ into release/<name>-v<version>.zip
 ## Rendering strategy
 
 - **Bake once.** All vector art is drawn with Canvas2D at boot (`bakeTexture`). Glow comes from `shadowBlur`, computed once. At runtime only sprites draw. There are no shaders or post effects.
+- **One full-screen layer.** `placeViewBackground` crops the map's background to the visible area and paints the vignette into it (rebuilt on resize or map change). Full-screen transparent layers are the dearest thing on weak GPUs, so don't add new ones to the battlefield. MSAA is off (`antialiasGL: false`).
 - **Seasons.** `utils/Season.ts` decides the look once at load, by local date. In winter, `EnvironmentRenderer` calls the snow and frost helpers while it bakes. They use their own random stream (`snow`), never the map's `rng`, so the scenery doesn't move when the season changes. Falling snow runs on world time: it stops when the game pauses and slows during a hack.
 - **Towers** are a static `base` texture plus a rotating `gun` texture (and a black-tinted copy of the gun as its shadow) plus an additive `fx_glow` core. Upgrading swaps textures. The Tesla tower is one tall base texture plus a floating orb sprite.
 - **Enemies** are one rotated sprite plus a shadow. Specters add a shield sprite; Spawners add a hatch glow.
@@ -141,12 +142,15 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
 2. Create a `MapDef` in `data/maps.ts` and append it to `MAPS`. It needs an id, name, subtitle, one or more `paths` (lanes sharing a trunk should repeat the same trunk points), platforms, reactor, `waveButton`, seed, waves, `difficulty` and `startCredits`.
    - Leave out `buildings` and `props` to get seeded procedural scenery that keeps clear of roads and platforms.
    - Keep platforms at least about 75 px from road centre lines, and keep the top-left HUD (x < 440, y < 100) and the top-right buttons (x > 960, y < 90) clear.
-3. Nothing else is required. The sector select screen, unlocks, stars and the NEXT SECTOR button all read `MAPS`.
+3. Optional scenery: `rails` draws railway tracks, and `props` adds to the procedural scenery when there are no handcrafted `buildings`.
+4. Add its two challenges (`data/challenges.ts`) and its Endless multiplier (`MAP_DIFFICULTY` in `data/endless.ts`).
+5. Nothing else is required. The sector select screen, unlocks, stars and the NEXT SECTOR button all read `MAPS`.
 
 ### How sectors load
 
 - `GameScene.create({ mapIndex })` picks the sector and stores it in the registry, so `scene.restart()` (Retry / Restart) replays the same one.
 - `ensureMapBackground()` bakes a map's background (`bg_<id>`) the first time it's shown and caches it. Only Sector 1 is baked at boot.
+- Attacks that a front plow can block pass their origin to `EnemySystem.damage` (`fromX`, `fromY`): bolts, shells and Tesla arcs. Leave it out for splash, beams and pulses.
 - Each lane is its own `PathData`. Enemies carry a `lane` index; spawners pass theirs to their swarmlings. `WaveSystem` round-robins lanes for groups without a fixed `lane`.
 
 ## Performance notes

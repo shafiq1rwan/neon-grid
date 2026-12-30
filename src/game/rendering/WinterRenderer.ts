@@ -62,17 +62,39 @@ export function drawSnowGround(ctx: Ctx, rng: Rng): void {
   }
 }
 
+/** One flat layer of snow lumps. Filled in batches: thousands of separate fills froze slow machines. */
+function fillLumps(
+  ctx: Ctx,
+  lumps: { x: number; y: number; r: number }[],
+  dx: number,
+  dy: number,
+  kx: number,
+  ky: number,
+  color: string,
+): void {
+  ctx.fillStyle = color;
+  for (let i = 0; i < lumps.length; i += 40) {
+    ctx.beginPath();
+    for (let k = i; k < Math.min(i + 40, lumps.length); k++) {
+      const l = lumps[k];
+      ctx.moveTo(l.x + dx + l.r * kx, l.y + dy);
+      ctx.ellipse(l.x + dx, l.y + dy, l.r * kx, l.r * ky, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+}
+
 /** Snow ploughed up along the kerbs, kept off every lane and out of the reactor's entrance. */
 export function drawSnowBanks(ctx: Ctx, map: MapDef, paths: PathData[], rng: Rng): void {
   const half = map.roadWidth / 2;
   const s = { x: 0, y: 0, angle: 0, nx: 0, ny: 0 };
   const lumps: { x: number; y: number; r: number }[] = [];
-  for (const path of paths) {
+  paths.forEach((path, index) => {
     for (const side of [-1, 1]) {
       // slow swell so the bank thickens and thins along the road
       let swell = rng() * Math.PI * 2;
-      for (let d = 0; d < path.length; d += 3.5) {
-        swell += 0.05 + rng() * 0.07;
+      for (let d = 0; d < path.length; d += 4.5) {
+        swell += 0.065 + rng() * 0.09;
         path.sample(d, s);
         const size = 0.5 + 0.35 * Math.sin(swell) + 0.15 * Math.sin(swell * 2.7);
         const r = 2.2 + size * 5.5 + rng() * 1.6;
@@ -80,16 +102,18 @@ export function drawSnowBanks(ctx: Ctx, map: MapDef, paths: PathData[], rng: Rng
         const x = s.x + s.nx * off * side;
         const y = s.y + s.ny * off * side;
         if (dist2(x, y, map.reactor.x, map.reactor.y) < 74 * 74) continue;
+        // a trunk shared by two lanes only needs its banks once
+        if (index > 0 && paths.some((p, i) => i < index && p.distanceTo(s.x, s.y) < 2)) continue;
         if (paths.some((p) => p.distanceTo(x, y) < half + r * 0.6)) continue;
         lumps.push({ x, y, r });
       }
     }
-  }
-  for (const l of lumps) ellipse(ctx, l.x + 1, l.y + 2.5, l.r * 1.25, l.r * 0.95, 'rgba(38,52,84,0.55)');
-  for (const l of lumps) ellipse(ctx, l.x, l.y, l.r * 1.15, l.r * 0.82, 'rgb(88,110,152)');
+  });
+  fillLumps(ctx, lumps, 1, 2.5, 1.25, 0.95, 'rgb(26,36,60)');
+  fillLumps(ctx, lumps, 0, 0, 1.15, 0.82, 'rgb(88,110,152)');
   // one flat tone per layer: neighbouring lumps merge into a ridge instead of reading as beads
-  for (const l of lumps) ellipse(ctx, l.x - 0.5, l.y - 1.3, l.r * 0.9, l.r * 0.58, 'rgb(124,147,189)');
-  for (const l of lumps) if (l.r > 5) ellipse(ctx, l.x - 0.8, l.y - 2, l.r * 0.6, l.r * 0.28, 'rgb(150,172,211)');
+  fillLumps(ctx, lumps, -0.5, -1.3, 0.9, 0.58, 'rgb(124,147,189)');
+  fillLumps(ctx, lumps.filter((l) => l.r > 5), -0.8, -2, 0.6, 0.28, 'rgb(150,172,211)');
 
   // a dusting on the asphalt near the kerbs; the driving line stays dark
   for (const path of paths) {

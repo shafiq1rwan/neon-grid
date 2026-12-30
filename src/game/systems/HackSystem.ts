@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH, FONT, HACK } from '../config';
+import { isTank } from '../data/enemies';
 import type { Vec2 } from '../data/maps';
 import type { Enemy } from '../entities/Enemy';
 import { sfx } from '../audio/SoundSystem';
@@ -145,9 +146,9 @@ export class HackSystem {
     return true;
   }
 
-  /** Charges needed to hack a machine (Juggernauts cost more). */
+  /** Charges needed to hack a machine (Juggernauts and Plow Crawlers cost more). */
   costOf(e: Enemy): number {
-    return e.def.type === 'juggernaut' ? HACK.heavyCost : 1;
+    return isTank(e.def.type) ? HACK.heavyCost : 1;
   }
 
   /** Machine under a world point (generous radius for fingers). */

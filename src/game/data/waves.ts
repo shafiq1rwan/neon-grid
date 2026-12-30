@@ -274,6 +274,60 @@ export const WAVES_SECTOR_4: WaveDef[] = [
   },
 ];
 
+/**
+ * Sector 5 — Frostline: a north and a south road that only merge just before the
+ * reactor. Introduces the Plow Crawler (wave 3), then mixes it with every machine
+ * from the earlier sectors; the Titan arrives behind a wall of plows (12 waves).
+ */
+export const WAVES_SECTOR_5: WaveDef[] = [
+  { hpScale: 1.3, clearBonus: 35, groups: [g('drone', 16, 0.8)] },
+  { hpScale: 1.4, clearBonus: 45, groups: [g('runner', 10, 0.65), g('specter', 3, 1.8, 5)] },
+  // 3: one plow per road, with nothing else heavy around it
+  { hpScale: 1.5, clearBonus: 55, groups: [g('plow', 2, 3), g('drone', 12, 0.8, 5)] },
+  { hpScale: 1.65, clearBonus: 60, groups: [g('burrower', 5, 1.9), g('drone', 14, 0.7, 5)] },
+  // 5: plows shelter a repair escort
+  {
+    hpScale: 1.8,
+    clearBonus: 70,
+    groups: [g('plow', 2, 5), g('medic', 2, 3, 3), g('runner', 12, 0.5, 10)],
+  },
+  { hpScale: 1.95, clearBonus: 80, groups: [g('juggernaut', 2, 5), g('specter', 6, 1.4, 4), g('drone', 14, 0.6, 10)] },
+  {
+    hpScale: 2.1,
+    clearBonus: 85,
+    groups: [g('spawner', 1, 1, 0, 0), g('plow', 2, 4, 3, 1), g('runner', 14, 0.45, 9)],
+  },
+  { hpScale: 2.25, clearBonus: 100, groups: [g('burrower', 7, 1.5), g('plow', 3, 4, 4), g('drone', 14, 0.6, 10)] },
+  {
+    hpScale: 2.45,
+    clearBonus: 105,
+    groups: [g('specter', 9, 1.2), g('medic', 3, 3, 4), g('juggernaut', 3, 4.5, 8)],
+  },
+  {
+    hpScale: 2.65,
+    clearBonus: 120,
+    groups: [g('plow', 4, 3.5), g('spawner', 2, 6, 5), g('runner', 16, 0.4, 12)],
+  },
+  {
+    hpScale: 2.8,
+    clearBonus: 145,
+    groups: [g('juggernaut', 3, 4), g('burrower', 7, 1.3, 4), g('plow', 3, 4, 8), g('specter', 8, 1.2, 12)],
+  },
+  // 12: finale — plows clear the way for the Titan on the north road
+  {
+    hpScale: 3.1,
+    clearBonus: 0,
+    groups: [
+      g('plow', 3, 4, 0, 0),
+      g('drone', 18, 0.5, 2),
+      g('titan', 1, 1, 9, 0),
+      g('juggernaut', 3, 4, 6, 1),
+      g('medic', 3, 2.5, 11, 0),
+      g('specter', 8, 1.3, 14),
+    ],
+  },
+];
+
 export function waveEnemyCount(wave: WaveDef): number {
   let n = 0;
   for (const grp of wave.groups) n += grp.count;

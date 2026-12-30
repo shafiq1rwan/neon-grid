@@ -118,13 +118,13 @@ A hacked machine:
 | --- | --- |
 | Charges | Start with 1, max 3 |
 | Earning charges | +1 per 28 kills; +1 at the start of every 3rd wave |
-| Cost | 1 charge; **Juggernaut costs 2**; the **Titan is immune** ("FIREWALL", no charge used) |
+| Cost | 1 charge; **Juggernaut and Plow Crawler cost 2**; the **Titan is immune** ("FIREWALL", no charge used) |
 | Burrowers | Can't be tapped while underground. A lock-on pins a Burrower to the surface until it resolves, and a hacked Burrower never digs in |
 | Lock-on | 0.85 s of real time (it ignores 2x speed). The PERFECT window runs from 72% of the lock until 0.12 s after it closes |
 | Hacked duration | 8 s (PERFECT: 10 s), then it short-circuits harmlessly. It also never damages the reactor |
 | Blast | 72 px radius. Damage = 1.25 × the machine's max HP, capped at 380 × its HP scale. Ignores armor, 2x vs shields. Full damage in the inner half, 65% at the edge |
 | PERFECT | ×1.45 damage, ×1.25 radius, +2 s duration |
-| Type twists | Juggernaut: ×1.3 radius. Specter: EMP blast (3x vs shields). Swarm Spawner: its swarmlings spawn already hacked. Swarmling: ×0.7 radius. Repair Drone: stops repairing |
+| Type twists | Juggernaut and Plow Crawler: ×1.3 radius. Specter: EMP blast (3x vs shields). Swarm Spawner: its swarmlings spawn already hacked. Swarmling: ×0.7 radius. Repair Drone: stops repairing |
 | Credits | The hacked machine gives none; machines killed by the blast pay normally |
 
 Towers, chain lightning, missile splash and frost all ignore hacked machines. A hacked machine walking back passes over burrowed ones without detonating. A late tap just after an auto-resolve is swallowed for 0.4 s, so it can't open a build menu by accident.
@@ -149,8 +149,9 @@ Base values below. Each wave multiplies HP and shield by its `hpScale`.
 | **Titan War Machine** (boss) | 2600 | — | 8 | 22 | 220 | 10 | Sector 3 and 4 finale. A huge red war machine with twin cannons; looks damaged below 50% HP |
 | **Repair Drone** | 150 | — | — | 42 | 20 | 2 | Sector 4. Every 3 s, each damaged machine within 105 px gets back 15% of its max HP (at most 40 × HP scale per pulse) |
 | **Burrower** | 200 | — | 3 | 52 | 18 | 2 | Sector 4. Up for 4 s, then digs in for 150 px of road |
+| **Plow Crawler** | 480 | — | — | 38 | 30 | 3 | Sector 5. Its blade blocks 70% of bolts, shells and arcs from the front |
 
-Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1.4 / 1.84 / 1.15). It was raised about 8% when hacking was added; Sector 1 was then lowered in v1.1.2 after the web fit test.
+Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1.4 / 1.84 / 1.15 / 1.25). It was raised about 8% when hacking was added; Sector 1 was then lowered in v1.1.2 after the web fit test.
 
 ### Repair Drone (medic)
 
@@ -167,11 +168,19 @@ Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1
 - It never digs in when that would leave it underground within 140 px of the end of its road, so it always surfaces before the reactor.
 - The counter is placement: cover the stretches where it resurfaces, and use burst damage (Cannon, Missile) on the surfaced windows.
 
-Slow resistance: the Juggernaut ignores 25% of frost slow and the Titan 50%.
+### Plow Crawler
+
+- A yellow tracked crawler behind a wide, striped blade with an ice-blue edge. Its red-lit engine is exposed at the back.
+- **Front block:** Pulse bolts, Cannon shells and Tesla arcs that arrive within 60° of its heading deal only 30% damage, with icy sparks off the blade instead of the white hit flash.
+- **Not blocked:** Missile splash, Laser beams, Cryo frost, hack blasts, and anything from the side or behind.
+- The counter is placement: towers beside a straight or after a bend fire into its side and back. Tesla arcs that jump from a machine behind it also get past the blade.
+- It counts as a heavy machine: tread animation, exhaust, a damaged look below 50% HP, and a 2-charge hack. A hacked one never damages the reactor.
+
+Slow resistance: the Juggernaut and Plow Crawler ignore 25% of frost slow and the Titan 50%.
 
 ## Campaign
 
-Four sectors, played in order. Clearing a sector (any star rating) unlocks the next. First-time players go straight into Sector 1 from PLAY; after that, PLAY opens the sector select screen.
+Five sectors, played in order. Clearing a sector (any star rating) unlocks the next. First-time players go straight into Sector 1 from PLAY; after that, PLAY opens the sector select screen.
 
 | # | Sector | Twist | Waves | Platforms | Start credits | Difficulty | Typical length |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -179,8 +188,9 @@ Four sectors, played in order. Clearing a sector (any star rating) unlocks the n
 | 2 | **Twin Gates** | Two entrance roads merge into one trunk; enemies alternate lanes or use a fixed one; unlocks Laser | 10 | 11 | 300 | 1.4 | about 6.5 min |
 | 3 | **The Long Road** | Long three-row serpentine; unlocks Cryo; finale against the Titan boss | 12 | 12 | 360 | 1.84 | about 8.5 min |
 | 4 | **Crossfire Junction** | Two roads that cross each other twice; introduces the Repair Drone and the Burrower; Titan finale with a repair escort | 12 | 12 | 500 | 1.15 | about 8–9 min |
+| 5 | **Frostline** | Two roads around a rail yard that merge just before the reactor; introduces the Plow Crawler; Titan finale behind plows | 12 | 13 | 500 | 1.25 | about 8 min |
 
-Times are at 1x speed with natural wave pacing. Wave lists for Sectors 2–4 are in `src/game/data/waves.ts` (`WAVES_SECTOR_2`, `WAVES_SECTOR_3`, `WAVES_SECTOR_4`). New enemy types are only announced the first time they appear in the campaign.
+Times are at 1x speed with natural wave pacing. Wave lists for Sectors 2–5 are in `src/game/data/waves.ts` (`WAVES_SECTOR_2` to `WAVES_SECTOR_5`). New enemy types are only announced the first time they appear in the campaign.
 
 ## Waves (Sector 1)
 
@@ -245,6 +255,30 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 | 11 | 2.85 | 27 | Everything at once | 145 |
 | 12 | 3.30 | 45 | **Finale:** Titan + 4 Repair Drones (north), 4 Juggernauts (south), 10 Burrowers, Specters, drones | — |
 
+### Sector 5: Frostline
+
+- Two gates on the left. The north road (lane 0) and the south road (lane 1) wind around a rail yard and merge at (880, 405) for the last stretch to the reactor. Both are about 1,880 px on screen.
+- The four platforms on the tracks (`y` ≈ 405–440) sit between the roads and cover both. The three along the shared trunk see every machine, but late.
+- All six towers. Groups without a `lane` alternate roads. In wave 7 the Spawner takes the north road and the plows the south road. In the finale the plows, the Titan and its Repair Drones take the north road and the Juggernauts the south road.
+- Scenery is procedural (seeded) plus railway tracks (`MapDef.rails`) and parked rail cars (`MapDef.props`). The map stays all year; its snow follows the winter season like every other sector.
+
+### Waves (Sector 5)
+
+| Wave | HP × | Enemies | Theme | Clear bonus |
+| --- | --- | --- | --- | --- |
+| 1 | 1.30 | 16 | Drones | 35 |
+| 2 | 1.40 | 13 | Runners + Specters | 45 |
+| 3 | 1.50 | 14 | **Plow Crawlers introduced** (one per road) + drones | 55 |
+| 4 | 1.65 | 19 | Burrowers + drones | 60 |
+| 5 | 1.80 | 16 | Plows sheltering Repair Drones, then runners | 70 |
+| 6 | 1.95 | 22 | Juggernauts, Specters, drones | 80 |
+| 7 | 2.10 | 17 | Spawner (north), plows (south), runners | 85 |
+| 8 | 2.25 | 24 | Burrowers, plows, drones | 100 |
+| 9 | 2.45 | 15 | Specters, Repair Drones, Juggernauts | 105 |
+| 10 | 2.65 | 22 | Plow column, Spawners, runners | 120 |
+| 11 | 2.80 | 21 | Juggernauts, Burrowers, plows, Specters | 145 |
+| 12 | 3.10 | 36 | **Finale:** 3 plows, Titan and 3 Repair Drones (north), 3 Juggernauts (south), Specters, drones | — |
+
 ## Interface
 
 - **HUD (top left, pinned to the screen edge):** three columns (WAVE n/total with progress markers, REACTOR HP, CREDITS).
@@ -253,7 +287,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - **Wave banner (top edge):** "WAVE n / total", plus a NEW-enemy line with an icon and tip when a type first appears.
 - **Build drawer:** one card per tower the sector allows (4–6), showing name, icon, cost and a short role. Unaffordable cards are greyed out and their cost turns red. The drawer docks at the top or bottom, whichever is away from the selected platform.
 - **Upgrade panel:** stat columns (current → next), perk line, Upgrade button with cost, Sell button with refund. The map shows the current range and, faintly, the next level's range.
-- **Sector select:** a 2×2 grid of cards (schematic preview on the left; sector number, name, twist, wave count and best stars on the right), a lock on each locked sector, and one "what's new" chip: NEW TOWER, or the new machines when a sector adds no tower (Sector 4).
+- **Sector select:** a grid of cards, three per row with a short last row centred (schematic preview, sector number and name on top; twist, wave count and best stars below), a lock on each locked sector, and one "what's new" chip: NEW TOWER, or the new machines when a sector adds no tower (Sectors 4 and 5).
 - **Pause:** one filled cyan Resume button, wave/reactor summary, quiet Sound/Restart/Main menu links, and an optional Challenges view. Endless shows the personal-best wave instead of Challenges. P / Esc resumes; restart keeps the overlay locked while its ad break resolves.
 - **Result:** compact summary with the outcome, campaign stars (or wave reached on defeat), two key stats, and one primary action: NEXT SECTOR on victory, RETRY on defeat, or PLAY ENDLESS after Sector 4. Menu, Run details and Workshop are quiet footer links. Run details holds all five stats, challenge rewards, REPLAY SECTOR and TRY ENDLESS. Available rewarded REVIVE remains beside an equal-size RETRY with a video icon and explicit ad label.
 
@@ -304,9 +338,9 @@ Everything costs 19 stars, so players who complete nearly everything can buy it 
 
 Unlocks once Sector 1 is cleared. It is reached from the **ENDLESS** strip under the sector cards: pick any cleared sector's map, and waves never stop. It exists for playtime: engaged players can keep going long after a campaign sector would end.
 
-- **Waves** come from `data/endless.ts` (deterministic per map + wave number). Enemies join the pool as waves climb: Drones 1, Runners 3, Juggernauts 5, Specters 7, Spawners 9, Repair Drones 12, Burrowers 14. Every 10th wave is a **boss wave** with Titans (one per 10 waves) and, from wave 20, a Repair Drone escort. HP scale: 1 + 0.13·(n−1) + 0.0035·(n−1)². Clear bonus 30 + 4n (max 120). 12 s between waves (and the usual 3 s once the field is clear).
-- **Per-map difficulty** (map geometry differs): Sector 1 map 1.0, Sector 2 1.1, Sector 3 1.6, Sector 4 1.3. Start credits: at least 400.
-- **Rewards:** best wave per map is saved and shown (sector select, picker, menu). One Workshop star each when the best run on any map reaches waves **10, 20 and 30** (3 stars, so 23 stars in total with sectors and challenges). Workshop perks apply in Endless too.
+- **Waves** come from `data/endless.ts` (deterministic per map + wave number). Enemies join the pool as waves climb: Drones 1, Runners 3, Juggernauts 5, Specters 7, Spawners 9, Repair Drones 12, Burrowers 14, Plow Crawlers 16. Every 10th wave is a **boss wave** with Titans (one per 10 waves) and, from wave 20, a Repair Drone escort. HP scale: 1 + 0.13·(n−1) + 0.0035·(n−1)². Clear bonus 30 + 4n (max 120). 12 s between waves (and the usual 3 s once the field is clear).
+- **Per-map difficulty** (map geometry differs): Sector 1 map 1.0, Sector 2 1.1, Sector 3 1.6, Sector 4 1.3, Sector 5 1.3. Start credits: at least 400.
+- **Rewards:** best wave per map is saved and shown (sector select, picker, menu). One Workshop star each when the best run on any map reaches waves **10, 20 and 30** (3 stars, so 28 stars in total with sectors and challenges). Workshop perks apply in Endless too.
 - **Result screen:** "NEW BEST!" or "RUN OVER", wave reached and personal best, machines destroyed, time survived, and a short summary of new milestone stars. Run details holds the milestone breakdown. RETRY restarts Endless on the same map; the Workshop offers RETRY ENDLESS.
 - **Ads:** as everywhere: a commercial break when a run starts or restarts, the opt-in revive after a loss and the opt-in credit boost; no forced ad mid-run. No tutorial, challenges or build nudge in Endless.
 
@@ -320,9 +354,10 @@ Each sector has two optional challenges (`data/challenges.ts`), each worth one W
 | 2 | Get a x4 combo · Win without selling a tower *(win)* |
 | 3 | Win with 9 towers or fewer *(win)* · Land 4 perfect hacks |
 | 4 | Get a x6 combo · Call 5 waves early |
+| 5 | Land 6 perfect hacks · Win without selling a tower *(win)* |
 
 Skill challenges (hacks, perfect hacks, combos, early calls) count even when the run is lost, so first-time players who lose Sector 1 still earn stars to spend. *(win)* challenges need a victory. "Calling early" means starting a wave from the beacon or Space while the next-wave countdown is running (not before wave 1).
-- **Victory screen:** NEXT SECTOR (with a commercial break), REPLAY or MENU. Clearing the last sector (Sector 4) shows CAMPAIGN COMPLETE.
+- **Victory screen:** NEXT SECTOR (with a commercial break), REPLAY or MENU. Clearing the last sector (Sector 5) shows CAMPAIGN COMPLETE.
 - **Revive after defeat:** once per run, an optional rewarded ad gives +10 reactor HP and clears the field.
 - **Credit boost:** once per run, after a wave has finished spawning, a gold button with a video icon offers 100 + 10 × wave credits for an optional rewarded ad. The world is frozen while the ad plays. Campaign and Endless.
 

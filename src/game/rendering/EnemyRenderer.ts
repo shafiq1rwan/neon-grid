@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, css } from '../config';
-import type { EnemyType } from '../data/enemies';
+import { TANK_TYPES, type EnemyType, type TankType } from '../data/enemies';
 import {
   bakeTexture,
   bolt,
@@ -34,6 +34,7 @@ export const ENEMY_TEX_SIZE: Record<EnemyType, number> = {
   titan: 150,
   medic: 60,
   burrower: 68,
+  plow: 92,
 };
 
 export function enemyKey(type: EnemyType): string {
@@ -44,11 +45,11 @@ const EDGE = css(0x5a4660);
 
 // Four baked tread positions; movement selects a frame by distance travelled.
 export const TANK_TEXTURES = Object.fromEntries(
-  (['juggernaut', 'titan'] as const).map((type) => [type,
+  TANK_TYPES.map((type) => [type,
     [false, true].map((damaged) => Array.from({ length: 4 }, (_, frame) =>
       `en_${type}${damaged ? '_dmg' : ''}${frame ? `_track${frame}` : ''}`)),
   ]),
-) as Record<'juggernaut' | 'titan', string[][]>;
+) as Record<TankType, string[][]>;
 
 export function generateEnemyTextures(scene: Phaser.Scene): void {
   const make = (key: string, size: number, draw: (ctx: Ctx) => void): void =>
@@ -60,11 +61,12 @@ export function generateEnemyTextures(scene: Phaser.Scene): void {
   make(enemyKey('drone'), ENEMY_TEX_SIZE.drone, (ctx) => drawDrone(ctx, 1, COLORS.red));
   make(enemyKey('mini'), ENEMY_TEX_SIZE.mini, (ctx) => drawDrone(ctx, 0.62, COLORS.red));
   make(enemyKey('runner'), ENEMY_TEX_SIZE.runner, (ctx) => drawRunner(ctx));
-  for (const type of ['juggernaut', 'titan'] as const) {
+  for (const type of TANK_TYPES) {
     for (let damage = 0; damage < 2; damage++) {
       for (let frame = 0; frame < 4; frame++) {
         make(TANK_TEXTURES[type][damage][frame], ENEMY_TEX_SIZE[type], (ctx) => {
           if (type === 'titan') drawTitan(ctx, damage === 1, frame * 1.5);
+          else if (type === 'plow') drawPlow(ctx, damage === 1, frame * 1.5);
           else drawJuggernaut(ctx, damage === 1, COLORS.orange, 0x6b3812, frame * 1.5);
         });
       }
@@ -240,6 +242,80 @@ function drawJuggernaut(ctx: Ctx, damaged: boolean, c: number = COLORS.orange, a
     ctx.lineTo(-10, 5);
     ctx.lineTo(-12, 2);
     ctx.stroke();
+  }
+}
+
+/** Snow-plow tank: an open-backed crawler behind a wide, ice-edged blade. */
+function drawPlow(ctx: Ctx, damaged: boolean, trackOffset: number): void {
+  const c = COLORS.gold;
+  const armor = 0x5a4613;
+  fillRR(ctx, -28, -18, 52, 42, 6, 'rgba(0,0,0,0.5)');
+  for (const ty of [-20, 10]) {
+    fillRR(ctx, -29, ty, 42, 10, 4, '#090d15', '#586170', 1.2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-27, ty + 1, 38, 8);
+    ctx.clip();
+    for (let k = -1; k < 8; k++) {
+      const tx = -25 + k * 6 - trackOffset;
+      fillRR(ctx, tx, ty + 2, 3.5, 6, 0.7, '#343d4b');
+      line(ctx, tx, ty + 2, tx + 3, ty + 2, '#748093', 0.8);
+    }
+    ctx.restore();
+  }
+  // hull: the exposed engine at the back is the weak side
+  fillPoly(ctx, [-26, -10, -20, -13, 10, -13, 14, -8, 14, 8, 10, 13, -20, 13, -26, 10],
+    metalGradient(ctx, -26, -13, 40, 26, armor, 1.7, 0.65), '#0a101b', 2);
+  fillRR(ctx, -25, -8, 13, 16, 2, '#161c26', '#55525a', 0.8);
+  vents(ctx, -24, -6, 11, 12, 4);
+  neonLine(ctx, -26, -6, -26, 6, COLORS.red, 1.6, 6);
+  // cab with a slit window
+  fillPoly(ctx, [-9, -8, 4, -8, 8, -4, 8, 4, 4, 8, -9, 8], metalGradient(ctx, -9, -8, 17, 16, armor, 2.2, 0.9), '#111722', 1.4);
+  neonLine(ctx, 5, -4, 5, 4, c, 2, 5);
+  neonDot(ctx, -5, -5, 1.3, c, 4);
+  neonDot(ctx, -5, 5, 1.3, c, 4);
+  // hydraulic arms to the blade
+  for (const sy of [-1, 1]) {
+    line(ctx, 10, sy * 7, 23, sy * 12, '#0a0f18', 5);
+    line(ctx, 10, sy * 7, 23, sy * 12, '#77839a', 2.4);
+  }
+  // blade: a shallow V, swept back at the tips
+  const blade = [18, -29, 24, -30, 30, -15, 35, 0, 30, 15, 24, 30, 18, 29, 24, 14, 27, 0, 24, -14];
+  ctx.save();
+  ctx.translate(-2, 3);
+  fillPoly(ctx, blade, 'rgba(0,0,0,0.45)');
+  ctx.restore();
+  fillPoly(ctx, blade, metalGradient(ctx, 18, -30, 17, 60, 0x66748c, 1.6, 0.7), '#0a0f18', 1.4);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(blade[0], blade[1]);
+  for (let i = 2; i < blade.length; i += 2) ctx.lineTo(blade[i], blade[i + 1]);
+  ctx.closePath();
+  ctx.clip();
+  for (let k = -30; k < 34; k += 11) line(ctx, 16, k, 36, k + 8, css(c, 0.75), 3.4);
+  ctx.restore();
+  ctx.save();
+  glow(ctx, COLORS.ice, 8);
+  ctx.beginPath();
+  ctx.moveTo(24, -30);
+  ctx.lineTo(30, -15);
+  ctx.lineTo(35, 0);
+  ctx.lineTo(30, 15);
+  ctx.lineTo(24, 30);
+  ctx.strokeStyle = css(COLORS.ice);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  noGlow(ctx);
+  if (damaged) {
+    ctx.save();
+    glow(ctx, 0xff5a1a, 10);
+    fillPoly(ctx, [-18, -11, -10, -12, -8, -7, -15, -6], css(0xff7a2a));
+    fillPoly(ctx, [0, 6, 7, 5, 8, 11, 1, 11], css(0xff7a2a));
+    ctx.restore();
+    noGlow(ctx);
+    line(ctx, 25, -22, 30, -12, 'rgba(10,6,4,0.9)', 1.6);
+    line(ctx, 29, 6, 26, 16, 'rgba(10,6,4,0.9)', 1.6);
   }
 }
 

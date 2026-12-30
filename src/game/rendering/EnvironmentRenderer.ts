@@ -3,6 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, VIEW_PAD, css } from '../config';
 import type { BuildingDef, MapDef, PropDef, Vec2 } from '../data/maps';
 import { PathData, createRng, dist2 } from '../utils/MathUtils';
 import { IS_WINTER } from '../utils/Season';
+import { viewBounds } from '../utils/View';
 import {
   bakeTexture,
   bolt,
@@ -117,6 +118,7 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
     ctx.translate(-AREA.x, -AREA.y);
     drawGround(ctx, rng);
     if (snow) drawSnowGround(ctx, snow);
+    for (const r of map.rails ?? []) drawRails(ctx, r.from, r.to, snow);
     if (map.junctions) {
       // crossing lanes: all asphalt first, so no lane's curb cuts across another
       for (const path of paths) drawRoadBase(ctx, map, path);
@@ -141,6 +143,37 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
   return signs;
 }
 
+/**
+ * The map's background cropped to the visible area with the vignette already
+ * painted on, so the battlefield costs one full-screen draw per frame instead of
+ * two (the vignette was the dearest layer on weak GPUs). Rebuilt when the view
+ * size or the map changes.
+ */
+export function placeViewBackground(scene: Phaser.Scene, image: Phaser.GameObjects.Image | null, map: MapDef, depth: number): Phaser.GameObjects.Image {
+  const view = viewBounds(scene);
+  // whole pixels, so the baked art is copied without blurring
+  const x = Math.floor(view.left);
+  const y = Math.floor(view.top);
+  const w = Math.ceil(view.right) - x;
+  const h = Math.ceil(view.bottom) - y;
+  const key = 'view_bg';
+  const wanted = `${map.id}|${w}|${h}`;
+  if (!scene.textures.exists(key) || scene.registry.get(key) !== wanted) {
+    const source = (name: string) => scene.textures.get(name).getSourceImage() as HTMLCanvasElement;
+    const paint = (ctx: Ctx) => {
+      ctx.fillStyle = css(COLORS.bg);
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(source(bgKey(map)), AREA.x - x, AREA.y - y);
+      ctx.drawImage(source('vignette'), 0, 0, w, h);
+    };
+    // the image must not hold the old texture while it is replaced
+    image?.setTexture('__DEFAULT');
+    bakeTexture(scene, key, w, h, paint);
+    scene.registry.set(key, wanted);
+  }
+  return (image ?? scene.add.image(0, 0, key).setOrigin(0).setDepth(depth)).setTexture(key).setPosition(x, y);
+}
+
 /** Seeded procedural buildings and props that keep clear of roads and platforms. */
 function autoScenery(map: MapDef, paths: PathData[], rng: () => number): { buildings: BuildingDef[]; props: PropDef[] } {
   const half = map.roadWidth / 2;
@@ -149,6 +182,14 @@ function autoScenery(map: MapDef, paths: PathData[], rng: () => number): { build
     for (const p of map.platforms) if (dist2(x, y, p.x, p.y) < 62 * 62) return false;
     if (dist2(x, y, map.reactor.x, map.reactor.y) < 100 * 100) return false;
     if (dist2(x, y, map.waveButton.x, map.waveButton.y) < 60 * 60) return false;
+    // tracks are straight, along one axis
+    for (const r of map.rails ?? []) {
+      const pad = margin + RAIL_HALF;
+      if (
+        x > Math.min(r.from.x, r.to.x) - pad && x < Math.max(r.from.x, r.to.x) + pad &&
+        y > Math.min(r.from.y, r.to.y) - pad && y < Math.max(r.from.y, r.to.y) + pad
+      ) return false;
+    }
     return true;
   };
   const buildings: BuildingDef[] = [];
@@ -193,7 +234,7 @@ function autoScenery(map: MapDef, paths: PathData[], rng: () => number): { build
       sign: rng() < 0.35 ? signColors[Math.floor(rng() * signColors.length)] : undefined,
     });
   }
-  const props: PropDef[] = [];
+  const props: PropDef[] = [...(map.props ?? [])];
   const kinds: PropDef['kind'][] = ['car', 'car', 'truck', 'crate', 'barrier', 'tank'];
   for (let tries = 0; tries < 600 && props.length < 26; tries++) {
     const x = AREA.x + rng() * AREA.w;
@@ -274,6 +315,36 @@ function crack(ctx: Ctx, x: number, y: number, len: number, rng: () => number, c
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.2;
   ctx.stroke();
+}
+
+/** Half-width of a railway track, sleepers included. */
+const RAIL_HALF = 12;
+
+/** Straight railway track with sleepers and a lit buffer stop at `to`. */
+function drawRails(ctx: Ctx, from: Vec2, to: Vec2, snow: SnowRng): void {
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  ctx.save();
+  ctx.translate(from.x, from.y);
+  ctx.rotate(Math.atan2(to.y - from.y, to.x - from.x));
+  ctx.fillStyle = 'rgba(4,7,14,0.55)';
+  ctx.fillRect(0, -RAIL_HALF - 1, len, RAIL_HALF * 2 + 2);
+  for (let x = 4; x < len - 4; x += 13) {
+    fillRR(ctx, x, -RAIL_HALF + 1, 6, RAIL_HALF * 2 - 2, 1, css(0x2a2730), 'rgba(0,0,0,0.5)', 0.8);
+    // wind-packed snow between the sleepers
+    if (snow && snow() < 0.8) {
+      ctx.fillStyle = `rgba(150,174,214,${(0.12 + snow() * 0.3).toFixed(2)})`;
+      ctx.fillRect(x + 6, -RAIL_HALF + 2 + snow() * 3, 7, RAIL_HALF * 2 - 4 - snow() * 5);
+    }
+  }
+  for (const y of [-7, 7]) {
+    line(ctx, 0, y + 1.2, len, y + 1.2, 'rgba(0,0,0,0.7)', 3);
+    line(ctx, 0, y, len, y, css(0x56637e), 2.4);
+    line(ctx, 0, y - 0.7, len, y - 0.7, 'rgba(190,210,240,0.45)', 0.8);
+  }
+  fillRR(ctx, len - 5, -RAIL_HALF, 8, RAIL_HALF * 2, 2, css(0x3a4152), 'rgba(0,0,0,0.7)', 1);
+  neonDot(ctx, len - 1, -6, 1.5, COLORS.red, 6);
+  neonDot(ctx, len - 1, 6, 1.5, COLORS.red, 6);
+  ctx.restore();
 }
 
 function strokePath(ctx: Ctx, pts: Vec2[], width: number, color: string): void {
@@ -650,6 +721,7 @@ const PROP_SNOW: Record<PropDef['kind'], [number, number]> = {
   pipes: [62, 8],
   barrier: [22, 3],
   crate: [9, 7],
+  railcar: [44, 13],
 };
 
 function drawProp(ctx: Ctx, p: PropDef, rng: () => number, snow: SnowRng): void {
@@ -709,6 +781,17 @@ function drawProp(ctx: Ctx, p: PropDef, rng: () => number, snow: SnowRng): void 
         fillRR(ctx, -70, py, 140, 7, 3.5, g);
         for (let j = -60; j < 70; j += 32) fillRR(ctx, j, py - 1, 4, 9, 1, css(0x3a4866));
       }
+      break;
+    }
+    case 'railcar': {
+      const tone = [0x3a2a2c, 0x23304a, 0x2d3a33][Math.floor(rng() * 3)];
+      fillRR(ctx, -46, -12, 98, 31, 3, 'rgba(0,0,0,0.5)');
+      for (const x of [-52, 46]) fillRR(ctx, x, -2, 7, 4, 1, css(0x4a566e), 'rgba(0,0,0,0.6)');
+      fillRR(ctx, -48, -15, 96, 30, 3, metalGradient(ctx, -48, -15, 96, 30, tone, 1.6, 0.6), 'rgba(0,0,0,0.75)', 1.2);
+      // roof ribs and walkway
+      for (let x = -40; x <= 40; x += 10) line(ctx, x, -13, x, 13, 'rgba(0,0,0,0.35)', 1.2);
+      fillRR(ctx, -44, -3, 88, 6, 1, css(shade(tone, 1.35)), 'rgba(0,0,0,0.45)', 0.8);
+      line(ctx, -46, -13.5, 46, -13.5, 'rgba(170,190,225,0.3)', 1);
       break;
     }
     case 'barrier': {

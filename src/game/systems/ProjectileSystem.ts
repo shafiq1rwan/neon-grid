@@ -91,11 +91,11 @@ export class ProjectileSystem {
     if (!src) return;
     switch (p.kind) {
       case 'bolt':
-        if (p.target) this.enemies.damage(p.target, p.damage, src);
+        this.hitTarget(p, src);
         this.effects.burst(p.x, p.y, COLORS.cyan, 3);
         break;
       case 'shell':
-        if (p.target) this.enemies.damage(p.target, p.damage, src);
+        this.hitTarget(p, src);
         this.effects.flash(p.tx, p.ty, COLORS.pink, 0.9, 120);
         this.effects.burst(p.tx, p.ty, COLORS.pink, 8);
         break;
@@ -113,6 +113,12 @@ export class ProjectileSystem {
         break;
       }
     }
+  }
+
+  /** Direct hit: it came from the opposite of its flight direction (matters for front plows). */
+  private hitTarget(p: Projectile, src: TowerDef): void {
+    const e = p.target;
+    if (e) this.enemies.damage(e, p.damage, src, false, e.x - Math.cos(p.angle) * 50, e.y - Math.sin(p.angle) * 50);
   }
 
   private release(index: number): void {

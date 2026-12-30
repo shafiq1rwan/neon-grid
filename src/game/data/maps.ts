@@ -1,6 +1,13 @@
 import type { EnemyType } from './enemies';
 import type { TowerType } from './towers';
-import { WAVES_SECTOR_1, WAVES_SECTOR_2, WAVES_SECTOR_3, WAVES_SECTOR_4, type WaveDef } from './waves';
+import {
+  WAVES_SECTOR_1,
+  WAVES_SECTOR_2,
+  WAVES_SECTOR_3,
+  WAVES_SECTOR_4,
+  WAVES_SECTOR_5,
+  type WaveDef,
+} from './waves';
 
 export interface Vec2 {
   x: number;
@@ -22,7 +29,7 @@ export interface BuildingDef {
 }
 
 export interface PropDef {
-  kind: 'car' | 'truck' | 'tank' | 'pipes' | 'barrier' | 'crate';
+  kind: 'car' | 'truck' | 'tank' | 'pipes' | 'barrier' | 'crate' | 'railcar';
   x: number;
   y: number;
   angle: number;
@@ -42,9 +49,14 @@ export interface MapDef {
   reactor: Vec2;
   /** Where the "call wave" button sits (near the road entrance). */
   waveButton: Vec2;
-  /** Handcrafted scenery. When omitted, scenery is placed procedurally. */
+  /**
+   * Handcrafted scenery. Without `buildings`, scenery is placed procedurally and
+   * `props` are added to it.
+   */
   buildings?: BuildingDef[];
   props?: PropDef[];
+  /** Decorative railway tracks (straight, `from` → `to`, with a buffer stop at `to`). */
+  rails?: { from: Vec2; to: Vec2 }[];
   seed: number;
   waves: WaveDef[];
   /** Towers that can be built in this sector (later sectors unlock more). */
@@ -302,6 +314,91 @@ export const CROSSFIRE: MapDef = {
   seed: 6620,
 };
 
+/** Shared trunk for Frostline: the south road runs into it and the north road drops onto it at (880, 405). */
+const FROST_TRUNK: Vec2[] = [
+  { x: 880, y: 405 },
+  { x: 1060, y: 405 },
+  { x: 1060, y: 600 },
+  { x: 1150, y: 600 },
+];
+
+/**
+ * Frostline: a rail yard between two winding roads (lane 0 north, lane 1 south)
+ * that merge only for the last stretch. Both are about 1,880 px on screen. The
+ * platforms on the tracks sit between the roads and cover both.
+ */
+export const FROSTLINE: MapDef = {
+  id: 'frostline',
+  name: 'Frostline',
+  subtitle: 'Two roads join at the last moment. Beware the plows.',
+  waves: WAVES_SECTOR_5,
+  towers: ['pulse', 'cannon', 'missile', 'tesla', 'laser', 'cryo'],
+  difficulty: 1.25,
+  startCredits: 500,
+  paths: [
+    [
+      { x: -440, y: 170 },
+      { x: 340, y: 170 },
+      { x: 340, y: 320 },
+      { x: 620, y: 320 },
+      { x: 620, y: 170 },
+      { x: 880, y: 170 },
+      ...FROST_TRUNK,
+    ],
+    [
+      { x: -440, y: 640 },
+      { x: 190, y: 640 },
+      { x: 190, y: 490 },
+      { x: 470, y: 490 },
+      { x: 470, y: 640 },
+      { x: 740, y: 640 },
+      { x: 740, y: 405 },
+      ...FROST_TRUNK,
+    ],
+  ],
+  cornerRadius: 50,
+  roadWidth: 62,
+  platforms: [
+    // on the tracks, between the two roads
+    { x: 270, y: 405 },
+    { x: 405, y: 405 },
+    { x: 540, y: 410 },
+    { x: 650, y: 440 },
+    // inside the bends of the north road
+    { x: 225, y: 258 },
+    { x: 480, y: 235 },
+    { x: 750, y: 265 },
+    // inside the bends of the south road
+    { x: 90, y: 545 },
+    { x: 330, y: 575 },
+    { x: 605, y: 555 },
+    // along the shared trunk
+    { x: 975, y: 305 },
+    { x: 965, y: 500 },
+    { x: 1155, y: 480 },
+  ],
+  reactor: { x: 1192, y: 600 },
+  waveButton: { x: 62, y: 405 },
+  rails: [
+    { from: { x: -440, y: 390 }, to: { x: 672, y: 390 } },
+    { from: { x: -440, y: 421 }, to: { x: 672, y: 421 } },
+    { from: { x: 1130, y: -160 }, to: { x: 1130, y: 385 } },
+    { from: { x: 1180, y: -160 }, to: { x: 1180, y: 385 } },
+    { from: { x: 1230, y: -160 }, to: { x: 1230, y: 385 } },
+  ],
+  props: [
+    { kind: 'railcar', x: 165, y: 390, angle: 0 },
+    { kind: 'railcar', x: -120, y: 421, angle: 0 },
+    { kind: 'railcar', x: -222, y: 421, angle: 0 },
+    { kind: 'railcar', x: -290, y: 390, angle: 0 },
+    { kind: 'railcar', x: 1130, y: 238, angle: Math.PI / 2 },
+    { kind: 'railcar', x: 1180, y: 318, angle: Math.PI / 2 },
+    { kind: 'railcar', x: 1230, y: 196, angle: Math.PI / 2 },
+    { kind: 'railcar', x: 1230, y: 298, angle: Math.PI / 2 },
+  ],
+  seed: 5150,
+};
+
 /** Towers a sector adds compared with the one before it (shown as an unlock). */
 export function newTowersInMap(mapIndex: number): TowerType[] {
   const before = mapIndex > 0 ? MAPS[mapIndex - 1].towers : [];
@@ -309,7 +406,7 @@ export function newTowersInMap(mapIndex: number): TowerType[] {
 }
 
 /** The campaign, in order. Each sector unlocks after clearing the previous one. */
-export const MAPS: MapDef[] = [SECTOR_7, TWIN_GATES, LONG_ROAD, CROSSFIRE];
+export const MAPS: MapDef[] = [SECTOR_7, TWIN_GATES, LONG_ROAD, CROSSFIRE, FROSTLINE];
 
 /**
  * Enemy types that appear for the first time in the campaign at this wave

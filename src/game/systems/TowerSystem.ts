@@ -203,7 +203,7 @@ export class TowerSystem {
       const cy = current.y;
       this.effects.arc(fromX, fromY, cx, cy, COLORS.purple, chain.length === 1 ? 2.8 : 2);
       this.effects.flash(cx, cy, COLORS.purple, 0.6, 90);
-      this.enemies.damage(current, dmg, t.def);
+      this.enemies.damage(current, dmg, t.def, false, fromX, fromY);
       dmg *= 0.85;
       fromX = cx;
       fromY = cy;

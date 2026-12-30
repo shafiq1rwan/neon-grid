@@ -134,6 +134,29 @@ Bot game time is about 7:30 (mixed) to 8:05 (hacker) at 1x. Sectors 1–3 were r
 
 **Bot note:** the hacker bot must skip `e.burrowed` machines when picking (`startLock` refuses them).
 
+### Sector 5: Frostline (Plow Crawler)
+
+Tuned with a faster bot that steps the simulation directly (see "Re-validating balance"). It reproduces the documented Sector 4 results (mixed 9 HP, hacker 11 HP). `random` builds random towers on random platforms, which is closer to a real player than the bot's best-platform-first order.
+
+Final tuning: `difficulty` 1.25, `startCredits` 500, hpScale 1.3 → 3.1.
+
+| Strategy (no perks) | Sector 5 | Sector 4, same bot |
+| --- | --- | --- |
+| mixed + upgrades | Victory, 20 HP (3 of 3) | Victory, 9 HP |
+| perfect hacker | Victory, 20 HP (3 of 3) | Victory, 11 HP |
+| random + upgrades | 19 of 24 won, mostly 7–18 HP | 15 of 24 won |
+| pulse only | Victory, 2–5 HP (3 of 3) | Defeat, wave 12 |
+| noup (never upgrades) | Defeat, wave 10 | Defeat, waves 8–9 |
+
+- Sector 5 is a little easier than Sector 4 on purpose: the limited Frostbitten skin will be earned here.
+- **Very sensitive above 1.3:** random wins 16 of 24 at 1.3 and 3 of 10 at 1.4; mixed starts losing at 1.5.
+- Wave 5 was a wall with 3 Repair Drones behind the plows (random builds died there), so it has 2.
+- **Endless (1.3):** mixed reaches wave 23, random mostly 22–23, noup wave 10. Adding plows from wave 16 moved the other maps by at most one wave.
+
+**Found while checking (not changed):**
+- The old bot's `noup` did upgrade once every platform was full. With no upgrades at all, Sector 1 is lost on wave 10, not won with 15–20 HP as the older tables say.
+- Endless on Sector 4 now ends at wave 13 for mixed, not 23. It was the same before Sector 5 existed, and at 1.2 it still reaches 23 only sometimes.
+
 ### Campaign bot validation (before hacking, v1.0.1)
 
 | Sector | Mixed with upgrades | Mixed, no upgrades | Game time (mixed) |
@@ -175,6 +198,14 @@ To get a quick difficulty read after changing numbers, run a scripted bot from t
 ```js
 const gs = __nwd.scene.getScene('GameScene');
 gs.speed = 6; gs.tweens.timeScale = 6; gs.effects.setTimeScale(6); // fast simulation
+```
+
+Much faster: stop the game loop and step the scene yourself. A whole sector takes about a second, at the normal 1/60 s tick.
+
+```js
+__nwd.loop.sleep();
+let t = performance.now();
+while (!gs.over) { t += 1000 / 60; gs.sys.step(t, 1000 / 60); /* every ~0.5 s of game time: build or upgrade */ }
 ```
 
 Then build and upgrade through `gs.tapPlatform(i)`, `gs.buildTower(type)` and `gs.upgradeSelected()` on an interval. Log `gs.hp` whenever `gs.waves.index` changes. Test at least the three strategies in the table above, and record the results in this file.

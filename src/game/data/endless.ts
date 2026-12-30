@@ -18,7 +18,7 @@ export const ENDLESS = {
 } as const;
 
 /** HP multiplier per map (geometry differs a lot: crossing roads, long roads...). */
-const MAP_DIFFICULTY = [1.0, 1.1, 1.6, 1.3];
+const MAP_DIFFICULTY = [1.0, 1.1, 1.6, 1.3, 1.3];
 
 export function endlessDifficulty(mapIndex: number): number {
   return MAP_DIFFICULTY[mapIndex] ?? 1.2;
@@ -33,6 +33,7 @@ const UNLOCK: [EnemyType, number][] = [
   ['spawner', 9],
   ['medic', 12],
   ['burrower', 14],
+  ['plow', 16],
 ];
 
 /** Group shape per enemy: base count, extra per wave, spawn interval. */
@@ -44,6 +45,7 @@ const SHAPE: Partial<Record<EnemyType, { base: number; per: number; interval: nu
   spawner: { base: 1, per: 0.08, interval: 6 },
   medic: { base: 1, per: 0.1, interval: 3 },
   burrower: { base: 2, per: 0.18, interval: 2 },
+  plow: { base: 1, per: 0.06, interval: 4 },
 };
 
 export function isBossWave(wave: number): boolean {

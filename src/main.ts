@@ -50,6 +50,8 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   render: {
     antialias: true,
+    // no MSAA: sprites carry their own soft edges, and weak GPUs (Chromebooks) draw about 20% faster without it
+    antialiasGL: false,
     powerPreference: 'high-performance',
   },
   // Phaser blocks page scrolling for these keys *after* handling them. (A

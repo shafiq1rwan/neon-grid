@@ -15,19 +15,20 @@ import { NeonButton, drawPanel, text } from '../ui/widgets';
 import { availableStars } from '../data/perks';
 import { ENDLESS } from '../data/endless';
 
-/* Cards sit in a 2-column grid: schematic preview on the left, details on the right. */
-const CARD_W = 590;
-const CARD_H = 226;
-const GAP_X = 24;
-const GAP_Y = 18;
+/* Cards sit in a 3-column grid: preview and name on top, details below. Two rows fit (6 sectors). */
+const COLS = 3;
+const CARD_W = 392;
+const CARD_H = 232;
+const GAP_X = 14;
+const GAP_Y = 14;
 const GRID_TOP = 136;
 /** Endless strip under the sector grid. */
 const STRIP_H = 68;
-const PREVIEW_W = 300;
+const PREVIEW_W = 180;
 const PREVIEW_H = (PREVIEW_W * GAME_HEIGHT) / GAME_WIDTH;
-const PAD = 18;
-/** Left edge of the text column inside a card. */
-const INFO_X = PAD + PREVIEW_W + 22;
+const PAD = 16;
+/** Left edge of the title column beside the preview. */
+const INFO_X = PAD + PREVIEW_W + 14;
 const INFO_W = CARD_W - INFO_X - PAD;
 
 function starPoints(cx: number, cy: number, r: number): Phaser.Geom.Point[] {
@@ -40,7 +41,7 @@ function starPoints(cx: number, cy: number, r: number): Phaser.Geom.Point[] {
   return pts;
 }
 
-/** Campaign sector select: every sector in `MAPS` (2 per row), unlocked in order, with best stars. */
+/** Campaign sector select: every sector in `MAPS` (3 per row), unlocked in order, with best stars. */
 export class SectorScene extends Phaser.Scene {
   private starting = false;
   private picker: Phaser.GameObjects.Container | null = null;
@@ -65,15 +66,11 @@ export class SectorScene extends Phaser.Scene {
     const total = storage.totalStars;
     text(this, cx, 108, `CAMPAIGN  ★ ${total} / ${MAPS.length * 3}`, 18, total > 0 ? COLORS.gold : COLORS.textDim).setOrigin(0.5);
 
-    // 2 columns; a lone last card is centred
-    const rows = Math.ceil(MAPS.length / 2);
+    const rows = Math.ceil(MAPS.length / COLS);
     MAPS.forEach((map, i) => {
-      const row = Math.floor(i / 2);
-      const alone = i === MAPS.length - 1 && MAPS.length % 2 === 1;
-      const col = alone ? 0.5 : i % 2;
-      const left = cx - CARD_W - GAP_X / 2 + col * (CARD_W + GAP_X);
+      const row = Math.floor(i / COLS);
       const top = GRID_TOP + row * (CARD_H + GAP_Y) + (rows === 1 ? CARD_H / 2 : 0);
-      this.createCard(map, i, left + CARD_W / 2, top);
+      this.createCard(map, i, cx + this.columnOffset(i) * (CARD_W + GAP_X), top);
     });
 
     const gridBottom = GRID_TOP + rows * CARD_H + (rows - 1) * GAP_Y;
@@ -106,6 +103,13 @@ export class SectorScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', onKey));
   }
 
+  /** Horizontal position of item `i` in columns from the centre; a short last row is centred. */
+  private columnOffset(i: number): number {
+    const row = Math.floor(i / COLS);
+    const inRow = Math.min(COLS, MAPS.length - row * COLS);
+    return (i % COLS) - (inRow - 1) / 2;
+  }
+
   private createCard(map: MapDef, index: number, centerX: number, top: number): void {
     const unlocked = storage.isUnlocked(index);
     const stars = storage.starsFor(index);
@@ -128,16 +132,18 @@ export class SectorScene extends Phaser.Scene {
     c.add(preview);
 
     c.add(text(this, INFO_X, PAD + 2, `SECTOR ${index + 1}`, 15, COLORS.textDim, { letterSpacing: 2 } as Phaser.Types.GameObjects.Text.TextStyle));
-    const name = text(this, INFO_X, PAD + 22, map.name, 27, unlocked ? COLORS.text : COLORS.textDim);
+    const name = text(this, INFO_X, PAD + 24, map.name, 26, unlocked ? COLORS.text : COLORS.textDim, {
+      wordWrap: { width: INFO_W },
+    });
     if (name.width > INFO_W) name.setScale(INFO_W / name.width);
     c.add(name);
     c.add(
-      text(this, INFO_X, PAD + 62, map.subtitle, 17, COLORS.textDim, {
+      text(this, PAD, PAD + PREVIEW_H + 6, map.subtitle, 17, COLORS.textDim, {
         fontStyle: 'normal',
-        wordWrap: { width: INFO_W },
+        wordWrap: { width: CARD_W - PAD * 2 },
       }),
     );
-    c.add(text(this, INFO_X, CARD_H - PAD - 22, `${map.waves.length} WAVES`, 17, COLORS.cyan));
+    c.add(text(this, PAD, CARD_H - PAD - 19, `${map.waves.length} WAVES`, 17, COLORS.cyan));
 
     // one "what's new" chip: a new tower, otherwise the new machines
     const freshTowers = index > 0 ? newTowersInMap(index) : [];
@@ -153,21 +159,22 @@ export class SectorScene extends Phaser.Scene {
       chipColor = COLORS.red;
     }
     if (chipLabel) {
-      const chipY = CARD_H - PAD - 62;
-      const chip = text(this, INFO_X + 8, chipY + 6, chipLabel, 15, chipColor);
-      if (chip.width > INFO_W - 16) chip.setScale((INFO_W - 16) / chip.width);
+      const chipY = CARD_H - PAD - 47;
+      const maxW = CARD_W - PAD * 2 - 16;
+      const chip = text(this, PAD + 8, chipY + 12, chipLabel, 15, chipColor).setOrigin(0, 0.5);
+      if (chip.width > maxW) chip.setScale(maxW / chip.width);
       const chipBg = this.add.graphics();
       chipBg.fillStyle(chipColor, 0.12);
-      chipBg.fillRoundedRect(INFO_X, chipY, chip.displayWidth + 16, 30, 6);
+      chipBg.fillRoundedRect(PAD, chipY, chip.displayWidth + 16, 24, 6);
       chipBg.lineStyle(1, chipColor, 0.6);
-      chipBg.strokeRoundedRect(INFO_X, chipY, chip.displayWidth + 16, 30, 6);
+      chipBg.strokeRoundedRect(PAD, chipY, chip.displayWidth + 16, 24, 6);
       c.add([chipBg, chip]);
     }
 
     const sg = this.add.graphics();
     for (let s = 0; s < 3; s++) {
       const sx = CARD_W - PAD - 92 + s * 38;
-      const sy = CARD_H - PAD - 12;
+      const sy = CARD_H - PAD - 9;
       sg.fillStyle(s < stars ? COLORS.gold : 0x1a2338, 1);
       sg.fillPoints(starPoints(sx, sy, 15), true);
       sg.lineStyle(1.5, s < stars ? 0xfff0b0 : 0x2a3550, 1);
@@ -264,7 +271,7 @@ export class SectorScene extends Phaser.Scene {
   /** Full-width strip under the sector cards: Endless mode, best wave, lock state. */
   private createEndlessStrip(top: number): void {
     const unlocked = storage.endlessUnlocked;
-    const w = CARD_W * 2 + GAP_X;
+    const w = CARD_W * COLS + GAP_X * (COLS - 1);
     const x = GAME_WIDTH / 2 - w / 2;
     const c = this.add.container(x, top);
     const accent = unlocked ? COLORS.purple : 0x2a3550;
@@ -303,7 +310,7 @@ export class SectorScene extends Phaser.Scene {
     const dim = this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0.82)
       .setOrigin(0).setInteractive();
     dim.on('pointerup', () => this.closePicker());
-    const pw = 800;
+    const pw = 880;
     const ph = 480;
     const g = this.add.graphics();
     drawPanel(g, cx - pw / 2, cy - ph / 2, pw, ph, { color: COLORS.purple, fillAlpha: 1, radius: 18 });
@@ -313,13 +320,12 @@ export class SectorScene extends Phaser.Scene {
     c.add(text(this, cx, cy - ph / 2 + 44, '\u221e ENDLESS · CHOOSE A MAP', 28, COLORS.purple).setOrigin(0.5));
     c.add(text(this, cx, cy - ph / 2 + 82, 'Waves never stop. Workshop upgrades apply.', 17, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5));
-    const bw = 340;
+    const bw = 264;
     const bh = 132;
     MAPS.forEach((map, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const bx = cx + (col === 0 ? -1 : 1) * (bw / 2 + 12);
-      const by = cy - 40 + row * (bh + 20) + bh / 2 - 30;
+      const row = Math.floor(i / COLS);
+      const bx = cx + this.columnOffset(i) * (bw + 16);
+      const by = cy - 40 + row * (bh + 20) + bh / 2 - 48;
       const open = storage.starsFor(i) > 0;
       const best = storage.endlessBestFor(i);
       const label = open

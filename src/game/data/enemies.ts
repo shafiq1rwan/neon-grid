@@ -9,7 +9,16 @@ export type EnemyType =
   | 'mini'
   | 'titan'
   | 'medic'
-  | 'burrower';
+  | 'burrower'
+  | 'plow';
+
+/** Heavy tracked machines: tread animation, exhaust, battle damage, and a dearer hack. */
+export const TANK_TYPES = ['juggernaut', 'titan', 'plow'] as const;
+export type TankType = (typeof TANK_TYPES)[number];
+
+export function isTank(type: EnemyType): type is TankType {
+  return type === 'juggernaut' || type === 'titan' || type === 'plow';
+}
 
 export interface EnemyDef {
   type: EnemyType;
@@ -43,6 +52,12 @@ export interface EnemyDef {
    * of road underground, where nothing can target, damage, slow or hack it.
    */
   burrow?: { surface: number; distance: number };
+  /**
+   * Front plow: bolts, shells and Tesla arcs that arrive within `arc` radians of
+   * its heading deal only `through` of their damage. Blasts, beams, frost and
+   * hacks are not blocked.
+   */
+  plow?: { through: number; arc: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -167,5 +182,20 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
     radius: 15,
     color: COLORS.orange,
     burrow: { surface: 4, distance: 150 },
+  },
+  plow: {
+    type: 'plow',
+    name: 'Plow Crawler',
+    tip: 'Blocks shots from the front. Use splash, lasers or hit its back.',
+    hp: 480,
+    shield: 0,
+    armor: 0,
+    speed: 38,
+    reward: 30,
+    leakDamage: 3,
+    radius: 20,
+    color: COLORS.gold,
+    slowResist: 0.25,
+    plow: { through: 0.3, arc: Math.PI / 3 },
   },
 };

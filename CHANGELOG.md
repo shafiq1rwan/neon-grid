@@ -6,6 +6,12 @@ Planned as part of v1.3 "Winter Protocol".
 
 ### Added
 - **Winter look** (cosmetic, by date): from 1 December to 15 February, by the player's local date, every sector is under snow: drifts on the ground, banks along the kerbs, snow on roofs, wrecks and rubble, icicles, frost on the tower platforms and the reactor, steam from rooftop vents, and falling snow. The menu title is snow-capped. Outside those dates the art is pixel-identical to before. Dev builds can force it with `?season=winter` or `?season=none`.
+- **Sector 5 "Frostline":** a rail yard between two winding roads that merge just before the reactor. 13 platforms, 12 waves, a Titan finale behind a wall of plows, and two new challenges. Unlocked by clearing Sector 4, and playable in Endless.
+- **Plow Crawler** (new enemy, first seen in Sector 5 wave 3): its blade blocks 70% of Pulse, Cannon and Tesla damage from the front. Splash, lasers, frost and hack blasts ignore it, and so do shots from the side or behind. Hacking one costs 2 charges. In Endless it joins every map from wave 16.
+
+### Changed
+- **Faster on weak graphics chips (Chromebooks):** the screen-edge vignette is painted into the background instead of blended over it every frame, and MSAA is off. With software rendering, the heaviest fight went from 24 to 36 fps.
+- **Sector select and the Endless map picker** use three columns, so five sectors fit (and a sixth will).
 
 ## 1.2.6 — not uploaded yet
 

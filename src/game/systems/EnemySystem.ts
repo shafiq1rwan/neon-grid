@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH, HACK, WAVE_TIMING } from '../config';
-import { ENEMIES, type EnemyType } from '../data/enemies';
+import { ENEMIES, isTank, type EnemyType } from '../data/enemies';
 import type { TowerDef } from '../data/towers';
 import { Enemy } from '../entities/Enemy';
 import { sfx } from '../audio/SoundSystem';
@@ -98,7 +98,7 @@ export class EnemySystem {
         this.updateHacked(e, dt);
         if (!e.alive) continue;
         if (e.def.spawn) this.updateSpawner(e, dt);
-        if (e.def.type === 'juggernaut' || e.def.type === 'titan') this.updateTank(e, dt);
+        if (isTank(e.def.type)) this.updateTank(e, dt);
         this.place(e, dt);
         continue;
       }
@@ -144,7 +144,7 @@ export class EnemySystem {
       if (e.def.spawn) this.updateSpawner(e, dt);
       if (e.def.heal) this.updateMedic(e, dt);
       if (e.def.burrow) this.updateBurrow(e, dt, step, path.length);
-      if (e.def.type === 'juggernaut' || e.def.type === 'titan') this.updateTank(e, dt);
+      if (isTank(e.def.type)) this.updateTank(e, dt);
       this.place(e, dt);
     }
     this.drawHealLinks(dt);
@@ -310,7 +310,8 @@ export class EnemySystem {
         bob = Math.sin(t * 3) * 2.5;
         break;
       case 'juggernaut':
-      case 'titan': {
+      case 'titan':
+      case 'plow': {
         const size = e.def.type === 'titan' ? 1.6 : 1;
         const frame = Math.floor(e.dist / (1.5 * size)) % 4;
         const key = TANK_TEXTURES[e.def.type][e.damagedLook ? 1 : 0][frame];
@@ -419,12 +420,15 @@ export class EnemySystem {
   /**
    * Apply damage. Shields absorb first (scaled by the source's shield
    * multiplier); armour reduces non-piercing hits. Returns true on kill.
+   * Shots that a front plow can block pass where they came from (`fromX`, `fromY`).
    */
-  damage(e: Enemy, amount: number, source: DamageSource, continuous = false): boolean {
+  damage(e: Enemy, amount: number, source: DamageSource, continuous = false, fromX = NaN, fromY = NaN): boolean {
     // burrowed machines are underground: shots already in flight hit the dirt
     if (!e.alive || e.hacked || e.burrowed || amount <= 0) return false;
     // frozen machines are brittle: every tower deals extra damage to them
     let dmg = e.slowTimer > 0 ? amount * FROST_BRITTLE : amount;
+    const blocked = this.plowBlocks(e, fromX, fromY);
+    if (blocked) dmg *= e.def.plow!.through;
     if (e.shield > 0) {
       const sd = dmg * source.shieldMultiplier;
       if (sd >= e.shield) {
@@ -443,19 +447,21 @@ export class EnemySystem {
       }
       e.hp -= dmg;
       // beams pulse the flash (~5x a second) instead of holding it every frame
-      if (!continuous || e.beamFlashCooldown <= 0) {
+      if (blocked) {
+        this.plowSpark(e);
+      } else if (!continuous || e.beamFlashCooldown <= 0) {
         e.sprite.setTintFill(0xffffff);
         e.flashTimer = continuous ? 0.04 : 0.06;
         if (continuous) e.beamFlashCooldown = 0.2;
       }
-      const heavy = e.def.type === 'juggernaut' || e.def.type === 'titan';
+      const heavy = isTank(e.def.type);
       if (heavy && !e.damagedLook && e.hp < e.maxHp * 0.5) {
         e.damagedLook = true;
         e.sprite.setTexture(`en_${e.def.type}_dmg`);
         this.effects.burst(e.x, e.y, e.def.color, 10);
         this.effects.puff(e.x, e.y, 3);
       }
-      if (heavy && e.hp > 0 && e.impactTimer <= 0) {
+      if (heavy && !blocked && e.hp > 0 && e.impactTimer <= 0) {
         e.impactTimer = continuous ? 0.14 : 0.07;
         this.effects.armorHit(e.x, e.y - 3, source.piercing);
       }
@@ -465,6 +471,25 @@ export class EnemySystem {
       return true;
     }
     return false;
+  }
+
+  /** Does a shot from (x, y) hit the machine's front plow? NaN (blasts, beams, frost) never does. */
+  private plowBlocks(e: Enemy, x: number, y: number): boolean {
+    const plow = e.def.plow;
+    if (!plow || Number.isNaN(x)) return false;
+    const dx = x - e.x;
+    const dy = y - e.y;
+    return Math.cos(e.angle) * dx + Math.sin(e.angle) * dy > Math.cos(plow.arc) * Math.hypot(dx, dy);
+  }
+
+  /** Icy sparks off the blade instead of the white hit flash: "that did little". */
+  private plowSpark(e: Enemy): void {
+    if (e.impactTimer > 0) return;
+    e.impactTimer = 0.09;
+    const x = e.x + Math.cos(e.angle) * 26;
+    const y = e.y - 3 + Math.sin(e.angle) * 26;
+    this.effects.burst(x, y, COLORS.ice, 4);
+    this.effects.flash(x, y, COLORS.ice, 0.5, 90);
   }
 
   /**
@@ -549,7 +574,7 @@ export class EnemySystem {
   /** Hacked machine blows up in the horde: big area damage, no armour, 2x vs shields. */
   private detonate(e: Enemy): void {
     const hpScale = e.maxHp / e.def.hp;
-    const heavy = e.def.type === 'juggernaut' || e.def.type === 'titan';
+    const heavy = isTank(e.def.type);
     let damage = Math.min(e.maxHp * HACK.blastHpMult, HACK.blastCap * hpScale);
     let radius = HACK.blastRadius * (heavy ? 1.3 : e.def.type === 'mini' ? 0.7 : 1);
     if (e.hackPerfect) {
@@ -601,7 +626,7 @@ export class EnemySystem {
     e.alive = false;
     this.kills++;
     const big = e.def.radius >= 18;
-    const tank = e.def.type === 'juggernaut' || e.def.type === 'titan';
+    const tank = isTank(e.def.type);
     if (tank) {
       this.effects.tankDestruction(e.x, e.y, e.def.color, e.def.type === 'titan');
     } else {

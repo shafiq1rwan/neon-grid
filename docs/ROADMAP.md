@@ -23,7 +23,7 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 | Update | Target | Contents | Status |
 |---|---|---|---|
 | **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
-| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | In progress: season look built, not released |
+| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | In progress: season look, Sector 5 and its Endless map built, not released. Left: the Frostbitten skin |
 | **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
 | **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game; Spring and Summer looks | Planned |
 | **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game; Halloween look | Planned |
@@ -72,14 +72,14 @@ Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
 - **Gift caches (not in v1.3, next December):** supply pods look like glowing gift caches from about 1 Dec to 6 Jan.
 - A single season helper (e.g. `utils/Season.ts`) decides what is active by date, and a debug override makes it testable at any time.
 
-**Sector 5 "Frostline"**
+**Sector 5 "Frostline"**: ✅ built 2026-12-30
 
 - A frozen rail yard: two roads that merge before the reactor. It stays in the campaign after winter (the snow goes, the map stays).
 - Waves 1–12, unlocked by clearing Sector 4.
 - It unlocks no new tower yet (Thermite comes in v1.4), so use the existing six.
 - Endless gets a Frostline map too.
 
-**New enemy: Plow Crawler**
+**New enemy: Plow Crawler**: ✅ built 2026-12-30 (Missile splash and Lasers ignore the blade)
 
 - A heavy machine with a front shield: damage from the front is heavily reduced, damage from the side or behind is full.
 - It rewards towers placed late along the road and gives Missile splash and Laser pierce a new job.
@@ -96,7 +96,7 @@ Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
   - a way to equip it, e.g. a small toggle in the Workshop.
 
 **Done when:**
-- The balance bot clears Sector 5 with the weak strategies within the target HP band (BALANCING.md).
+- The balance bot clears Sector 5 with the weak strategies within the target HP band (BALANCING.md). *Partly met: Pulse-only wins with 2–5 HP, but never upgrading loses on wave 10, in line with the general design targets.*
 - The season switches on and off by date, and the Frostbitten skin can only be earned while it is on.
 - Phones hold their frame rate with snow on.
 - GAME_DESIGN.md has the new stat tables.

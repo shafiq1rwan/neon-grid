@@ -31,7 +31,7 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 
 ## How to play
 
-- PLAY starts Sector 1 straight away for new players. After that, PLAY opens the **sector select** screen (4 sectors, unlocked in order).
+- PLAY starts Sector 1 straight away for new players. After that, PLAY opens the **sector select** screen (5 sectors, unlocked in order).
 - Tap a glowing **platform** to open the build drawer, then tap a tower card to build it. Each sector offers its own set of towers (4 → 5 → 6).
 - Tap a built tower to see its stats, its range, and the **Upgrade** (3 levels) and **Sell** (70% refund) buttons.
 - Tap the red **beacon** near the road entrance to start the next wave early. You get bonus credits for every second left on the countdown.

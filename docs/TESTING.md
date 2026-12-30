@@ -47,6 +47,9 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Twin Gates spawns on both lanes. The Long Road's final wave includes the Titan.
 - [ ] Retry and Restart replay the same sector.
 
+- [ ] Sector 5: both roads spawn and merge before the reactor. Wave 3 introduces the Plow Crawler. Shots into its blade give icy sparks and little damage; missiles, lasers and shots from behind hurt it fully.
+- [ ] A save with Sector 4 cleared has Sector 5 unlocked. Winning Sector 4 offers NEXT SECTOR; winning Sector 5 shows CAMPAIGN COMPLETE.
+
 ### Tutorial (fresh save)
 - [ ] The hand pointer goes "Tap to build" → "Pick a tower" → "Start the wave!", and never blocks taps on anything else.
 - [ ] A fresh save opens straight into Sector 1 after loading (no main menu); the next load shows the menu.
@@ -145,4 +148,5 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Performance
 - [ ] Holds about 60 FPS during wave 10 on a mid-range laptop at 2x speed.
+- [ ] **Chromebook (CrazyGames requirement):** holds 60 FPS in Sector 5's last wave at 2x speed. No real Chromebook has been tested yet. Simulated 2026-12-30: with the CPU 6x slower, update and render take under 10 ms per frame at the 99th percentile (60 FPS allows 16.7 ms). Software rendering, with no GPU at all, gives 34–36 FPS.
 - [ ] No steady memory growth across several restarts (check the DevTools memory panel).
