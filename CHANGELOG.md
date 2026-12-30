@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.2.6 — not uploaded yet
+
+The first update after the CrazyGames release.
+
+### Added
+- **Rewarded credit boost** (CrazyGames' optional suggestion): a gold button with the video icon, under the top-right buttons, offers `+N` credits for watching an ad. N = 100 + 10 × the current wave (110 after wave 1). It shows only once a wave has finished spawning (the lull before the next wave), never before wave 1, during a hack lock, with a drawer open or while paused, and at most once per run (`AD_BOOST` in config.ts). The world freezes while the ad plays and the credits come only if it finished. Hidden when rewarded ads are unavailable (adblock, ads off).
+
+## 1.2.5, CrazyGames release — 2026-12-30
+
 CrazyGames Full Launch (their 2026-12-04 review: "Full Launch changes required").
 
 ### Changed
@@ -20,9 +29,6 @@ CrazyGames' release feedback (2026-12-30):
 - **Renamed to "Neon Grid"**, the title of the CrazyGames listing: title screen and browser tab. Saves are unaffected.
 - **No Esc in the on-screen controls** (it also leaves fullscreen): Help says "P: pause" and the pause menu says "Press P to resume". Esc still works, it just isn't advertised.
 - **"Click" instead of "Tap" on desktop:** tutorial, hack and supply cues, START beacon, Help and the Workshop reset. Touch devices keep "Tap" (`utils/InputWords.ts`).
-
-### Added
-- **Rewarded credit boost** (CrazyGames' optional suggestion): a gold button with the video icon, under the top-right buttons, offers `+N` credits for watching an ad. N = 100 + 10 × the current wave (110 after wave 1). It shows only once a wave has finished spawning (the lull before the next wave), never before wave 1, during a hack lock, with a drawer open or while paused, and at most once per run (`AD_BOOST` in config.ts). The world freezes while the ad plays and the credits come only if it finished. Hidden when rewarded ads are unavailable (adblock, ads off).
 
 ### Fixed
 - **PLAY opened the Endless map picker** after the player had used the menu's ENDLESS button once. Phaser keeps a scene's last start data when it is started again without any, so `openEndless` stuck. The same bug made the Workshop opened from the menu show "RETRY SECTOR N" from an earlier result screen. Both scenes now forget their start data once read.

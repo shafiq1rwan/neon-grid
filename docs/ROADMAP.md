@@ -22,7 +22,7 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 
 | Update | Target | Contents | Status |
 |---|---|---|---|
-| **v1.2.6** | Right after Full Launch approval | Rewarded credit boost | ✅ Done (commit `4e99782`), not uploaded |
+| **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
 | **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | Planned |
 | **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
 | **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game | Planned |
