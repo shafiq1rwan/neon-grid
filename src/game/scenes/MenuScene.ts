@@ -13,6 +13,7 @@ import { availableStars } from '../data/perks';
 import { fullscreen } from '../utils/Fullscreen';
 import { centerCamera } from '../utils/View';
 import { Icons, NeonButton, drawPanel, text } from '../ui/widgets';
+import { tapText } from '../utils/InputWords';
 
 interface Walker {
   img: Phaser.GameObjects.Image;
@@ -58,7 +59,7 @@ export class MenuScene extends Phaser.Scene {
     text(this, cx, 96, 'THE LAST REACTOR. YOUR DEFENSE.', 17, COLORS.textDim, {
       letterSpacing: 3,
     }).setOrigin(0.5);
-    text(this, cx, 172, 'NEON WASTELAND', 84, COLORS.cyan, {
+    text(this, cx, 172, 'NEON GRID', 108, COLORS.cyan, {
       stroke: '#04121a', strokeThickness: 8,
       shadow: { offsetX: 0, offsetY: 0, color: css(COLORS.cyan), blur: 14, fill: true },
     }).setOrigin(0.5);
@@ -178,7 +179,7 @@ export class MenuScene extends Phaser.Scene {
       c.add(card);
       c.add(text(this, x + 24, y + 22, `${i + 1}`.padStart(2, '0'), 22, COLORS.cyan));
       c.add(text(this, x + 70, y + 22, label, 24, COLORS.green));
-      const body = text(this, x + 24, y + 62, detail, 24, COLORS.text, {
+      const body = text(this, x + 24, y + 62, tapText(detail), 24, COLORS.text, {
         fontStyle: 'normal', lineSpacing: 6, wordWrap: { width: 392 },
       });
       details.push(body);
@@ -188,7 +189,7 @@ export class MenuScene extends Phaser.Scene {
     const keyboard = this.add.container(0, 0);
     keyboard.add(text(this, cx, 524, 'KEYBOARD SHORTCUTS', 14, COLORS.textDim).setOrigin(0.5));
     keyboard.add(text(this, cx, 550,
-      'Space: wave   \u00b7   1-6: build   \u00b7   U: upgrade   \u00b7   S: sell   \u00b7   F: speed   \u00b7   P / Esc: pause',
+      'Space: wave   \u00b7   1-6: build   \u00b7   U: upgrade   \u00b7   S: sell   \u00b7   F: speed   \u00b7   P: pause',
       17, COLORS.text).setOrigin(0.5));
     c.add(keyboard);
     const replay = new NeonButton(this, cx - 235, 610, 450, 60, {

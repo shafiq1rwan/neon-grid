@@ -2,6 +2,11 @@ import Phaser from 'phaser';
 import { COLORS } from '../config';
 import { createPointer } from './Tutorial';
 import { text } from './widgets';
+import { tapText } from '../utils/InputWords';
+
+// resolved once: update() sets these every frame
+const HACK_TEXT = tapText('Tap to hack!');
+const TIMING_TEXT = tapText('Tap again when the rings meet!');
 
 /**
  * One-time coaching for hacking (never blocks play): a hand taps the leading
@@ -36,7 +41,7 @@ export class HackHint {
     g.clear();
     if (locking) {
       this.hand.setVisible(false);
-      this.label.setText('Tap again when the rings meet!').setScale(0.85);
+      this.label.setText(TIMING_TEXT).setScale(0.85);
       // well clear of the reticle and its "TAP!" cue, and on screen
       const below = target.y + 140;
       this.label.setPosition(this.clampX(target.x, view), below < view.bottom - 30 ? below : target.y - 140);
@@ -48,7 +53,7 @@ export class HackHint {
     g.strokeCircle(target.x, target.y, 16 + k * 30);
     const press = Math.abs(Math.sin(this.t * 4));
     this.hand.setVisible(true).setPosition(target.x + 8, target.y + 12 + press * 9);
-    this.label.setText('Tap to hack!').setScale(1 + Math.sin(this.t * 5) * 0.04);
+    this.label.setText(HACK_TEXT).setScale(1 + Math.sin(this.t * 5) * 0.04);
     this.label.setPosition(this.clampX(target.x, view), target.y - 58);
   }
 

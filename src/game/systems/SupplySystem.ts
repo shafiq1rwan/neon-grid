@@ -6,6 +6,7 @@ import { platform } from '../platform';
 import type { Effects } from '../rendering/EffectsRenderer';
 import { bakeShape, text } from '../ui/widgets';
 import type { PathData } from '../utils/MathUtils';
+import { tapText } from '../utils/InputWords';
 
 export type SupplyReward = { kind: 'credits'; amount: number } | { kind: 'hack' };
 
@@ -104,7 +105,7 @@ export class SupplySystem {
     this.glow = s.add.image(x, y, 'fx_glow').setTint(COLORS.gold).setBlendMode(Phaser.BlendModes.ADD)
       .setScale(1.6).setAlpha(0).setDepth(DEPTH.PLATFORM_HINT);
     const img = s.add.image(0, 0, POD_KEY);
-    const label = text(s, 0, -46, 'TAP!', 18, COLORS.gold, { stroke: '#05080f', strokeThickness: 5 }).setOrigin(0.5);
+    const label = text(s, 0, -46, tapText('TAP!'), 18, COLORS.gold, { stroke: '#05080f', strokeThickness: 5 }).setOrigin(0.5);
     const hit = s.add.zone(0, 0, 84, 84).setInteractive({ useHandCursor: true });
     const pod = s.add.container(x, y - 420, [img, label, hit]).setDepth(DEPTH.TOWER + 1);
     hit.on('pointerdown', () => this.collect());

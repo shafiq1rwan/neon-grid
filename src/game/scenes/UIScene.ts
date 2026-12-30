@@ -20,6 +20,7 @@ import { BuildNudge, type NudgeTarget } from '../ui/BuildNudge';
 import { UpgradePanel } from '../ui/UpgradePanel';
 import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
 import { GameEvents, type GameScene, type Selection, type WaveSummary } from './GameScene';
+import { tapText } from '../utils/InputWords';
 
 /** Overlay scene for HUD, menus, banners, tutorial and the pause screen. */
 export class UIScene extends Phaser.Scene {
@@ -78,7 +79,7 @@ export class UIScene extends Phaser.Scene {
       onSpeed: () => this.gs.toggleSpeed(),
       onMute: () => this.toggleMute(),
       onCallWave: () => this.callWave(),
-      onHackTip: () => this.toast('TAP A MACHINE ON THE ROAD TO HACK IT', false),
+      onHackTip: () => this.toast(tapText('TAP A MACHINE ON THE ROAD TO HACK IT'), false),
       onBoost: () => void this.gs.claimBoost(),
     });
 
@@ -456,7 +457,7 @@ export class UIScene extends Phaser.Scene {
       onClick: () => { if (!this.pauseLeaving) this.gs.resumeGame(); },
     });
     this.pauseResume.label?.setColor(css(COLORS.bg));
-    this.pauseHint = text(this, cx, py + 343, 'P / Esc to resume', 16, COLORS.textDim,
+    this.pauseHint = text(this, cx, py + 343, 'Press P to resume', 16, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5);
     main.add([sound, this.pauseChallengeLink, this.pauseEndlessBest, this.pauseResume, this.pauseHint,
       this.add.rectangle(cx, py + 370, 408, 1, COLORS.raised),

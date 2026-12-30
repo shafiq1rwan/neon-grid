@@ -130,7 +130,8 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 ### Controls and platform
 - [ ] 1x/2x speed affects movement, firing and effects. Pause freezes everything. Pause sound persists; Resume and P / Esc work. During a pending restart ad break the pause overlay stays visible and blocks Resume and repeated navigation.
 - [ ] Switching tabs auto-pauses the game and silences audio.
-- [ ] Keyboard: Space, 1–6 (drawer order), U, S, F, P/Esc.
+- [ ] Keyboard: Space, 1–6 (drawer order), U, S, F, P/Esc. No on-screen text mentions Esc.
+- [ ] Desktop text says "Click", touch devices say "Tap" (tutorial, hack cue, supply pod, START beacon, Help, Workshop reset).
 - [ ] Mobile landscape: taps hit platforms, cards and buttons; text is readable.
 - [ ] Mobile portrait auto-rotates: the game fills the screen sideways (no bands, nothing cut off), and taps on platforms, cards, buttons and machines (hack lock) land where the finger is. Turning the phone to landscape and back re-fits it each time.
 - [ ] The game fills the whole screen at any aspect ratio (phone, tablet, ultrawide) and the battlefield stays fully visible; resizing and rotating re-fit it.

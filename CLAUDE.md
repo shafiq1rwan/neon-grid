@@ -1,4 +1,6 @@
-# Neon Wasteland — working notes
+# Neon Grid — working notes
+
+The game was called "Neon Wasteland" until 2026-12-30. The save key, the npm package name and the release file names keep the old name; never rename the save key (it would wipe players' progress).
 
 A Phaser 3 + TypeScript (strict) + Vite tower defense game for Poki. There are no image or audio assets: art is drawn with Canvas2D at boot, and sound is synthesized with Web Audio.
 
@@ -33,6 +35,7 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 - Campaign content is data: sectors in `MAPS` (paths/lanes, platforms, `towers` allowed, `difficulty`, `startCredits`, waves). Re-run a balance check after changing it (docs/BALANCING.md).
 - The tutorial is hints only and must never block or pause play (playtest finding). The START beacon must always work. Exception (CrazyGames request): during the tutorial, wave 1 waits for START (`waves.hold`) instead of counting down. First-time players (`plays === 0`) skip the menu and boot straight into Sector 1.
 - Hacking (`systems/HackSystem.ts`, tuning in `HACK` in config.ts) is the signature mechanic. The lock runs on REAL time; the world runs at `speed × hack.warp`. Hacked machines must be skipped by every targeting query (`Targeting` already does this) and must never damage the reactor.
+- UI copy: write "tap" and pass it through `tapText()` (`utils/InputWords.ts`), which says "click" on desktop. Never show Esc as a control (it also leaves fullscreen); show P. Both are CrazyGames requests.
 - Keyboard: never `preventDefault` keys at window level, or Phaser ignores them. Use `input.keyboard.capture` in the game config.
 - `keepScaleInSync` in `main.ts` works around a Phaser 3.90 resize-on-rotation bug; keep it. Also keep `scale.max` (4096) and its minimum-size guard: without them a sliver-sized host frame crashes WebGL ("Framebuffer status: Incomplete Attachment").
 - Portrait phones play rotated (`utils/AutoRotate.ts`): the `#game` container is CSS-rotated 90°, and Phaser's `getParentBounds`, `updateCenter` and `input.transformPointer` are patched on the instance. Anything that maps screen ↔ game coordinates by hand (e.g. `getBoundingClientRect()` on the canvas) is wrong while rotated; go through Phaser's pointer instead. There is no rotate prompt any more.

@@ -10,6 +10,7 @@ import { fullscreen } from '../utils/Fullscreen';
 import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
 import { NeonButton, drawPanel, text } from '../ui/widgets';
+import { tapText } from '../utils/InputWords';
 
 export interface WorkshopData {
   /** Opened from a result screen: offer to retry that sector. */
@@ -157,7 +158,7 @@ export class WorkshopScene extends Phaser.Scene {
   private reset(): void {
     if (!this.resetArmed) {
       this.resetArmed = true;
-      this.resetBtn.setLabel('TAP TO CONFIRM');
+      this.resetBtn.setLabel(tapText('TAP TO CONFIRM'));
       return;
     }
     storage.update({ perks: {} });

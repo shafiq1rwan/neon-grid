@@ -52,6 +52,15 @@ After the Full Launch build was uploaded, CrazyGames asked for:
 3. ✅ **PLAY opened the Endless map picker** once Endless had been used: Phaser reuses a scene's last start data when none is passed, so `SectorScene` and `WorkshopScene` now clear `sys.settings.data` after reading it.
 4. ✅ Optional, more rewarded ads: a **credit boost** button (video icon, `+N` credits) in the lull after each wave finishes spawning, once per run (`GameScene.boostOffered` / `claimBoost()`, `AD_BOOST` in config.ts). It doesn't call `rewardedOffered()`, so it never skips a midgame. Their other idea, a power-up that wipes out the enemies on screen, was left out: it would be an ad offer in the middle of a fight and would undercut hacking.
 
+### Scheduled for release (2026-12-30)
+
+CrazyGames scheduled the release under the title **Neon Grid** (the game was "Neon Wasteland" until then; title screen and page title now match), with two minor requests:
+
+1. ✅ **Don't show Esc as a control**, because it also leaves fullscreen. The game shows P instead; Esc still works.
+2. ✅ **"Click" instead of "Tap" on desktop.** Write UI copy with "tap" and pass it through `tapText()` (`utils/InputWords.ts`), which switches the word when the main pointer is a mouse.
+
+The upload for this is the reviewed build (`7f30249`) plus only the rename and these two fixes, without the credit boost.
+
 ## Submission notes
 
 - Category: Tower Defense (or Strategy > Tower Defense). A wrong category hurts CTR.

@@ -2,7 +2,7 @@
 
 Where the project stands, what's in flight and what to do next. Read this first when picking the project up on a new machine (or in a new AI-assistant session).
 
-_Last updated: 2026-12-16 · version **1.2.5** (CrazyGames: Full Launch review, second round of changes done)_
+_Last updated: 2026-12-30 · version **1.2.5** (CrazyGames: scheduled for release)_
 
 ## Set up on a new PC
 
@@ -80,7 +80,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 | **v1.2.0** for the **last** web fit test retry: Sector 1 rebalance, Workshop + challenges, Sector 4 with two new enemies | ⏳ Built (`release/neon-wasteland-v1.2.0.zip`). Next: upload and request the final web fit test. Compare: S1 completion (was 22%), S1 w08 fails (was 33%), average playtime (was 7:32, target ~10:00) |
 | Final review | ❌ Declined 2026-11-26 (see web fit test #2 above) |
 | **CrazyGames** | ⏳ **Submitted 2026-11-26** (v1.2.5, `npm run package:crazygames`: no Poki SDK or branding, ads off for Basic Launch, so no Revive). Category Strategy, tag Tower Defense. Covers and gameplay videos in `release/crazygames-assets/` (not in git). Next: CrazyGames' manual QA, then Basic Launch; Basic Launch scores playtime, Day 1 retention, conversion and CTR. Details and Full Launch to-dos in [CRAZYGAMES.md](CRAZYGAMES.md) |
-| CrazyGames **Full Launch** | ⏳ Their 2026-12-04 review: "Full Launch changes required" (Basic Launch passed). Done, unreleased: ads on, no midgame before 60 s of play or beside a Revive offer, saves through the SDK Data module (select "Progress Save" when submitting). Second review (2026-12-16): first-time players straight into Sector 1 with wave 1 waiting for START, bigger text, PLAY no longer opens the Endless picker. Uploaded (commit 7f30249), under review. Their optional idea, more rewarded ads, is done as a once-per-run credit boost (commit 4e99782) and goes out as a follow-up update after Full Launch. Checklist in [CRAZYGAMES.md → Full Launch](CRAZYGAMES.md#full-launch) |
+| CrazyGames **Full Launch** | ⏳ Their 2026-12-04 review: "Full Launch changes required" (Basic Launch passed). Done, unreleased: ads on, no midgame before 60 s of play or beside a Revive offer, saves through the SDK Data module (select "Progress Save" when submitting). Second review (2026-12-16): first-time players straight into Sector 1 with wave 1 waiting for START, bigger text, PLAY no longer opens the Endless picker. Uploaded (commit 7f30249). **2026-12-30: scheduled for release** under the title **Neon Grid** (renamed in the game too), with two minor requests, both done: no Esc in the on-screen controls, and "Click" instead of "Tap" on desktop. Next: upload `release/neon-wasteland-v1.2.5-crazygames-release/` (7f30249 plus only the rename and those two fixes). Their optional idea, more rewarded ads, is done as a once-per-run credit boost (commit 4e99782) and goes out as a follow-up update after Full Launch. Checklist in [CRAZYGAMES.md → Full Launch](CRAZYGAMES.md#full-launch) |
 
 **Game Events (Poki dashboard → Game Events):** since v1.1.1 the game sends sector, wave, tutorial and hack events (list in [POKI_INTEGRATION.md](POKI_INTEGRATION.md#game-events-measure)). Builds before v1.1.1 only show `game / loading`. Use the wave funnel (`wave / s1-w01` …) to find the wave where players quit or fail most.
 

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS } from '../config';
 import { POINTER_KEY, POINTER_ORIGIN, POINTER_RES } from '../rendering/EffectsRenderer';
 import { text } from './widgets';
+import { tapText } from '../utils/InputWords';
 
 export type TutorialStep = 'platform' | 'pick' | 'start' | 'done';
 
@@ -14,7 +15,7 @@ export interface TutorialHost {
 }
 
 const LABELS: Record<Exclude<TutorialStep, 'done'>, string> = {
-  platform: 'Tap to build',
+  platform: tapText('Tap to build'),
   pick: 'Pick a tower',
   start: 'Start the wave!',
 };

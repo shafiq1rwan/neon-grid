@@ -6,6 +6,7 @@ import { sfx } from '../audio/SoundSystem';
 import { fullscreen } from '../utils/Fullscreen';
 import { Icons, NeonButton, bakeShape, drawPanel, text } from './widgets';
 import { AD_ICON_RES, adIcon } from './AdIcon';
+import { tapText } from '../utils/InputWords';
 
 /** Always-visible heads-up display: wave, reactor HP, credits and controls. */
 export class HUD {
@@ -21,6 +22,7 @@ export class HUD {
   private readonly boostBtn: NeonButton;
   private readonly boostCoin: Phaser.GameObjects.Image;
   private shownBoost = -1;
+  private readonly beginHint = tapText('tap to begin');
   readonly pauseBtn: NeonButton;
   private readonly waveBtn: Phaser.GameObjects.Container;
   private readonly waveRing: Phaser.GameObjects.Graphics;
@@ -370,7 +372,7 @@ export class HUD {
       const secs = Math.ceil(waves.countdown);
       this.waveLabel.setText(first ? 'START' : `WAVE ${waves.index + 2}`);
       const bonus = waves.earlyBonus;
-      this.waveSub.setText(waves.hold ? 'tap to begin' : bonus > 0 ? `${secs}s · +${bonus}` : `${secs}s`);
+      this.waveSub.setText(waves.hold ? this.beginHint : bonus > 0 ? `${secs}s · +${bonus}` : `${secs}s`);
     }
   }
 

@@ -6,6 +6,7 @@ import { sfx } from '../audio/SoundSystem';
 import type { Effects } from '../rendering/EffectsRenderer';
 import type { EnemySystem } from './EnemySystem';
 import { viewBounds } from '../utils/View';
+import { tapText } from '../utils/InputWords';
 
 export type HackOutcome = 'perfect' | 'good';
 
@@ -50,7 +51,7 @@ export class HackSystem {
   ) {
     this.gfx = scene.add.graphics().setDepth(DEPTH.EFFECT + 3).setBlendMode(Phaser.BlendModes.ADD);
     this.tapText = scene.add
-      .text(0, 0, 'TAP!', {
+      .text(0, 0, tapText('TAP!'), {
         fontFamily: FONT,
         fontSize: '30px',
         fontStyle: 'bold',

@@ -24,7 +24,7 @@ export interface SaveData {
   endlessBest: number[];
 }
 
-// Kept from before the rename to "Neon Wasteland": changing it would wipe players' saves.
+// Kept through both renames ("Neon Wasteland", then "Neon Grid"): changing it would wipe players' saves.
 const KEY = 'neon-wasteland-defense:v1';
 
 const DEFAULTS: SaveData = {

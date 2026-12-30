@@ -1,4 +1,4 @@
-# Neon Wasteland
+# Neon Grid
 
 A 2D neon-cyberpunk tower defense game built with **Phaser 3**, **TypeScript (strict)** and **Vite**, intended for Poki.
 Hold a ruined city's last reactor across a 4-sector campaign (44 waves, with Titan boss fights). Each sector takes about 6–8 minutes. Stars and sector challenges buy permanent upgrades in the Workshop.
@@ -106,4 +106,4 @@ output/marketing/            Poki thumbnail + generation prompt
 
 ## Saved data
 
-LocalStorage key `neon-wasteland-defense:v1` (kept from before the rename to Neon Wasteland, so saves survive) stores: mute setting, whether the tutorial is done, best stars per sector (`mapStars`, which also drives unlocks), best wave reached and the win count. Progress is per browser, so it doesn't follow you to a new PC.
+LocalStorage key `neon-wasteland-defense:v1` (kept through the renames to Neon Wasteland and then Neon Grid, so saves survive) stores: mute setting, whether the tutorial is done, best stars per sector (`mapStars`, which also drives unlocks), best wave reached and the win count. Progress is per browser, so it doesn't follow you to a new PC.
