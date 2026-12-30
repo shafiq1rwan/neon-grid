@@ -3,7 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, VIEW_PAD, css } from '../config';
 import type { BuildingDef, MapDef, PropDef, Vec2 } from '../data/maps';
 import { PathData, createRng, dist2 } from '../utils/MathUtils';
 import { IS_WINTER } from '../utils/Season';
-import { viewBounds } from '../utils/View';
+import { viewBounds, type ViewBounds } from '../utils/View';
 import {
   bakeTexture,
   bolt,
@@ -93,48 +93,97 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
 
   const signs: SignInfo[] = [];
   const steam: Vec2[] = [];
-  const rng = createRng(map.seed);
-  const snow: SnowRng = IS_WINTER ? createRng(map.seed + 7919) : null;
-  const scenery =
-    map.buildings && map.props ? { buildings: map.buildings, props: map.props } : autoScenery(map, paths, rng);
-
   bakeTexture(scene, key, AREA.w, AREA.h, (ctx) => {
     // draw in world coordinates; the texture is placed at (AREA.x, AREA.y)
     ctx.translate(-AREA.x, -AREA.y);
-    drawGround(ctx, rng);
-    if (snow) drawSnowGround(ctx, snow);
-    for (const r of map.rails ?? []) drawRails(ctx, r.from, r.to, snow);
-    if (map.junctions) {
-      // crossing lanes: all asphalt first, so no lane's curb cuts across another
-      for (const path of paths) drawRoadBase(ctx, map, path);
-      for (const path of paths) drawRoadMarkings(ctx, map, path, rng);
-      for (const j of map.junctions) drawJunction(ctx, map, j);
-    } else {
-      for (const path of paths) drawRoad(ctx, map, path, rng);
-    }
-    if (snow) drawSnowBanks(ctx, map, paths, snow);
-    for (const lane of map.paths) drawEntry(ctx, lane[0]);
-    const blockers: Vec2[] = [...map.platforms, map.reactor];
-    drawReactorPad(ctx, map, paths);
-    drawRubbleField(ctx, map, paths, rng, blockers);
-    for (const path of paths) drawStreetlights(ctx, map, path);
-    const sorted = [...scenery.buildings].sort((a, b) => a.y + a.d + a.h - (b.y + b.d + b.h));
-    for (const b of sorted) drawBuilding(ctx, b, rng, signs, steam, snow);
-    for (const p of scenery.props) drawProp(ctx, p, rng, snow);
-    for (const p of map.platforms) drawPlatform(ctx, p.x, p.y, rng, snow);
+    paintMap(ctx, map, paths, signs, steam);
   });
   scene.registry.set(signsKey, signs);
   scene.registry.set(`vents_${map.id}`, steam);
   return signs;
 }
 
+/** Paints a whole map in world coordinates. The order of the steps matters: they share the map's rng. */
+function paintMap(ctx: Ctx, map: MapDef, paths: PathData[], signs: SignInfo[], steam: Vec2[]): void {
+  const rng = createRng(map.seed);
+  const snow: SnowRng = IS_WINTER ? createRng(map.seed + 7919) : null;
+  const scenery =
+    map.buildings && map.props ? { buildings: map.buildings, props: map.props } : autoScenery(map, paths, rng);
+
+  drawGround(ctx, rng);
+  if (snow) drawSnowGround(ctx, snow);
+  for (const r of map.rails ?? []) drawRails(ctx, r.from, r.to, snow);
+  if (map.junctions) {
+    // crossing lanes: all asphalt first, so no lane's curb cuts across another
+    for (const path of paths) drawRoadBase(ctx, map, path);
+    for (const path of paths) drawRoadMarkings(ctx, map, path, rng);
+    for (const j of map.junctions) drawJunction(ctx, map, j);
+  } else {
+    for (const path of paths) drawRoad(ctx, map, path, rng);
+  }
+  if (snow) drawSnowBanks(ctx, map, paths, snow);
+  for (const lane of map.paths) drawEntry(ctx, lane[0]);
+  const blockers: Vec2[] = [...map.platforms, map.reactor];
+  drawReactorPad(ctx, map, paths);
+  drawRubbleField(ctx, map, paths, rng, blockers);
+  for (const path of paths) drawStreetlights(ctx, map, path);
+  const sorted = [...scenery.buildings].sort((a, b) => a.y + a.d + a.h - (b.y + b.d + b.h));
+  for (const b of sorted) drawBuilding(ctx, b, rng, signs, steam, snow);
+  for (const p of scenery.props) drawProp(ctx, p, rng, snow);
+  for (const p of map.platforms) drawPlatform(ctx, p.x, p.y, rng, snow);
+}
+
+export function thumbKey(map: MapDef): string {
+  return `thumb_${map.id}`;
+}
+
+/** Small picture of a map (the 1280×720 battlefield) for menus, baked once. */
+export function ensureMapThumb(scene: Phaser.Scene, map: MapDef, paths: PathData[], w: number, h: number): string {
+  const key = thumbKey(map);
+  if (scene.textures.exists(key)) return key;
+  let full: HTMLCanvasElement;
+  let sx = 0;
+  let sy = 0;
+  let k = 1;
+  if (scene.textures.exists(bgKey(map))) {
+    full = scene.textures.get(bgKey(map)).getSourceImage() as HTMLCanvasElement;
+    sx = -AREA.x;
+    sy = -AREA.y;
+  } else {
+    // painting at a reduced size is far cheaper than a full background
+    k = 0.4;
+    full = document.createElement('canvas');
+    full.width = GAME_WIDTH * k;
+    full.height = GAME_HEIGHT * k;
+    const ctx = full.getContext('2d')!;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.scale(k, k);
+    paintMap(ctx, map, paths, [], []);
+  }
+  bakeTexture(scene, key, w, h, (ctx) => {
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(full, sx, sy, GAME_WIDTH * k, GAME_HEIGHT * k, 0, 0, w, h);
+  });
+  return key;
+}
+
 /**
  * The map's background cropped to the visible area with the vignette already
  * painted on, so the battlefield costs one full-screen draw per frame instead of
  * two (the vignette was the dearest layer on weak GPUs). Rebuilt when the view
- * size or the map changes.
+ * size, the map or the shading changes.
+ *
+ * `shade` replaces the vignette, e.g. to darken the areas behind menu text; it
+ * paints in world coordinates and needs a name for the cache.
  */
-export function placeViewBackground(scene: Phaser.Scene, image: Phaser.GameObjects.Image | null, map: MapDef, depth: number): Phaser.GameObjects.Image {
+export function placeViewBackground(
+  scene: Phaser.Scene,
+  image: Phaser.GameObjects.Image | null,
+  map: MapDef,
+  depth: number,
+  shade?: { name: string; paint: (ctx: Ctx, view: ViewBounds) => void },
+): Phaser.GameObjects.Image {
   const view = viewBounds(scene);
   // whole pixels, so the baked art is copied without blurring
   const x = Math.floor(view.left);
@@ -142,14 +191,19 @@ export function placeViewBackground(scene: Phaser.Scene, image: Phaser.GameObjec
   const w = Math.ceil(view.right) - x;
   const h = Math.ceil(view.bottom) - y;
   const key = 'view_bg';
-  const wanted = `${map.id}|${w}|${h}`;
+  const wanted = `${map.id}|${w}|${h}|${shade?.name ?? ''}`;
   if (!scene.textures.exists(key) || scene.registry.get(key) !== wanted) {
     const source = (name: string) => scene.textures.get(name).getSourceImage() as HTMLCanvasElement;
     const paint = (ctx: Ctx) => {
       ctx.fillStyle = css(COLORS.bg);
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(source(bgKey(map)), AREA.x - x, AREA.y - y);
-      ctx.drawImage(source('vignette'), 0, 0, w, h);
+      if (shade) {
+        ctx.translate(-x, -y);
+        shade.paint(ctx, view);
+      } else {
+        ctx.drawImage(source('vignette'), 0, 0, w, h);
+      }
     };
     // the image must not hold the old texture while it is replaced
     image?.setTexture('__DEFAULT');

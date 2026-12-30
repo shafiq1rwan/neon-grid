@@ -41,7 +41,9 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Campaign
 - [ ] Fresh save: PLAY goes straight into Sector 1. After clearing it, PLAY opens sector select.
-- [ ] Locked sectors refuse taps (shake + error sound). Cleared sectors show their best stars.
+- [ ] Sector select opens on the next unfinished sector (the last one when all are cleared). Tapping a tile changes the big map and the briefing; PLAY starts the sector shown.
+- [ ] Locked sectors can be looked at, but say CLEAR SECTOR N FIRST and don't start (button or Enter). Cleared sectors show their best stars.
+- [ ] On a slow machine, the tiles first show a plan of the roads, then the real pictures one by one.
 - [ ] A victory shows NEXT SECTOR, which loads the next sector with its own start credits and towers.
 - [ ] The first visit to Sector 2 / 3 shows "NEW TOWER UNLOCKED" (Laser / Cryo).
 - [ ] Twin Gates spawns on both lanes. The Long Road's final wave includes the Titan.
@@ -95,11 +97,11 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Works with touch on a phone-sized screen, and at 2x speed (the lock timing doesn't speed up).
 
 ### Endless mode
-- [ ] Before Sector 1 is cleared, the ENDLESS strip on sector select is locked ("Clear Sector 1 to unlock") and shakes when tapped.
+- [ ] Before Sector 1 is cleared, the Endless tile on sector select says "Clear Sector 1" and shakes when tapped.
 - [ ] Unlocked: tapping it opens the map picker; only cleared sectors' maps can be chosen; each shows its best wave. ✕, tapping outside and Esc close it.
 - [ ] A run starts with at least 400 credits, no tutorial or build nudge; the HUD shows "WAVE 7" (no total) and dots counting to the next boss wave. Pause shows sector, wave, reactor HP and personal best, with no Challenges link.
 - [ ] Waves keep coming; every 10th is "BOSS WAVE N" (red banner) with Titans; new enemy types are announced as they join.
-- [ ] Defeat shows "NEW BEST!" / "RUN OVER", wave reached and best, W10/W20/W30 stars and "+1 ★ NEW" for new milestones. The best wave is saved per map and appears on the strip, in the picker and on the menu line.
+- [ ] Defeat shows "NEW BEST!" / "RUN OVER", wave reached and best, W10/W20/W30 stars and "+1 ★ NEW" for new milestones. The best wave is saved per map and appears on the Endless tile, in the picker and on the menu line.
 - [ ] RETRY and the Workshop's RETRY ENDLESS restart Endless on the same map (with the usual commercial break); Revive works as in the campaign.
 
 ### Juice (v1.2.5)
@@ -119,7 +121,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Never shows once Sector 1 has been cleared.
 
 ### Reactor skins
-- [ ] In winter 2026/27, the Frostline card says LIMITED SKIN, and the Workshop shows REACTOR SKINS with Frostbitten locked.
+- [ ] In winter 2026/27, Frostline on sector select shows the ice reactor and "Limited skin: win by 15 Feb", and the Workshop shows REACTOR SKINS with Frostbitten locked.
 - [ ] Clearing Sector 5 shows the FROSTBITTEN banner once, and the next run has the ice reactor. Defeats, Endless and other sectors give nothing.
 - [ ] The picker switches skins, and the choice survives a reload.
 - [ ] With the device date on 16 February 2027 or later: no tag, no reward, and no REACTOR SKINS button for players who don't own it. Owners keep it.

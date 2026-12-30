@@ -87,7 +87,7 @@ Cost is the build cost for Lv1 and the upgrade cost for Lv2/Lv3.
 
 ### Tower unlocks
 
-Each sector adds one tower, introduced with a "NEW TOWER UNLOCKED" reveal on the first visit and a chip on the sector select card.
+Each sector adds one tower, introduced with a "NEW TOWER UNLOCKED" reveal on the first visit and a "New:" line on sector select.
 
 | Sector | Towers available |
 | --- | --- |
@@ -287,7 +287,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - **Wave banner (top edge):** "WAVE n / total", plus a NEW-enemy line with an icon and tip when a type first appears.
 - **Build drawer:** one card per tower the sector allows (4–6), showing name, icon, cost and a short role. Unaffordable cards are greyed out and their cost turns red. The drawer docks at the top or bottom, whichever is away from the selected platform.
 - **Upgrade panel:** stat columns (current → next), perk line, Upgrade button with cost, Sell button with refund. The map shows the current range and, faintly, the next level's range.
-- **Sector select:** a grid of cards, three per row with a short last row centred (schematic preview, sector number and name on top; twist, wave count and best stars below), a lock on each locked sector, and one "what's new" chip: NEW TOWER, or the new machines when a sector adds no tower (Sectors 4 and 5).
+- **Sector select:** the chosen sector's real map fills the screen, with its briefing on the left (twist, stars, what's new, challenges) and a big PLAY. The next unfinished sector is chosen on arrival, so carrying on is one tap. A row of tiles below picks another sector or Endless. Locked sectors can be looked at but not played. Keyboard: left / right arrows and Enter.
 - **Pause:** one filled cyan Resume button, wave/reactor summary, quiet Sound/Restart/Main menu links, and an optional Challenges view. Endless shows the personal-best wave instead of Challenges. P / Esc resumes; restart keeps the overlay locked while its ad break resolves.
 - **Result:** compact summary with the outcome, campaign stars (or wave reached on defeat), two key stats, and one primary action: NEXT SECTOR on victory, RETRY on defeat, or PLAY ENDLESS after the last sector. A newly earned reactor skin gets its own banner under the panel. Menu, Run details and Workshop are quiet footer links. Run details holds all five stats, challenge rewards, REPLAY SECTOR and TRY ENDLESS. Available rewarded REVIVE remains beside an equal-size RETRY with a video icon and explicit ad label.
 
@@ -347,7 +347,7 @@ Everything costs 19 stars, so players who complete nearly everything can buy it 
 
 ### Endless mode (unreleased)
 
-Unlocks once Sector 1 is cleared. It is reached from the **ENDLESS** strip under the sector cards: pick any cleared sector's map, and waves never stop. It exists for playtime: engaged players can keep going long after a campaign sector would end.
+Unlocks once Sector 1 is cleared. It is reached from the **Endless** tile on sector select (or the menu's ENDLESS button): pick any cleared sector's map, and waves never stop. It exists for playtime: engaged players can keep going long after a campaign sector would end.
 
 - **Waves** come from `data/endless.ts` (deterministic per map + wave number). Enemies join the pool as waves climb: Drones 1, Runners 3, Juggernauts 5, Specters 7, Spawners 9, Repair Drones 12, Burrowers 14, Plow Crawlers 16. Every 10th wave is a **boss wave** with Titans (one per 10 waves) and, from wave 20, a Repair Drone escort. HP scale: 1 + 0.13·(n−1) + 0.0035·(n−1)². Clear bonus 30 + 4n (max 120). 12 s between waves (and the usual 3 s once the field is clear).
 - **Per-map difficulty** (map geometry differs): Sector 1 map 1.0, Sector 2 1.1, Sector 3 1.6, Sector 4 1.3, Sector 5 1.3. Start credits: at least 400.

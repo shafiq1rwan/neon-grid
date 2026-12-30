@@ -18,7 +18,7 @@ Scene order is set in `main.ts` and controls draw order (UIScene draws over Game
 | --- | --- |
 | `BootScene` | Bakes every texture (towers, enemies, effects, background), stores sign positions in the registry, calls `poki.gameLoadingFinished()`. |
 | `MenuScene` | Title, tower showcase, Play / sound / help, campaign stars. PLAY starts Sector 1 directly for new players, otherwise opens `SectorScene`. |
-| `SectorScene` | Campaign sector select: schematic previews, locks, stars. Runs a commercial break before starting a sector. |
+| `SectorScene` | Campaign sector select: the chosen sector's map as a full-screen picture (`placeViewBackground` with its own shading), tiles below. Tile pictures come from `ensureMapThumb`, painted small and one at a time after the screen opens, because a full map takes long on slow machines. Runs a commercial break before starting a sector. |
 | `GameScene` | Owns the simulation and all systems. Exposes the player-action API (`tapPlatform`, `buildTower`, `upgradeSelected`, `sellSelected`, `callNextWave`, `toggleSpeed`, `pauseGame`, `resumeGame`, `revive`). |
 | `UIScene` | HUD, build drawer, upgrade panel, tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
 | `ResultScene` | Victory or defeat summary, stars, challenge results, Revive (rewarded ad), Retry, Menu and Workshop. |
@@ -145,7 +145,7 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
    - Keep platforms at least about 75 px from road centre lines, and keep the top-left HUD (x < 440, y < 100) and the top-right buttons (x > 960, y < 90) clear.
 3. Optional scenery: `rails` draws railway tracks, and `props` adds to the procedural scenery when there are no handcrafted `buildings`.
 4. Add its two challenges (`data/challenges.ts`) and its Endless multiplier (`MAP_DIFFICULTY` in `data/endless.ts`).
-5. Nothing else is required. The sector select screen, unlocks, stars and the NEXT SECTOR button all read `MAPS`.
+5. Nothing else is required. The sector select screen (its tiles shrink to fit; past about 8 sectors the row will need scrolling), unlocks, stars and the NEXT SECTOR button all read `MAPS`.
 
 ### How sectors load
 
