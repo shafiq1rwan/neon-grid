@@ -332,6 +332,8 @@ Skill challenges (hacks, perfect hacks, combos, early calls) count even when the
 - **Palette:** background `#0B1020`, metal `#19243A`, raised surfaces `#28364F`, cyan `#00E5FF`, pink `#FF3DAE`, orange `#FF9B32`, purple `#A78BFA`, green `#4DFF88`, enemy red `#FF526F`.
 - **Tower anatomy:** extruded octagonal foundation, raised armor plate, neon strips, bolts, vents and seams, an illuminated core, and a rotating weapon with a drop shadow. The Tesla tower is a tall pylon with coils and a floating orb.
 
+**Winter look.** From 1 December to 15 February the city is under snow (purely cosmetic). Snow is moonlit blue-grey, not white, and stays off the asphalt, so machines and neon remain the brightest things on screen.
+
 ## Audio
 
 All sound effects are synthesized with Web Audio: placement, upgrade, sell, the shot for each tower type, explosion, tesla crackle, laser charge and fire, kill, shield break, reactor hit, wave start, UI click, victory and defeat.

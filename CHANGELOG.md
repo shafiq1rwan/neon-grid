@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Planned as part of v1.3 "Winter Protocol".
+
+### Added
+- **Winter look** (cosmetic, by date): from 1 December to 15 February, by the player's local date, every sector is under snow: drifts on the ground, banks along the kerbs, snow on roofs, wrecks and rubble, icicles, frost on the tower platforms and the reactor, steam from rooftop vents, and falling snow. The menu title is snow-capped. Outside those dates the art is pixel-identical to before. Dev builds can force it with `?season=winter` or `?season=none`.
+
 ## 1.2.6 — not uploaded yet
 
 The first update after the CrazyGames release.

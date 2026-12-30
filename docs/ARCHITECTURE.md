@@ -68,11 +68,13 @@ src/game/systems/
   WaveSystem.ts             wave state machine (prewave → spawning → waiting → complete)
   EconomySystem.ts          credits
   TargetingSystem.ts        squared-distance queries (first, nearest, within)
+  SnowSystem.ts             falling snow (`Snowfall`: one Blitter, fixed number of flakes), winter only
 src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
   TowerRenderer.ts          base / gun / icon textures per type × level
   EnemyRenderer.ts          enemy, shield bubble, spawner hatch textures
   EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery), reactor parts
+  WinterRenderer.ts         snow and frost baked into the background, snowflake textures, snow on the menu title
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result
 src/game/ui/                widgets (NeonButton, panels, icons), HUD, TowerMenu, UpgradePanel, Tutorial (hints)
@@ -80,13 +82,14 @@ src/game/audio/             SoundSystem (Web Audio synth, singleton `sfx`)
 src/game/platform/          `platform` singleton: PokiAdapter or CrazyGamesAdapter, chosen by VITE_PORTAL
 src/game/utils/             MathUtils (PathData, RNG, angles), ObjectPool, Storage (singleton `storage`),
                             View (EXPAND camera centring / viewBounds), Fullscreen (non-Poki fullscreen),
-                            AutoRotate (portrait phones play rotated)
+                            AutoRotate (portrait phones play rotated), Season (which seasonal look is on)
 scripts/package.mjs         zips dist/ into release/<name>-v<version>.zip
 ```
 
 ## Rendering strategy
 
 - **Bake once.** All vector art is drawn with Canvas2D at boot (`bakeTexture`). Glow comes from `shadowBlur`, computed once. At runtime only sprites draw. There are no shaders or post effects.
+- **Seasons.** `utils/Season.ts` decides the look once at load, by local date. In winter, `EnvironmentRenderer` calls the snow and frost helpers while it bakes. They use their own random stream (`snow`), never the map's `rng`, so the scenery doesn't move when the season changes. Falling snow runs on world time: it stops when the game pauses and slows during a hack.
 - **Towers** are a static `base` texture plus a rotating `gun` texture (and a black-tinted copy of the gun as its shadow) plus an additive `fx_glow` core. Upgrading swaps textures. The Tesla tower is one tall base texture plus a floating orb sprite.
 - **Enemies** are one rotated sprite plus a shadow. Specters add a shield sprite; Spawners add a hatch glow.
 - **One shared `Graphics` object** draws all transient lines (tesla arcs, laser beams) and is cleared each frame. **One more** draws every health bar.

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AD_BOOST, COLORS, DEPTH, ECONOMY, SCENES, VIEW_PAD, WAVE_TIMING } from '../config';
+import { AD_BOOST, COLORS, DEPTH, ECONOMY, GAME_HEIGHT, GAME_WIDTH, SCENES, VIEW_PAD, WAVE_TIMING } from '../config';
 import { MAPS, type MapDef } from '../data/maps';
 import { densify } from '../data/waves';
 import { challengeMet, challengesFor, emptyRunStats, needsWin, type RunStats } from '../data/challenges';
@@ -11,16 +11,18 @@ import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { Effects } from '../rendering/EffectsRenderer';
 import type { SignInfo } from '../rendering/EnvironmentRenderer';
-import { PLATFORM_RADIUS, bgKey, ensureMapBackground } from '../rendering/EnvironmentRenderer';
+import { PLATFORM_RADIUS, bgKey, ensureMapBackground, steamVents } from '../rendering/EnvironmentRenderer';
 import { EconomySystem } from '../systems/EconomySystem';
 import { EnemySystem } from '../systems/EnemySystem';
 import { HackSystem, type HackOutcome } from '../systems/HackSystem';
 import { ProjectileSystem } from '../systems/ProjectileSystem';
 import { TowerSystem } from '../systems/TowerSystem';
 import { WaveSystem } from '../systems/WaveSystem';
+import { Snowfall } from '../systems/SnowSystem';
 import { SupplySystem, dropsAfterWave, type SupplyReward } from '../systems/SupplySystem';
 import { PathData } from '../utils/MathUtils';
 import { storage } from '../utils/Storage';
+import { IS_WINTER } from '../utils/Season';
 import { centerCamera } from '../utils/View';
 
 export type Selection = { kind: 'none' } | { kind: 'platform'; index: number } | { kind: 'tower'; index: number };
@@ -113,6 +115,7 @@ export class GameScene extends Phaser.Scene {
   private reactorRing!: Phaser.GameObjects.Image;
   private reactorCore!: Phaser.GameObjects.Image;
   private reactorGlow!: Phaser.GameObjects.Image;
+  private snowfall: Snowfall | null = null;
   private reactorFlash = 0;
   /** Quick kills in a row (rising ding) and real time since the last kill. */
   private streak = 0;
@@ -192,6 +195,8 @@ export class GameScene extends Phaser.Scene {
     centerCamera(this, (view) => vignette.setDisplaySize(view.width, view.height));
     this.createAmbience(signs);
     this.createReactor();
+    this.snowfall = IS_WINTER ? new Snowfall(this, DEPTH.WEATHER) : null;
+    if (IS_WINTER) this.createSteam();
 
     this.effects = new Effects(this);
     const startCredits = this.endless ? Math.max(this.map.startCredits, ENDLESS.startCredits) : this.map.startCredits;
@@ -358,6 +363,30 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(off ? 60 + Math.random() * 90 : 400 + Math.random() * 2600, flicker);
       };
       flicker();
+    }
+  }
+
+  /** Winter: warm air rising from a few rooftop units and the reactor's side vents. */
+  private createSteam(): void {
+    const r = this.map.reactor;
+    const roofs = steamVents(this, this.map).filter((v) => v.x > 0 && v.x < GAME_WIDTH && v.y > 0 && v.y < GAME_HEIGHT);
+    const step = Math.max(1, Math.ceil(roofs.length / 5));
+    const points = roofs.filter((_, i) => i % step === 0);
+    points.push({ x: r.x - 45, y: r.y - 4 }, { x: r.x + 45, y: r.y - 4 });
+    for (const p of points) {
+      for (let k = 0; k < 2; k++) {
+        const puff = this.add.image(p.x, p.y, 'fx_smoke').setDepth(DEPTH.REACTOR + 0.4).setTint(0xc4d8f4).setAlpha(0);
+        this.tweens.add({
+          targets: puff,
+          x: { from: p.x, to: p.x - 12 },
+          y: { from: p.y, to: p.y - 34 },
+          scale: { from: 0.35, to: 1.25 },
+          alpha: { from: 0.3, to: 0 },
+          duration: 2600,
+          delay: k * 1300 + Math.random() * 900,
+          repeat: -1,
+        });
+      }
     }
   }
 
@@ -655,6 +684,7 @@ export class GameScene extends Phaser.Scene {
     this.elapsed += dt;
     this.effects.beginFrame(dt);
     this.animateReactor(dt);
+    this.snowfall?.update(dt);
     if (this.over) return;
 
     this.playTime += real;

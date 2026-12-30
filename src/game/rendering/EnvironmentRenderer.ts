@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, VIEW_PAD, css } from '../config';
 import type { BuildingDef, MapDef, PropDef, Vec2 } from '../data/maps';
 import { PathData, createRng, dist2 } from '../utils/MathUtils';
+import { IS_WINTER } from '../utils/Season';
 import {
   bakeTexture,
   bolt,
@@ -24,6 +25,16 @@ import {
   vents,
   type Ctx,
 } from './CanvasKit';
+import {
+  drawBoxSnow,
+  drawFrostRim,
+  drawPropSnow,
+  drawRoofSnow,
+  drawRubbleSnow,
+  drawSnowBanks,
+  drawSnowGround,
+  generateSnowTextures,
+} from './WinterRenderer';
 
 /** Positions of neon signs baked into the background (for flicker overlays). */
 export interface SignInfo {
@@ -33,6 +44,9 @@ export interface SignInfo {
   h: number;
   color: number;
 }
+
+/** Snow's own random stream, or null outside winter. Never use the map's rng for snow: it would move the scenery. */
+type SnowRng = (() => number) | null;
 
 export const PLATFORM_RADIUS = 36;
 
@@ -50,6 +64,11 @@ export function bgKey(map: MapDef): string {
   return `bg_${map.id}`;
 }
 
+/** Rooftop units that breathe steam in winter (filled when the map's background is baked). */
+export function steamVents(scene: Phaser.Scene, map: MapDef): Vec2[] {
+  return (scene.registry.get(`vents_${map.id}`) as Vec2[] | undefined) ?? [];
+}
+
 /** Textures shared by every map (vignette, reactor parts). Bake once at boot. */
 export function generateSharedEnvironment(scene: Phaser.Scene): void {
   // screen-space vignette, stretched over whatever area is visible
@@ -63,7 +82,9 @@ export function generateSharedEnvironment(scene: Phaser.Scene): void {
   bakeTexture(scene, 'reactor_base', 160, 160, (ctx) => {
     ctx.translate(80, 84);
     drawReactorBase(ctx);
+    if (IS_WINTER) drawFrostRim(ctx, 52, 0.8, 12, createRng(77));
   });
+  if (IS_WINTER) generateSnowTextures(scene);
   bakeTexture(scene, 'reactor_ring', 120, 120, (ctx) => {
     ctx.translate(60, 60);
     drawReactorRing(ctx);
@@ -85,7 +106,9 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
   if (scene.textures.exists(key)) return (scene.registry.get(signsKey) as SignInfo[] | undefined) ?? [];
 
   const signs: SignInfo[] = [];
+  const steam: Vec2[] = [];
   const rng = createRng(map.seed);
+  const snow: SnowRng = IS_WINTER ? createRng(map.seed + 7919) : null;
   const scenery =
     map.buildings && map.props ? { buildings: map.buildings, props: map.props } : autoScenery(map, paths, rng);
 
@@ -93,6 +116,7 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
     // draw in world coordinates; the texture is placed at (AREA.x, AREA.y)
     ctx.translate(-AREA.x, -AREA.y);
     drawGround(ctx, rng);
+    if (snow) drawSnowGround(ctx, snow);
     if (map.junctions) {
       // crossing lanes: all asphalt first, so no lane's curb cuts across another
       for (const path of paths) drawRoadBase(ctx, map, path);
@@ -101,17 +125,19 @@ export function ensureMapBackground(scene: Phaser.Scene, map: MapDef, paths: Pat
     } else {
       for (const path of paths) drawRoad(ctx, map, path, rng);
     }
+    if (snow) drawSnowBanks(ctx, map, paths, snow);
     for (const lane of map.paths) drawEntry(ctx, lane[0]);
     const blockers: Vec2[] = [...map.platforms, map.reactor];
     drawReactorPad(ctx, map, paths);
     drawRubbleField(ctx, map, paths, rng, blockers);
     for (const path of paths) drawStreetlights(ctx, map, path);
     const sorted = [...scenery.buildings].sort((a, b) => a.y + a.d + a.h - (b.y + b.d + b.h));
-    for (const b of sorted) drawBuilding(ctx, b, rng, signs);
-    for (const p of scenery.props) drawProp(ctx, p, rng);
-    for (const p of map.platforms) drawPlatform(ctx, p.x, p.y, rng);
+    for (const b of sorted) drawBuilding(ctx, b, rng, signs, steam, snow);
+    for (const p of scenery.props) drawProp(ctx, p, rng, snow);
+    for (const p of map.platforms) drawPlatform(ctx, p.x, p.y, rng, snow);
   });
   scene.registry.set(signsKey, signs);
+  scene.registry.set(`vents_${map.id}`, steam);
   return signs;
 }
 
@@ -426,6 +452,7 @@ function drawRubbleField(ctx: Ctx, map: MapDef, paths: PathData[], rng: () => nu
       ctx.restore();
       const tone = 0x2a3448 + Math.floor(rng() * 3) * 0x050505;
       fillPoly(ctx, pts, metalGradient(ctx, rx - r, ry - r, r * 2, r * 2, tone, 1.5, 0.7), 'rgba(90,110,150,0.25)', 0.6);
+      if (IS_WINTER) drawRubbleSnow(ctx, rx, ry, r);
     }
     if (rng() < 0.18) {
       // twisted rebar
@@ -470,7 +497,7 @@ function drawStreetlights(ctx: Ctx, map: MapDef, path: PathData): void {
   }
 }
 
-function drawBuilding(ctx: Ctx, b: BuildingDef, rng: () => number, signs: SignInfo[]): void {
+function drawBuilding(ctx: Ctx, b: BuildingDef, rng: () => number, signs: SignInfo[], steam: Vec2[], snow: SnowRng): void {
   const { x, y, w, d, h } = b;
   // cast shadow
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -527,6 +554,7 @@ function drawBuilding(ctx: Ctx, b: BuildingDef, rng: () => number, signs: SignIn
     roof = [x, y, x + w, y, x + w, y + d, x, y + d];
   }
   fillPoly(ctx, roof, metalGradient(ctx, x, y, w, d, 0x1f2a40, 1.25, 0.75), 'rgba(110,135,180,0.4)', 1);
+  if (snow) drawRoofSnow(ctx, roof, b, snow);
   if (b.ruined) {
     // exposed floor beams in the collapsed section
     ctx.save();
@@ -554,6 +582,8 @@ function drawBuilding(ctx: Ctx, b: BuildingDef, rng: () => number, signs: SignIn
     const uh = 8 + rng() * 8;
     prism(ctx, [ux, uy, ux + uw, uy, ux + uw, uy + uh, ux, uy + uh], 4, css(0x2a364f), css(0x0d1322), 'rgba(110,135,180,0.4)');
     vents(ctx, ux + 2, uy + 2, uw - 4, uh - 4, 3);
+    if (snow) drawBoxSnow(ctx, ux, uy, uw, uh);
+    if (k === 0 && !b.ruined) steam.push({ x: ux + uw / 2, y: uy + uh / 2 });
   }
   if (rng() < 0.6) {
     const tx = x + w * 0.78;
@@ -612,7 +642,17 @@ function drawBuilding(ctx: Ctx, b: BuildingDef, rng: () => number, signs: SignIn
   }
 }
 
-function drawProp(ctx: Ctx, p: PropDef, rng: () => number): void {
+/** Half-size of the area that holds snow on each prop. */
+const PROP_SNOW: Record<PropDef['kind'], [number, number]> = {
+  car: [15, 7],
+  truck: [25, 9],
+  tank: [15, 15],
+  pipes: [62, 8],
+  barrier: [22, 3],
+  crate: [9, 7],
+};
+
+function drawProp(ctx: Ctx, p: PropDef, rng: () => number, snow: SnowRng): void {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);
@@ -691,10 +731,11 @@ function drawProp(ctx: Ctx, p: PropDef, rng: () => number): void {
       break;
     }
   }
+  if (snow) drawPropSnow(ctx, PROP_SNOW[p.kind][0], PROP_SNOW[p.kind][1], snow);
   ctx.restore();
 }
 
-function drawPlatform(ctx: Ctx, x: number, y: number, rng: () => number): void {
+function drawPlatform(ctx: Ctx, x: number, y: number, rng: () => number, snow: SnowRng): void {
   const r = PLATFORM_RADIUS;
   ctx.save();
   ctx.translate(x, y);
@@ -728,6 +769,7 @@ function drawPlatform(ctx: Ctx, x: number, y: number, rng: () => number): void {
   crack(ctx, (rng() - 0.5) * r, (rng() - 0.5) * r * 0.6, 14, rng, 'rgba(0,0,0,0.6)');
   // rust stain
   ellipse(ctx, (rng() - 0.5) * r, (rng() - 0.5) * r * 0.5, 6, 4, 'rgba(120,60,30,0.18)');
+  if (snow) drawFrostRim(ctx, r, 0.8, 6, snow);
   ctx.restore();
 }
 

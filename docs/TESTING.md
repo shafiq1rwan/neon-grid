@@ -32,6 +32,13 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] PLAY, SOUND and HELP all work. HELP → REPLAY TUTORIAL resets the hints. Sound persists after a reload.
 - [ ] The campaign line under PLAY shows stars and sectors cleared after a win.
 
+### Winter look (1 Dec – 15 Feb, or `?season=winter` in dev)
+- [ ] The menu title has snow on its letters, and snow falls on the menu, sector select, Workshop and battlefield.
+- [ ] No snow lies on the asphalt of any lane, including Sector 4's junctions and Sector 2's merge.
+- [ ] Falling snow stops while paused and slows during a hack lock.
+- [ ] `?season=none` shows no snow, frost or steam anywhere.
+- [ ] A real phone holds its frame rate with snow on.
+
 ### Campaign
 - [ ] Fresh save: PLAY goes straight into Sector 1. After clearing it, PLAY opens sector select.
 - [ ] Locked sectors refuse taps (shake + error sound). Cleared sectors show their best stars.

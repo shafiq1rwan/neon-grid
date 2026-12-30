@@ -6,6 +6,8 @@ import { TOWERS } from '../data/towers';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { bgKey } from '../rendering/EnvironmentRenderer';
+import { addMenuSnow } from '../systems/SnowSystem';
+import { IS_WINTER } from '../utils/Season';
 import { fullscreen } from '../utils/Fullscreen';
 import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
@@ -56,6 +58,7 @@ export class SectorScene extends Phaser.Scene {
     centerCamera(this);
     this.add.image(-VIEW_PAD.x, -VIEW_PAD.y, bgKey(MAPS[0])).setOrigin(0);
     this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x05080f, 0.72).setOrigin(0);
+    if (IS_WINTER) addMenuSnow(this);
 
     const cx = GAME_WIDTH / 2;
     text(this, cx, 62, 'SELECT SECTOR', 40, COLORS.cyan).setOrigin(0.5);

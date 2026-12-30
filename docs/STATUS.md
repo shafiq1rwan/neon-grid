@@ -2,7 +2,7 @@
 
 Where the project stands, what's in flight and what to do next. Read this first when picking the project up on a new machine (or in a new AI-assistant session).
 
-_Last updated: 2026-12-30 · version **1.2.5** (CrazyGames: scheduled for release)_
+_Last updated: 2026-12-30 · version **1.2.6** on `main` (packaged, not uploaded); **1.2.5** is the CrazyGames release_
 
 ## Set up on a new PC
 
@@ -92,8 +92,8 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 ## Backlog (prioritised)
 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
-- v1.2.6, the credit boost (done);
-- v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", Plow Crawler, the limited Frostbitten reactor skin);
+- v1.2.6, the credit boost (packaged, not uploaded; built from `be50a43`, without the winter look);
+- v1.3 "Winter Protocol" (snow and frost by date: built, not released; still to do: Sector 5 "Frostline", Plow Crawler, the limited Frostbitten reactor skin);
 - v1.4 "Thermite" (the player-requested burn tower, Frost Drone, Glacier Core boss);
 - v1.5 "Arsenal" (usable items, Endless weather, Hack Trials mini-game);
 - v1.6 "Archive" (collectibles: glitched machines captured by hacking, the Archive, cosmetic skins, a collection card, Daily Decrypt mini-game).

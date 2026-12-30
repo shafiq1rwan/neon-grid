@@ -7,7 +7,10 @@ import { platform } from '../platform';
 import { enemyKey } from '../rendering/EnemyRenderer';
 import { iconKey } from '../rendering/TowerRenderer';
 import { bgKey } from '../rendering/EnvironmentRenderer';
-import { PathData, type PathSample } from '../utils/MathUtils';
+import { addTextSnow } from '../rendering/WinterRenderer';
+import { addMenuSnow } from '../systems/SnowSystem';
+import { PathData, createRng, type PathSample } from '../utils/MathUtils';
+import { IS_WINTER } from '../utils/Season';
 import { storage } from '../utils/Storage';
 import { availableStars } from '../data/perks';
 import { fullscreen } from '../utils/Fullscreen';
@@ -49,6 +52,7 @@ export class MenuScene extends Phaser.Scene {
 
     // oversized so it covers any expanded view
     this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, 4720, 0x05080f, 0.62).setOrigin(0);
+    if (IS_WINTER) addMenuSnow(this);
 
     const cx = GAME_WIDTH / 2;
     const glow = this.add.image(cx, 170, 'fx_glow')
@@ -59,10 +63,11 @@ export class MenuScene extends Phaser.Scene {
     text(this, cx, 96, 'THE LAST REACTOR. YOUR DEFENSE.', 17, COLORS.textDim, {
       letterSpacing: 3,
     }).setOrigin(0.5);
-    text(this, cx, 172, 'NEON GRID', 108, COLORS.cyan, {
+    const title = text(this, cx, 172, 'NEON GRID', 108, COLORS.cyan, {
       stroke: '#04121a', strokeThickness: 8,
       shadow: { offsetX: 0, offsetY: 0, color: css(COLORS.cyan), blur: 14, fill: true },
     }).setOrigin(0.5);
+    if (IS_WINTER) addTextSnow(this, title, 'title_snow', createRng(2026));
 
     // A visual preview of the arsenal; details belong in the build drawer.
     const stage = this.add.graphics();

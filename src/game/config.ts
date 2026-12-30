@@ -47,6 +47,7 @@ export const DEPTH = {
   ENEMY: 20,
   TOWER: 30,
   PROJECTILE: 40,
+  WEATHER: 45,
   EFFECT: 50,
   BARS: 60,
   FLOAT: 70,

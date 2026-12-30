@@ -6,6 +6,8 @@ import { PERKS, availableStars, perkLevelOf, type PerkDef } from '../data/perks'
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { bgKey } from '../rendering/EnvironmentRenderer';
+import { addMenuSnow } from '../systems/SnowSystem';
+import { IS_WINTER } from '../utils/Season';
 import { fullscreen } from '../utils/Fullscreen';
 import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
@@ -60,6 +62,7 @@ export class WorkshopScene extends Phaser.Scene {
     centerCamera(this);
     this.add.image(-VIEW_PAD.x, -VIEW_PAD.y, bgKey(MAPS[0])).setOrigin(0);
     this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, 4720, 0x05080f, 0.82).setOrigin(0);
+    if (IS_WINTER) addMenuSnow(this);
 
     const cx = GAME_WIDTH / 2;
     text(this, cx, 52, 'WORKSHOP', 44, COLORS.cyan, { stroke: '#04121a', strokeThickness: 6 }).setOrigin(0.5);

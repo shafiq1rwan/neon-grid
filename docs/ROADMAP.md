@@ -23,10 +23,10 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 | Update | Target | Contents | Status |
 |---|---|---|---|
 | **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
-| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | Planned |
+| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | In progress: season look built, not released |
 | **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
-| **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game | Planned |
-| **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game | Planned |
+| **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game; Spring and Summer looks | Planned |
+| **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game; Halloween look | Planned |
 
 To check with CrazyGames before v1.3:
 
@@ -34,6 +34,26 @@ To check with CrazyGames before v1.3:
 - Can the listing carry a winter tag for the season?
 
 To check before v1.6: may a game offer an image to save or share (the collection card), or only to save?
+
+## Season calendar
+
+Each season's look switches on by itself, by the player's local date, every year (`utils/Season.ts`). Several seasons ship inside one planned update, so no upload or review is needed just to change season.
+
+| Season | Dates | Look | Ships in |
+|---|---|---|---|
+| Winter | 1 Dec – 15 Feb | Snow and frost | v1.3 (built) |
+| Spring | 20 Mar – 30 Apr | Neon cherry blossom petals | v1.5 |
+| Summer | 1 Jul – 31 Aug | Heat haze, orange sunset light | v1.5 |
+| Halloween | 15 Oct – 2 Nov | Fog, purple and orange neon | v1.6 |
+
+Dates other than winter's are proposals. If v1.5 goes live after 20 March, Spring starts late in its first year.
+
+- **By date, not by place:** everyone gets the same season at the same time, so the southern hemisphere sees snow in its summer.
+- **Leave gaps** between seasons so each one feels special.
+- **Test before uploading:** force each season with `?season=<name>` in a dev build; a bug would otherwise stay hidden until its date.
+- **Tell CrazyGames** in the update note: "Includes seasonal visuals that turn on automatically by date."
+- **Device clocks can be changed.** That is harmless for looks, and accepted for limited cosmetics such as the Frostbitten skin.
+- **Winter deadline:** if Frostline runs late, upload the winter look by itself first, because it ends on 15 February.
 
 ## v1.2.6: credit boost
 
@@ -44,7 +64,7 @@ Already built. An opt-in rewarded ad for 100 + 10 × wave credits:
 
 ## v1.3 "Winter Protocol"
 
-**Season look (cosmetic, by date)**
+**Season look (cosmetic, by date)**: ✅ built 2026-12-30, except the optional wind sound. Still to do: check the frame rate on a real phone.
 
 - **Snow:** falling snow over the battlefield. Use a pooled particle layer or a baked, scrolling snow texture, never per-frame `Graphics` fills (see the performance rules in CLAUDE.md). It must be light enough for phones.
 - **Frost:** frosted road edges, a frost rim on the reactor and platforms, and steam from vents, baked into the background in `BootScene` like the rest of the art.
