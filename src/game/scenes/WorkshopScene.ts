@@ -1,17 +1,19 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_WIDTH, SCENES, VIEW_PAD, css } from '../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES, VIEW_PAD, css } from '../config';
 import { MAPS } from '../data/maps';
 import { CHALLENGES } from '../data/challenges';
 import { PERKS, availableStars, perkLevelOf, type PerkDef } from '../data/perks';
+import { equippedSkin, skinOwned, visibleSkins, type SkinDef } from '../data/skins';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { bgKey } from '../rendering/EnvironmentRenderer';
+import { addReactorPreview } from '../rendering/ReactorRenderer';
 import { addMenuSnow } from '../systems/SnowSystem';
 import { IS_WINTER } from '../utils/Season';
 import { fullscreen } from '../utils/Fullscreen';
 import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
-import { NeonButton, drawPanel, text } from '../ui/widgets';
+import { Icons, NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
 import { tapText } from '../utils/InputWords';
 
 export interface WorkshopData {
@@ -45,6 +47,7 @@ export class WorkshopScene extends Phaser.Scene {
   private starting = false;
   private retryMap: number | undefined;
   private retryEndless = false;
+  private skinPicker: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super(SCENES.workshop);
@@ -54,6 +57,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.rows = [];
     this.resetArmed = false;
     this.starting = false;
+    this.skinPicker = null;
     this.retryMap = data?.retryMap;
     this.retryEndless = data?.retryEndless ?? false;
     // Phaser keeps the last start data when a scene is started again without
@@ -71,6 +75,14 @@ export class WorkshopScene extends Phaser.Scene {
     text(this, cx, 132,
       `Earn stars by clearing sectors (up to ${MAPS.length * 3}) and completing challenges (${challengeCount}).`,
       20, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0.5);
+
+    // only once there is a choice: a skin owned, or one that can be earned now
+    if (visibleSkins().length > 1) {
+      new NeonButton(this, GAME_WIDTH - 122, 60, 220, 52, {
+        label: 'REACTOR SKINS', fontSize: 18, color: COLORS.ice,
+        onClick: () => this.openSkins(),
+      });
+    }
 
     PERKS.forEach((def, i) => this.rows.push(this.createRow(def, cx - ROW_W / 2, 166 + i * (ROW_H + 10))));
 
@@ -92,7 +104,9 @@ export class WorkshopScene extends Phaser.Scene {
     });
 
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.code === 'Escape') this.scene.start(SCENES.menu);
+      if (ev.code !== 'Escape') return;
+      if (this.skinPicker) this.closeSkins();
+      else this.scene.start(SCENES.menu);
     };
     this.input.keyboard?.on('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', onKey));
@@ -168,6 +182,79 @@ export class WorkshopScene extends Phaser.Scene {
     sfx.play('sell');
     this.disarmReset();
     this.refresh();
+  }
+
+  /* Reactor skins ------------------------------------------------------- */
+
+  private openSkins(): void {
+    this.disarmReset();
+    this.closeSkins();
+    const cx = GAME_WIDTH / 2;
+    const cy = GAME_HEIGHT / 2;
+    const skins = visibleSkins();
+    const cardW = 280;
+    const cardH = 330;
+    const gap = 24;
+    const pw = Math.max(640, skins.length * (cardW + gap) + 40);
+    const ph = 470;
+    const c = this.add.container(0, 0).setDepth(50);
+    const dim = this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0.82)
+      .setOrigin(0).setInteractive();
+    dim.on('pointerup', () => this.closeSkins());
+    const panelKey = bakeShape(this, `skins_panel_${pw}`, pw + 16, ph + 16, (g) =>
+      drawPanel(g, 8, 8, pw, ph, { color: COLORS.ice, fillAlpha: 1, radius: 18, corners: false, sheen: false }));
+    // the zone swallows taps on the panel itself
+    c.add([dim, this.add.image(cx, cy, panelKey), this.add.zone(cx, cy, pw, ph).setInteractive()]);
+    c.add(text(this, cx, cy - ph / 2 + 46, 'REACTOR SKINS', 30, COLORS.ice).setOrigin(0.5));
+    c.add(text(this, cx, cy - ph / 2 + 82, 'Looks only. They never change the game.', 18, COLORS.textDim,
+      { fontStyle: 'normal' }).setOrigin(0.5));
+    skins.forEach((skin, i) => {
+      const x = cx + (i - (skins.length - 1) / 2) * (cardW + gap);
+      c.add(this.skinCard(skin, x, cy + 48, cardW, cardH));
+    });
+    c.add(new NeonButton(this, cx + pw / 2 - 42, cy - ph / 2 + 42, 56, 52, {
+      icon: Icons.close, color: COLORS.textDim,
+      panelStyle: { corners: false, glow: false },
+      onClick: () => this.closeSkins(),
+    }));
+    this.skinPicker = c;
+  }
+
+  private skinCard(skin: SkinDef, x: number, y: number, w: number, h: number): Phaser.GameObjects.Container {
+    const owned = skinOwned(skin);
+    const equipped = equippedSkin().id === skin.id;
+    const key = bakeShape(this, `skin_card_${equipped ? 'on' : 'off'}`, w + 16, h + 16, (g) =>
+      drawPanel(g, 8, 8, w, h, {
+        color: equipped ? COLORS.green : 0x344963, fill: 0x111a2e, fillAlpha: 1, radius: 14,
+        corners: false, glow: equipped, sheen: false,
+      }));
+    const card = this.add.container(x, y, [
+      this.add.image(0, 0, key),
+      addReactorPreview(this, 0, -h / 2 + 112, skin.id, 1.35),
+      text(this, 0, 48, skin.name, 25, owned ? COLORS.text : COLORS.ice).setOrigin(0.5),
+      text(this, 0, 78, skin.limited ? `Limited: ${skin.tag}` : skin.tag, 18, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0.5),
+    ]);
+    if (skin.limited && !owned) {
+      const sector = MAPS.findIndex((m) => m.id === skin.limited?.mapId) + 1;
+      card.add(text(this, 0, 124, `Clear Sector ${sector}\nby ${skin.limited.until} to get it`, 19, COLORS.gold,
+        { align: 'center', lineSpacing: 3 }).setOrigin(0.5));
+      return card;
+    }
+    const btn = new NeonButton(this, 0, 126, 200, 54, {
+      label: equipped ? 'IN USE' : 'USE', fontSize: 20, color: COLORS.green,
+      onClick: () => {
+        storage.update({ reactorSkin: skin.id });
+        this.openSkins();
+      },
+    });
+    btn.setEnabled(!equipped);
+    card.add(btn);
+    return card;
+  }
+
+  private closeSkins(): void {
+    this.skinPicker?.destroy();
+    this.skinPicker = null;
   }
 
   private disarmReset(): void {

@@ -13,6 +13,8 @@ import { storage } from '../utils/Storage';
 import { centerCamera } from '../utils/View';
 import { NeonButton, drawPanel, text } from '../ui/widgets';
 import { availableStars } from '../data/perks';
+import { skinRewardFor } from '../data/skins';
+import { addReactorPreview } from '../rendering/ReactorRenderer';
 import { ENDLESS } from '../data/endless';
 
 /* Cards sit in a 3-column grid: preview and name on top, details below. Two rows fit (6 sectors). */
@@ -137,6 +139,13 @@ export class SectorScene extends Phaser.Scene {
     });
     if (name.width > INFO_W) name.setScale(INFO_W / name.width);
     c.add(name);
+    // limited reactor skin, while a win here would give it
+    const reward = skinRewardFor(map.id);
+    if (reward?.limited) {
+      const ry = PAD + PREVIEW_H - 20;
+      c.add(addReactorPreview(this, INFO_X + 27, ry, reward.id, 0.42));
+      c.add(text(this, INFO_X + 62, ry, `LIMITED SKIN\nuntil ${reward.limited.until}`, 15, COLORS.ice, { lineSpacing: 2 }).setOrigin(0, 0.5));
+    }
     c.add(
       text(this, PAD, PAD + PREVIEW_H + 6, map.subtitle, 17, COLORS.textDim, {
         fontStyle: 'normal',

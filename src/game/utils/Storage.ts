@@ -22,6 +22,10 @@ export interface SaveData {
   challenges: string[];
   /** Endless mode: best wave reached per map (index = sector). */
   endlessBest: number[];
+  /** Reactor skins earned (ids from data/skins.ts; the standard one is not listed). */
+  skins: string[];
+  /** Reactor skin in use. */
+  reactorSkin: string;
 }
 
 // Kept through both renames ("Neon Wasteland", then "Neon Grid"): changing it would wipe players' saves.
@@ -39,6 +43,8 @@ const DEFAULTS: SaveData = {
   perks: {},
   challenges: [],
   endlessBest: [],
+  skins: [],
+  reactorSkin: 'standard',
 };
 
 class Storage {
@@ -83,6 +89,7 @@ class Storage {
         if (!Array.isArray(this.data.endlessBest)) this.data.endlessBest = [];
         this.data.endlessBest = this.data.endlessBest.map((n) => (typeof n === 'number' ? n : 0));
         this.data.challenges = this.data.challenges.filter((c) => typeof c === 'string');
+        this.data.skins = Array.isArray(this.data.skins) ? this.data.skins.filter((s) => typeof s === 'string') : [];
         const perks = this.data.perks as unknown;
         if (!perks || typeof perks !== 'object' || Array.isArray(perks)) this.data.perks = {};
         this.data.mapStars = this.data.mapStars.map((n) => (typeof n === 'number' ? n : 0));

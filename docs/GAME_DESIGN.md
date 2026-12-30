@@ -289,7 +289,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - **Upgrade panel:** stat columns (current → next), perk line, Upgrade button with cost, Sell button with refund. The map shows the current range and, faintly, the next level's range.
 - **Sector select:** a grid of cards, three per row with a short last row centred (schematic preview, sector number and name on top; twist, wave count and best stars below), a lock on each locked sector, and one "what's new" chip: NEW TOWER, or the new machines when a sector adds no tower (Sectors 4 and 5).
 - **Pause:** one filled cyan Resume button, wave/reactor summary, quiet Sound/Restart/Main menu links, and an optional Challenges view. Endless shows the personal-best wave instead of Challenges. P / Esc resumes; restart keeps the overlay locked while its ad break resolves.
-- **Result:** compact summary with the outcome, campaign stars (or wave reached on defeat), two key stats, and one primary action: NEXT SECTOR on victory, RETRY on defeat, or PLAY ENDLESS after Sector 4. Menu, Run details and Workshop are quiet footer links. Run details holds all five stats, challenge rewards, REPLAY SECTOR and TRY ENDLESS. Available rewarded REVIVE remains beside an equal-size RETRY with a video icon and explicit ad label.
+- **Result:** compact summary with the outcome, campaign stars (or wave reached on defeat), two key stats, and one primary action: NEXT SECTOR on victory, RETRY on defeat, or PLAY ENDLESS after the last sector. A newly earned reactor skin gets its own banner under the panel. Menu, Run details and Workshop are quiet footer links. Run details holds all five stats, challenge rewards, REPLAY SECTOR and TRY ENDLESS. Available rewarded REVIVE remains beside an equal-size RETRY with a video icon and explicit ad label.
 
 ### Tutorial (first run, Sector 1 only; never blocks)
 
@@ -318,11 +318,22 @@ It waits 4 s after the opportunity appears (so players can act on their own), st
 
 - **Stars on victory:** rated on reactor HP *lost*: 3 stars for at most 2 lost, 2 for at most 10, otherwise 1 (with the base 20 HP this is the old 18 / 10 thresholds; Reactor Plating adds a cushion without moving them). Best stars are saved per sector (up to 12 in total).
 - **Unlocks:** a sector unlocks once the previous one is cleared.
-- **Saved:** stars per sector, completed challenges, Workshop upgrades, best wave reached, total wins, mute and speed settings, tutorial completion.
+- **Saved:** stars per sector, completed challenges, Workshop upgrades, reactor skins owned and in use, best wave reached, total wins, mute and speed settings, tutorial completion.
+
+### Reactor skins (v1.3)
+
+Cosmetic only; data in `data/skins.ts`. The picker (REACTOR SKINS in the Workshop) appears once there is a choice: a skin owned, or one that can be earned now.
+
+| Skin | How to get it |
+| --- | --- |
+| Standard | Always owned |
+| Frostbitten (limited, "Winter 2026/27") | Clear Sector 5 in the campaign between 1 December 2026 and 15 February 2027 (player's local date). Kept for good; can't be earned later, not even next winter |
+
+An earned skin goes on straight away. Whatever the skin, the reactor's glow turns red when hit or below 30% HP.
 
 ### Workshop (v1.2.0)
 
-Stars are also a currency. Stars earned = sector stars (up to 12) + completed challenges (up to 8), so 20 in total. They are spent in the **Workshop** (`WorkshopScene`, data in `data/perks.ts`) on permanent upgrades. The loop it supports: lose → upgrade → retry.
+Stars are also a currency. Stars earned = sector stars (up to 15) + completed challenges (up to 10), so 25 in total. They are spent in the **Workshop** (`WorkshopScene`, data in `data/perks.ts`) on permanent upgrades. The loop it supports: lose → upgrade → retry.
 
 | Perk | Levels (cost in stars) | Effect per level |
 | --- | --- | --- |

@@ -7,6 +7,8 @@ import { storage } from '../utils/Storage';
 import { sfx } from '../audio/SoundSystem';
 import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
 import { AD_ICON_RES, adIcon } from '../ui/AdIcon';
+import type { SkinDef } from '../data/skins';
+import { addReactorPreview } from '../rendering/ReactorRenderer';
 import { bakeTexture, glow, noGlow, type Ctx } from '../rendering/CanvasKit';
 import { centerCamera, viewBounds } from '../utils/View';
 import type { GameScene, ResultData } from './GameScene';
@@ -191,6 +193,7 @@ export class ResultScene extends Phaser.Scene {
     };
     this.input.keyboard?.on('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', onKey));
+    if (data.newSkin) this.skinBanner(root, cx, py + panelH + 56, data.newSkin);
     root.setAlpha(0).setY(20);
     this.tweens.add({ targets: root, alpha: 1, y: 0, duration: 380, ease: 'Cubic.easeOut' });
     if (!victory && !endless) this.glitchTitle(root, title);
@@ -437,6 +440,25 @@ export class ResultScene extends Phaser.Scene {
     }).setDepth(10);
     burst.explode(14);
     this.time.delayedCall(700, () => burst.destroy());
+  }
+
+  /** A limited reactor skin was earned: a card of its own under the panel. */
+  private skinBanner(root: Phaser.GameObjects.Container, x: number, y: number, skin: SkinDef): void {
+    const w = 536;
+    const h = 80;
+    const key = bakeShape(this, 'result_skin_banner', w + 16, h + 16, (g) =>
+      drawPanel(g, 8, 8, w, h, { color: COLORS.ice, fillAlpha: 1, radius: 14, corners: false, sheen: false }));
+    const banner = this.add.container(x, y, [
+      this.add.image(0, 0, key),
+      addReactorPreview(this, -w / 2 + 62, 2, skin.id, 0.72),
+      text(this, -w / 2 + 128, -15, `${skin.name.toUpperCase()} REACTOR UNLOCKED`, 21, COLORS.ice).setOrigin(0, 0.5),
+      text(this, -w / 2 + 128, 15, `Limited: ${skin.tag}. Now on your reactor.`, 18, COLORS.text, { fontStyle: 'normal' }).setOrigin(0, 0.5),
+    ]).setScale(0.8).setAlpha(0);
+    root.add(banner);
+    this.tweens.add({
+      targets: banner, scale: 1, alpha: 1, delay: 1350, duration: 380, ease: 'Back.easeOut',
+      onStart: () => sfx.play('stamp'),
+    });
   }
 
   /** Keep the perfect-rating flourish inside the star group. */

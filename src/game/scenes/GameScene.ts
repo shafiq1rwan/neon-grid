@@ -5,6 +5,7 @@ import { MAPS, type MapDef } from '../data/maps';
 import { densify } from '../data/waves';
 import { challengeMet, challengesFor, emptyRunStats, needsWin, type RunStats } from '../data/challenges';
 import { perkEffects } from '../data/perks';
+import { earnSkin, equippedSkin, skinRewardFor, type SkinDef } from '../data/skins';
 import { ENDLESS, endlessDifficulty, endlessStarsFor, endlessWave } from '../data/endless';
 import { TOWERS, type TowerType } from '../data/towers';
 import type { Tower } from '../entities/Tower';
@@ -12,6 +13,7 @@ import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { Effects } from '../rendering/EffectsRenderer';
 import type { SignInfo } from '../rendering/EnvironmentRenderer';
+import { REACTOR_ORIGIN_Y, reactorLook } from '../rendering/ReactorRenderer';
 import { PLATFORM_RADIUS, ensureMapBackground, placeViewBackground, steamVents } from '../rendering/EnvironmentRenderer';
 import { EconomySystem } from '../systems/EconomySystem';
 import { EnemySystem } from '../systems/EnemySystem';
@@ -52,6 +54,8 @@ export interface ResultData {
   canRevive: boolean;
   /** Campaign sector that was played. */
   mapIndex: number;
+  /** Limited reactor skin earned by this win. */
+  newSkin?: SkinDef;
 }
 
 /** Events emitted on `GameScene.events` for the UI layer. */
@@ -117,6 +121,8 @@ export class GameScene extends Phaser.Scene {
   private reactorCore!: Phaser.GameObjects.Image;
   private reactorGlow!: Phaser.GameObjects.Image;
   private snowfall: Snowfall | null = null;
+  /** Healthy glow colour of the equipped reactor skin. */
+  private reactorLight: number = COLORS.cyan;
   private reactorFlash = 0;
   /** Quick kills in a row (rising ding) and real time since the last kill. */
   private streak = 0;
@@ -393,21 +399,23 @@ export class GameScene extends Phaser.Scene {
 
   private createReactor(): void {
     const r = this.map.reactor;
+    const look = reactorLook(this, equippedSkin().id);
+    this.reactorLight = look.light;
     this.reactorGlow = this.add
       .image(r.x, r.y - 6, 'fx_glow')
       .setDepth(DEPTH.REACTOR)
-      .setTint(COLORS.cyan)
+      .setTint(look.light)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setScale(3.2)
       .setAlpha(0.35);
-    this.add.image(r.x, r.y, 'reactor_base').setOrigin(0.5, 84 / 160).setDepth(DEPTH.REACTOR + 0.1);
+    this.add.image(r.x, r.y, look.base).setOrigin(0.5, REACTOR_ORIGIN_Y).setDepth(DEPTH.REACTOR + 0.1);
     this.reactorRing = this.add
-      .image(r.x, r.y - 6, 'reactor_ring')
+      .image(r.x, r.y - 6, look.ring)
       .setDepth(DEPTH.REACTOR + 0.2)
       .setScale(0.8, 0.64)
       .setBlendMode(Phaser.BlendModes.ADD);
     this.reactorCore = this.add
-      .image(r.x, r.y - 8, 'reactor_core')
+      .image(r.x, r.y - 8, look.core)
       .setDepth(DEPTH.REACTOR + 0.3)
       .setBlendMode(Phaser.BlendModes.ADD);
   }
@@ -749,7 +757,7 @@ export class GameScene extends Phaser.Scene {
     const pulse = 0.5 + 0.5 * Math.sin(t * (3 + (1 - health) * 6));
     this.reactorCore.setScale(0.9 + pulse * 0.15 + this.reactorFlash * 0.4);
     this.reactorGlow.setAlpha(0.25 + pulse * 0.15 + this.reactorFlash * 0.4);
-    const tint = this.reactorFlash > 0.05 || health < 0.3 ? COLORS.red : COLORS.cyan;
+    const tint = this.reactorFlash > 0.05 || health < 0.3 ? COLORS.red : this.reactorLight;
     this.reactorGlow.setTint(tint);
     this.reactorCore.setTint(this.reactorFlash > 0.05 ? 0xff9aa8 : 0xffffff);
   }
@@ -803,6 +811,8 @@ export class GameScene extends Phaser.Scene {
       return { text: c.text, met, isNew };
     });
     const wave = victory ? this.waves.total : this.waves.displayNumber;
+    const newSkin = victory ? skinRewardFor(this.map.id) : undefined;
+    if (newSkin) earnSkin(newSkin);
     if (victory) {
       sfx.play('victory');
       this.effects.ring(r.x, r.y, 200, COLORS.cyan, 900);
@@ -844,6 +854,7 @@ export class GameScene extends Phaser.Scene {
       stars: endlessResult ? endlessStarsFor(endlessResult.reached) : stars,
       canRevive,
       mapIndex: this.mapIndex,
+      newSkin,
     };
     this.time.delayedCall(1300, () => {
       this.scene.pause();

@@ -18,5 +18,14 @@ function forcedSeason(): Season | null {
   return value === 'winter' || value === 'none' ? value : null;
 }
 
-export const SEASON: Season = forcedSeason() ?? seasonOn(new Date());
+/** One particular season, e.g. `winter-2026` for December 2026 to February 2027. */
+export function seasonIdOn(season: Season, date: Date): string {
+  const startYear = date.getMonth() < 6 ? date.getFullYear() - 1 : date.getFullYear();
+  return `${season}-${startYear}`;
+}
+
+const now = new Date();
+export const SEASON: Season = forcedSeason() ?? seasonOn(now);
 export const IS_WINTER = SEASON === 'winter';
+/** Limited items name the season they belong to with this id, so next winter doesn't hand out this winter's. */
+export const SEASON_ID = seasonIdOn(SEASON, now);

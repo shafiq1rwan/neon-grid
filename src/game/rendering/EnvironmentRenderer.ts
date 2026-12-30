@@ -9,7 +9,6 @@ import {
   bolt,
   circle,
   ellipse,
-  energyCore,
   fillPoly,
   fillRR,
   glow,
@@ -17,7 +16,6 @@ import {
   metalGradient,
   neonDot,
   neonLine,
-  noGlow,
   octagon,
   prism,
   radial,
@@ -70,7 +68,7 @@ export function steamVents(scene: Phaser.Scene, map: MapDef): Vec2[] {
   return (scene.registry.get(`vents_${map.id}`) as Vec2[] | undefined) ?? [];
 }
 
-/** Textures shared by every map (vignette, reactor parts). Bake once at boot. */
+/** Textures shared by every map (vignette, snowflakes). Bake once at boot. */
 export function generateSharedEnvironment(scene: Phaser.Scene): void {
   // screen-space vignette, stretched over whatever area is visible
   bakeTexture(scene, 'vignette', 256, 256, (ctx) => {
@@ -80,20 +78,7 @@ export function generateSharedEnvironment(scene: Phaser.Scene): void {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
   });
-  bakeTexture(scene, 'reactor_base', 160, 160, (ctx) => {
-    ctx.translate(80, 84);
-    drawReactorBase(ctx);
-    if (IS_WINTER) drawFrostRim(ctx, 52, 0.8, 12, createRng(77));
-  });
   if (IS_WINTER) generateSnowTextures(scene);
-  bakeTexture(scene, 'reactor_ring', 120, 120, (ctx) => {
-    ctx.translate(60, 60);
-    drawReactorRing(ctx);
-  });
-  bakeTexture(scene, 'reactor_core', 72, 72, (ctx) => {
-    ctx.translate(36, 36);
-    energyCore(ctx, 0, 0, 14, COLORS.cyan);
-  });
 }
 
 /**
@@ -894,53 +879,4 @@ function drawReactorPad(ctx: Ctx, map: MapDef, paths: PathData[]): void {
     neonLine(ctx, p.x, p.y, ex, ey, COLORS.cyan, 1, 6);
     ctx.restore();
   }
-}
-
-function drawReactorBase(ctx: Ctx): void {
-  const r = 52;
-  ellipse(ctx, 3, 12, r + 10, r * 0.8 + 10, 'rgba(0,0,0,0.6)');
-  const outer = octagon(0, 0, r, 0.8);
-  prism(ctx, outer, 12, metalGradient(ctx, -r, -r, r * 2, r * 2, COLORS.metal, 1.6, 0.7), css(0x0a101c), 'rgba(110,135,180,0.6)');
-  // front light band
-  neonLine(ctx, -r * 0.35, r * 0.8 * 0.924 + 6, r * 0.35, r * 0.8 * 0.924 + 6, COLORS.cyan, 2, 8);
-  const mid = octagon(0, -4, r * 0.78, 0.8);
-  prism(ctx, mid, 6, metalGradient(ctx, -r, -r, r * 2, r * 2, COLORS.raised, 1.4, 0.7), css(0x111827), 'rgba(110,135,180,0.5)');
-  // capacitor pylons around the core
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-    const px = Math.cos(a) * r * 0.62;
-    const py = Math.sin(a) * r * 0.62 * 0.8 - 4;
-    const blk = [px - 4, py - 10, px + 4, py - 10, px + 4, py, px - 4, py];
-    prism(ctx, blk, 6, metalGradient(ctx, px - 4, py - 10, 8, 10, COLORS.raised, 1.6, 0.7), css(0x0a101c), 'rgba(110,135,180,0.5)');
-    neonDot(ctx, px, py - 10, 1.8, COLORS.cyan, 8);
-  }
-  // core well
-  ellipse(ctx, 0, -6, 24, 19, css(0x05080f), 'rgba(0,229,255,0.6)', 1.5);
-  ctx.save();
-  glow(ctx, COLORS.cyan, 12);
-  ellipse(ctx, 0, -6, 19, 15, undefined, css(COLORS.cyan), 1.2);
-  ctx.restore();
-  vents(ctx, -r * 0.92, -6, 7, 14, 3);
-  vents(ctx, r * 0.92 - 7, -6, 7, 14, 3);
-  for (const i of [0, 2, 4, 6]) bolt(ctx, outer[i * 2] * 0.9, outer[i * 2 + 1] * 0.9, 1.6);
-  noGlow(ctx);
-}
-
-function drawReactorRing(ctx: Ctx): void {
-  ctx.save();
-  glow(ctx, COLORS.cyan, 8);
-  ctx.strokeStyle = css(COLORS.cyan, 0.85);
-  ctx.lineWidth = 2;
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 44, a, a + 0.7);
-    ctx.stroke();
-  }
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = css(COLORS.cyan, 0.45);
-  ctx.beginPath();
-  ctx.arc(0, 0, 50, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
 }

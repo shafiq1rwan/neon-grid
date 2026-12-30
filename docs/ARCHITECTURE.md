@@ -23,7 +23,7 @@ Scene order is set in `main.ts` and controls draw order (UIScene draws over Game
 | `UIScene` | HUD, build drawer, upgrade panel, tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
 | `ResultScene` | Victory or defeat summary, stars, challenge results, Revive (rewarded ad), Retry, Menu and Workshop. |
 | *(Endless mode)* | Not a scene: `GameScene` runs with `{ mapIndex, endless: true }`. `WaveSystem` takes an optional generator (`data/endless.ts`) and then has no last wave (`total` is Infinity, `endless` is true). The mode is kept in the registry so a plain restart stays in Endless. |
-| `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`). Opened from the menu or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. |
+| `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`). Opened from the menu or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. REACTOR SKINS opens the skin picker (`data/skins.ts`). |
 
 **Scene instances are reused.** `GameScene.create()` resets every field, and each scene removes its listeners on `SHUTDOWN`. Restart with `gameScene.scene.restart()`; it relaunches UIScene itself.
 
@@ -73,7 +73,8 @@ src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
   TowerRenderer.ts          base / gun / icon textures per type × level
   EnemyRenderer.ts          enemy, shield bubble, spawner hatch textures
-  EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery), reactor parts
+  EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery)
+  ReactorRenderer.ts        the reactor in every skin (base, ring, core), baked on first use; preview for menus
   WinterRenderer.ts         snow and frost baked into the background, snowflake textures, snow on the menu title
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result

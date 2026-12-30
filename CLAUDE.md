@@ -20,6 +20,7 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 - UI: `scenes/UIScene.ts` plus `src/game/ui/`. It reads GameScene state each frame and listens to `GameEvents`.
 - Art: `src/game/rendering/`. All textures are baked once in `BootScene`.
 - Season: `src/game/utils/Season.ts` (winter 1 Dec–15 Feb by local date; dev override `?season=winter|none`). Snow art must use its own rng, never the map's, or the scenery moves.
+- Reactor skins: `src/game/data/skins.ts` (who owns what, limited skins are tied to a `SEASON_ID` such as `winter-2026`) and `rendering/ReactorRenderer.ts` (art, baked on first use). Cosmetic only.
 - Platform: game code calls the `platform` singleton (`src/game/platform/index.ts`), never `window.PokiSDK` or `window.CrazyGames` directly. It is `PokiAdapter` or `CrazyGamesAdapter`, picked at build time by `VITE_PORTAL`; both implement `Platform` (Platform.ts).
 
 ## Conventions

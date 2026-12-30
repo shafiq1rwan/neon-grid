@@ -118,6 +118,12 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] With every platform used and an affordable upgrade, it shows "Upgrade a tower!" on the cheapest upgrade.
 - [ ] Never shows once Sector 1 has been cleared.
 
+### Reactor skins
+- [ ] In winter 2026/27, the Frostline card says LIMITED SKIN, and the Workshop shows REACTOR SKINS with Frostbitten locked.
+- [ ] Clearing Sector 5 shows the FROSTBITTEN banner once, and the next run has the ice reactor. Defeats, Endless and other sectors give nothing.
+- [ ] The picker switches skins, and the choice survives a reload.
+- [ ] With the device date on 16 February 2027 or later: no tag, no reward, and no REACTOR SKINS button for players who don't own it. Owners keep it.
+
 ### Workshop and challenges
 - [ ] Fresh save: no WORKSHOP button on the menu. After earning a star (sector rating or challenge), the menu and result screens show WORKSHOP with the stars to spend.
 - [ ] Workshop: buying a level spends the right stars, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.

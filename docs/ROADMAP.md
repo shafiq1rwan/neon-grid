@@ -23,7 +23,7 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 | Update | Target | Contents | Status |
 |---|---|---|---|
 | **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost, faster on Chromebooks | ✅ Packaged (`release/neon-wasteland-v1.2.6-crazygames/`), not uploaded |
-| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | In progress: season look, Sector 5 and its Endless map built, not released. Left: the Frostbitten skin |
+| **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin | ✅ Built, not released. Left: check on a real Chromebook and phone, then package |
 | **v1.4 "Thermite"** | February | Thermite Launcher, Frost Drone, Glacier Core boss as Sector 5's finale | Planned |
 | **v1.5 "Arsenal"** | March | Usable items; weather forecasts in Endless; Hack Trials mini-game; Spring and Summer looks | Planned |
 | **v1.6 "Archive"** | April | Glitched machines, the Archive collection, tower and reactor skins, collection card; Daily Decrypt mini-game; Halloween look | Planned |
@@ -85,14 +85,14 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 - It rewards towers placed late along the road and gives Missile splash and Laser pierce a new job.
 - Hacking skips it like every machine (`Targeting` already does). A hacked Plow Crawler must never damage the reactor.
 
-**Frostbitten reactor skin (limited, the first collectible)**
+**Frostbitten reactor skin (limited, the first collectible)**: ✅ built 2026-12-30 (`data/skins.ts`, `rendering/ReactorRenderer.ts`, REACTOR SKINS in the Workshop)
 
 - Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026/27" on it.
 - It plants the "limited, I was there" idea before the full collection arrives in v1.6. Next winter brings a different skin.
 - **Minimal plumbing, reused by v1.6:**
   - a saved list of owned cosmetics in `SaveData`, which goes through Progress Save so it follows the CrazyGames account;
   - an equipped reactor skin;
-  - a reactor texture variant baked in `BootScene`;
+  - a reactor texture variant, baked the first time it is shown;
   - a way to equip it, e.g. a small toggle in the Workshop.
 
 **Done when:**

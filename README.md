@@ -1,7 +1,7 @@
 # Neon Grid
 
 A 2D neon-cyberpunk tower defense game built with **Phaser 3**, **TypeScript (strict)** and **Vite**, intended for Poki.
-Hold a ruined city's last reactor across a 4-sector campaign (44 waves, with Titan boss fights). Each sector takes about 6–8 minutes. Stars and sector challenges buy permanent upgrades in the Workshop.
+Hold a ruined city's last reactor across a 5-sector campaign (56 waves, with Titan boss fights). Each sector takes about 6–8 minutes. Stars and sector challenges buy permanent upgrades in the Workshop.
 
 **Picking this up on a new PC?** Start with [docs/STATUS.md](docs/STATUS.md): setup, current Poki progress and the backlog.
 
