@@ -127,7 +127,7 @@ export class HackSystem {
     if (this.tapGuard > 0) return true;
     const e = this.pick(x, y);
     if (!e) return false;
-    if (e.def.type === 'titan') {
+    if (e.def.boss) {
       this.effects.ring(e.x, e.y, 70, COLORS.red, 380);
       this.effects.popup(e.x, e.y - 40, 'FIREWALL', '#ff526f');
       sfx.play('hackDeny');
@@ -171,7 +171,7 @@ export class HackSystem {
   /** Start locking onto a machine (also used by the balance bot). */
   startLock(e: Enemy): void {
     const cost = this.costOf(e);
-    if (this.target || this.charges < cost || !e.alive || e.hacked || e.burrowed || e.def.type === 'titan') return;
+    if (this.target || this.charges < cost || !e.alive || e.hacked || e.burrowed || e.def.boss) return;
     this.charges -= cost;
     this.lockCost = cost;
     this.target = e;

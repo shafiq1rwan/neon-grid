@@ -76,10 +76,11 @@ src/game/rendering/
   EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery)
   ReactorRenderer.ts        the reactor in every skin (base, ring, core), baked on first use; preview for menus
   WinterRenderer.ts         snow and frost baked into the background, snowflake textures, snow on the menu title
+  WalkerRenderer.ts         the Rail Walker's art and `WalkerRig` (stepping legs, armor plates, turret)
   FlameRenderer.ts          the Flame Tower's jet (reused sprites) and its textures
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result
-src/game/ui/                widgets (NeonButton, panels, icons), HUD, TowerMenu, UpgradePanel, Tutorial (hints)
+src/game/ui/                widgets (NeonButton, panels, icons), HUD, BossBar, TowerMenu, UpgradePanel, Tutorial (hints)
 src/game/audio/             SoundSystem (Web Audio synth, singleton `sfx`)
 src/game/platform/          `platform` singleton: PokiAdapter or CrazyGamesAdapter, chosen by VITE_PORTAL
 src/game/utils/             MathUtils (PathData, RNG, angles), ObjectPool, Storage (singleton `storage`),
@@ -137,6 +138,7 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
 2. Draw it in `EnemyRenderer` and register its texture size in `ENEMY_TEX_SIZE`.
 3. Optional: add idle motion in `EnemySystem.place`.
 4. Use it in `data/waves.ts`. The wave banner introduces it automatically, using its `tip`.
+5. For a boss, set `boss: true`: it can't be hacked and it gets the top health bar, the gold mark on the wave track and the countdown on wave cards. `plates` (armor that breaks off for credits) works only with a rig that draws the plates, like the Rail Walker's.
 
 ### Add a map (campaign sector)
 

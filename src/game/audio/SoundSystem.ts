@@ -29,6 +29,8 @@ export type SfxName =
   | 'frost'
   | 'flame'
   | 'steam'
+  | 'plate'
+  | 'boss'
   | 'hackLock'
   | 'hack'
   | 'hackPerfect'
@@ -284,6 +286,20 @@ class SoundSystem {
       case 'steam':
         this.noiseBurst(t, 0.3, 5200, 'highpass', 0.1, 2600);
         this.tone('triangle', 1500, 500, t, 0.09, 0.05);
+        break;
+      case 'plate':
+        // a metal clang, then coins
+        this.noiseBurst(t, 0.1, 2600, 'bandpass', 0.22);
+        [523, 811, 1270].forEach((f) => this.tone('triangle', f, f * 0.97, t, 0.26, 0.07));
+        [1318, 1760, 2093].forEach((f, i) => this.tone('triangle', f, f, t + 0.12 + i * 0.05, 0.09, 0.05));
+        break;
+      case 'boss':
+        // two-note alarm horn over a low rumble
+        [0, 0.42].forEach((d) => {
+          this.tone('sawtooth', 131, 123, t + d, 0.34, 0.1);
+          this.tone('square', 196, 185, t + d, 0.3, 0.035);
+        });
+        this.tone('sine', 52, 40, t, 1, 0.22);
         break;
       case 'hackLock':
         // rising scan sweep while the ring closes

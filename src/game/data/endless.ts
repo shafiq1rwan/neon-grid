@@ -52,6 +52,11 @@ export function isBossWave(wave: number): boolean {
   return wave % 10 === 0;
 }
 
+/** Halfway between two boss waves comes the Rail Walker (5, 15, 25…). */
+export function isMiniBossWave(wave: number): boolean {
+  return wave % 10 === 5;
+}
+
 /** HP scale: quick early growth, then steady (so late waves stay beatable with upgrades). */
 export function endlessHpScale(wave: number): number {
   const n = wave - 1;
@@ -88,6 +93,7 @@ export function endlessWave(mapIndex: number, wave: number): WaveDef {
     groups.push({ type: 'titan', count: titans, interval: 8, delay: delay + 2 });
     if (wave >= 20) groups.push({ type: 'medic', count: 2 + Math.floor(wave / 20), interval: 2, delay: delay + 4 });
   }
+  if (isMiniBossWave(wave)) groups.push({ type: 'walker', count: 1 + Math.floor(wave / 20), interval: 6, delay: 4 });
   return {
     hpScale: endlessHpScale(wave),
     clearBonus: Math.min(120, 30 + wave * 4),

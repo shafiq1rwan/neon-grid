@@ -95,7 +95,7 @@ Details: [GAME_DESIGN.md](GAME_DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) 
 **Next: content updates after CrazyGames Full Launch.** The plan lives in [ROADMAP.md](ROADMAP.md):
 - v1.2.6, the credit boost and the Chromebook speed-up (uploaded, waiting to go live; built from the branch `release/1.2.6`, commit `5eadaf0`, without the winter look or Sector 5. Rebuild it from that branch, not from `main`);
 - v1.3 "Winter Protocol" (snow and frost by date, Sector 5 "Frostline", the Plow Crawler, the limited Frostbitten reactor skin, new sector and Endless screens): **packaged as 1.3.0, not uploaded**. Still to do: a check on a real Chromebook and phone. Release by mid-January: the skin can't be earned after 15 February. Rebuild it from the commit that says 1.3.0, not from later `main`, which has the Flame Tower;
-- v1.4 "Thermite" (Flame Tower in Sector 5: built, needs a play test; still to do: wave 5 mini-boss, targeting choice, undo, damage numbers per tower);
+- v1.4 "Thermite" (Flame Tower in Sector 5 and the wave 5 mini-boss "Rail Walker": built, need a play test; still to do: targeting choice, undo, damage numbers per tower);
 - v1.5 "Evolution" (two evolutions per tower, Hard mode, 3x speed, settings);
 - v1.6 "Skybridge" (freight train, fuel tanks, Daily Run, Sector 6);
 - v1.7 "Black Market" (tower mods, glitched machines).
@@ -112,7 +112,7 @@ The older items below are from the Poki period; some are done or superseded.
 1. ~~**Cut dead time between waves.**~~ Done (unreleased): the next wave starts 3 s after the field is clear, and 2x speed is remembered. The 14 s gap stays: 8 s made waves stack and the bot lost Sectors 1–2 (see BALANCING.md). Also added combo pop-ups and a "wave cleared" summary card.
 2. **Make "call wave early" more visible:** a pulsing "+N credits" on the beacon and a one-time hint after wave 1.
 3. **Overcharge** (a second active choice, cheap to build). An OVERCHARGE button in a tower's upgrade panel gives 5 s of double fire rate, then the tower overheats and is offline for 6 s (orange glow and smoke). Worth doing if playtests still show idle time between waves. Hacking already covers the old "active ability" idea.
-4. **A mini-boss mid-sector** (around wave 5) to break up the middle of each sector.
+4. ~~**A mini-boss mid-sector** (around wave 5) to break up the middle of each sector.~~ Done (v1.4, unreleased): the Rail Walker.
 5. **Animated thumbnail** for Poki (see above).
 6. **Thumbnail style:** the current one is more painterly than the in-game vector art. Regenerate it closer to the game if playtest or fit-test feedback suggests a mismatch.
 7. **Mobile UI playtest:** verify the compact tower catalogue and build/upgrade drawers on physical phones. Browser touch and layout checks pass.

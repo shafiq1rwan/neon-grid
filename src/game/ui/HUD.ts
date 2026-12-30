@@ -342,6 +342,7 @@ export class HUD {
     const p = this.progress;
     p.clear();
     const cx0 = 40;
+    // boss waves get a taller marker, so players see them coming
     // endless: the dots count towards the next boss wave (every 10th)
     const first = waves.endless ? Math.floor(Math.max(0, waves.index) / 10) * 10 : 0;
     const count = waves.endless ? 10 : waves.total;
@@ -349,10 +350,11 @@ export class HUD {
       const i = first + n;
       const done = i < waves.index || (i === waves.index && waves.state !== 'spawning');
       const current = i === waves.index && waves.state === 'spawning';
-      const color = done ? COLORS.cyan : current ? COLORS.pink : 0x2a3550;
+      const boss = waves.bossAt(i) !== null;
+      const color = done ? COLORS.cyan : current ? COLORS.pink : boss ? COLORS.gold : 0x2a3550;
       const x = cx0 + n * 9;
       p.fillStyle(color, current ? 0.6 + 0.4 * Math.sin(time * 0.01) : 1);
-      p.fillRect(x, 84, 6, 3);
+      p.fillRect(x, boss ? 80 : 84, 6, boss ? 7 : 3);
     }
 
     // wave call beacon
@@ -370,7 +372,8 @@ export class HUD {
       }
       const first = waves.index < 0;
       const secs = Math.ceil(waves.countdown);
-      this.waveLabel.setText(first ? 'START' : `WAVE ${waves.index + 2}`);
+      const boss = first ? null : waves.bossAt(waves.index + 1);
+      this.waveLabel.setText(first ? 'START' : boss === 'walker' ? 'MINI-BOSS' : boss ? 'BOSS' : `WAVE ${waves.index + 2}`);
       const bonus = waves.earlyBonus;
       this.waveSub.setText(waves.hold ? this.beginHint : bonus > 0 ? `${secs}s · +${bonus}` : `${secs}s`);
     }

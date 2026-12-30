@@ -10,7 +10,8 @@ export type EnemyType =
   | 'titan'
   | 'medic'
   | 'burrower'
-  | 'plow';
+  | 'plow'
+  | 'walker';
 
 /** Heavy tracked machines: tread animation, exhaust, battle damage, and a dearer hack. */
 export const TANK_TYPES = ['juggernaut', 'titan', 'plow'] as const;
@@ -58,6 +59,13 @@ export interface EnemyDef {
    * hacks are not blocked.
    */
   plow?: { through: number; arc: number };
+  /** Bosses can't be hacked, and get a health bar at the top of the screen. */
+  boss?: boolean;
+  /**
+   * Armour plates that break off at even steps of its health. Each pays
+   * `credits` and stops it for `stagger` s; without plates it moves `rush` × faster.
+   */
+  plates?: { count: number; credits: number; stagger: number; rush: number };
 }
 
 export const ENEMIES: Record<EnemyType, EnemyDef> = {
@@ -154,6 +162,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
     radius: 32,
     color: COLORS.red,
     slowResist: 0.5,
+    boss: true,
   },
   medic: {
     type: 'medic',
@@ -197,5 +206,21 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
     color: COLORS.gold,
     slowResist: 0.25,
     plow: { through: 0.3, arc: Math.PI / 3 },
+  },
+  walker: {
+    type: 'walker',
+    name: 'Rail Walker',
+    tip: 'Break off its armor for credits. Too strong to hack.',
+    hp: 700,
+    shield: 0,
+    armor: 2,
+    speed: 30,
+    reward: 50,
+    leakDamage: 4,
+    radius: 28,
+    color: COLORS.red,
+    slowResist: 0.4,
+    boss: true,
+    plates: { count: 3, credits: 15, stagger: 0.6, rush: 1.5 },
   },
 };

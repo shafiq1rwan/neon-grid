@@ -131,7 +131,7 @@ A hacked machine:
 | --- | --- |
 | Charges | Start with 1, max 3 |
 | Earning charges | +1 per 28 kills; +1 at the start of every 3rd wave |
-| Cost | 1 charge; **Juggernaut and Plow Crawler cost 2**; the **Titan is immune** ("FIREWALL", no charge used) |
+| Cost | 1 charge; **Juggernaut and Plow Crawler cost 2**; the **Titan and Rail Walker are immune** ("FIREWALL", no charge used) |
 | Burrowers | Can't be tapped while underground. A lock-on pins a Burrower to the surface until it resolves, and a hacked Burrower never digs in |
 | Lock-on | 0.85 s of real time (it ignores 2x speed). The PERFECT window runs from 72% of the lock until 0.12 s after it closes |
 | Hacked duration | 8 s (PERFECT: 10 s), then it short-circuits harmlessly. It also never damages the reactor |
@@ -160,6 +160,7 @@ Base values below. Each wave multiplies HP and shield by its `hpScale`.
 | Swarm Spawner | 540 | — | 2 | 38 | 36 | 3 | Releases 2 swarmlings every 4.5 s |
 | Swarmling (spawned) | 22 | — | — | 82 | 2 | 1 | Starts at the spawner's position and follows the rest of the road |
 | **Titan War Machine** (boss) | 2600 | — | 8 | 22 | 220 | 10 | Sector 3 and 4 finale. A huge red war machine with twin cannons; looks damaged below 50% HP |
+| **Rail Walker** (mini-boss) | 700 | — | 2 | 30 | 50 + 3 × 15 | 4 | Wave 5 of every sector. Three armor plates break off for credits; destroying it also gives 1 hack charge |
 | **Repair Drone** | 150 | — | — | 42 | 20 | 2 | Sector 4. Every 3 s, each damaged machine within 105 px gets back 15% of its max HP (at most 40 × HP scale per pulse) |
 | **Burrower** | 200 | — | 3 | 52 | 18 | 2 | Sector 4. Up for 4 s, then digs in for 150 px of road |
 | **Plow Crawler** | 480 | — | — | 38 | 30 | 3 | Sector 5. Its blade blocks 70% of bolts, shells and arcs from the front |
@@ -189,7 +190,17 @@ Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1
 - The counter is placement: towers beside a straight or after a bend fire into its side and back. Tesla arcs that jump from a machine behind it also get past the blade.
 - It counts as a heavy machine: tread animation, exhaust, a damaged look below 50% HP, and a 2-charge hack. A hacked one never damages the reactor.
 
-Slow resistance: the Juggernaut and Plow Crawler ignore 25% of frost slow and the Titan 50%.
+### Rail Walker (mini-boss)
+
+- A goal for the first minutes: a quarter of Poki's web players left Sector 1 before wave 4 without losing. It should feel like a reward, not a wall.
+- **Look:** a dark gunmetal walker with a glowing rail cannon, smaller than the Titan, with its feet on the road. Feet stay planted while the hull moves over them, and diagonal legs step together. Frost slows its steps.
+- **Plates:** three brass armor plates (both shoulders and the rear). They only show progress and never block damage. One breaks at 75%, 50% and 25% HP: it pays 15 credits and stops the Walker for 0.6 s. With no plates left it moves 1.5× as fast, smokes, and shows its hot insides.
+- **Reward:** 95 credits in all (3 × 15 for the plates, 50 for the kill) and 1 hack charge. A single huge hit still pays for every plate.
+- **It can't be hacked** (`boss: true` in `data/enemies.ts`), and a try costs no charge.
+- **Announced early:** the wave-cleared card counts down from up to 4 waves away, the wave track has taller gold marks on boss waves, and the beacon says MINI-BOSS. Its banner shows every time, not only on first sight.
+- **Boss bar:** the leading boss (Rail Walker or Titan) has a health bar at the top centre. It hides while a banner or wave card uses that spot.
+
+Slow resistance: the Juggernaut and Plow Crawler ignore 25% of frost slow, the Rail Walker 40% and the Titan 50%.
 
 ## Campaign
 
@@ -213,8 +224,8 @@ Times are at 1x speed with natural wave pacing. Wave lists for Sectors 2–5 are
 | 2 | 1.10 | 16 | Drones (faster second group) | 40 |
 | 3 | 1.20 | 16 | **Rift Runners introduced** | 40 |
 | 4 | 1.28 | 24 | Runner pressure | 40 |
-| 5 | 1.48 | 22 | **Juggernauts introduced** | 45 |
-| 6 | 1.56 | 31 | Juggernauts + swarm | 55 |
+| 5 | 1.48 | 21 | **Mini-boss: Rail Walker**, with drones and runners | 45 |
+| 6 | 1.56 | 31 | **Juggernauts introduced** + swarm | 55 |
 | 7 | 1.64 | 18 | **Specters introduced** (3 Specters, 1 Juggernaut) | 70 |
 | 8 | 1.64 | 24 | Specters + runners + 1 Juggernaut, spread out | 75 |
 | 9 | 1.86 | 29 | **Swarm Spawners introduced** | 80 |
@@ -259,7 +270,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 | 2 | 1.40 | 15 | **Repair Drones introduced** behind a drone pack | 40 |
 | 3 | 1.50 | 14 | **Burrowers introduced** + runners | 50 |
 | 4 | 1.65 | 19 | Juggernaut with a repair escort (north), drones (south) | 60 |
-| 5 | 1.80 | 10 | Specters + Burrowers | 65 |
+| 5 | 1.80 | 9 | **Mini-boss: Rail Walker** (north), Specters + Burrowers | 65 |
 | 6 | 1.95 | 21 | Spawner + repair escort, runners, Burrowers | 80 |
 | 7 | 2.10 | 12 | Juggernauts, Repair Drones, Specters | 85 |
 | 8 | 2.25 | 24 | Burrowers, Juggernauts, drones | 100 |
@@ -283,7 +294,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 | 2 | 1.40 | 13 | Runners + Specters | 45 |
 | 3 | 1.50 | 14 | **Plow Crawlers introduced** (one per road) + drones | 55 |
 | 4 | 1.65 | 19 | Burrowers + drones | 60 |
-| 5 | 1.80 | 16 | Plows sheltering Repair Drones, then runners | 70 |
+| 5 | 1.80 | 16 | **Mini-boss: Rail Walker** behind a plow (north), Repair Drones, then runners | 70 |
 | 6 | 1.95 | 22 | Juggernauts, Specters, drones | 80 |
 | 7 | 2.10 | 17 | Spawner (north), plows (south), runners | 85 |
 | 8 | 2.25 | 24 | Burrowers, plows, drones | 100 |
@@ -298,7 +309,8 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - **Controls (top right):** fullscreen (outside Poki only), sound, speed (1x/2x), pause.
 - **Wave beacon (near the road entrance):** shows the countdown ring and the early-call bonus. It always starts the next wave when tapped.
 - **Wave banner (top edge):** "WAVE n / total", plus a NEW-enemy line with an icon and tip when a type first appears.
-- **Build drawer:** one card per tower the sector allows (4–6), showing name, icon, cost and a short role. Unaffordable cards are greyed out and their cost turns red. The drawer docks at the top or bottom, whichever is away from the selected platform.
+- **Boss bar (top centre):** name and health of the leading boss, with gold notches for the Rail Walker's plates.
+- **Build drawer:** one card per tower the sector allows (4–7), showing name, icon, cost and a short role. Unaffordable cards are greyed out and their cost turns red. The drawer docks at the top or bottom, whichever is away from the selected platform.
 - **Upgrade panel:** stat columns (current → next), perk line, Upgrade button with cost, Sell button with refund. The map shows the current range and, faintly, the next level's range.
 - **Sector select:** the chosen sector's real map fills the screen, with its briefing on the left (twist, stars, what's new, challenges) and a big PLAY. The next unfinished sector is chosen on arrival, so carrying on is one tap. A row of tiles below picks another sector or Endless. Locked sectors can be looked at but not played. The Endless tile turns the whole screen violet to choose an Endless map (best wave per map, progress to the milestone stars, PLAY ENDLESS); its last tile, Campaign, goes back. Keyboard: left / right arrows and Enter.
 - **Pause:** one filled cyan Resume button, wave/reactor summary, quiet Sound/Restart/Main menu links, and an optional Challenges view. Endless shows the personal-best wave instead of Challenges. P / Esc resumes; restart keeps the overlay locked while its ad break resolves.
@@ -362,7 +374,7 @@ Everything costs 19 stars, so players who complete nearly everything can buy it 
 
 Unlocks once Sector 1 is cleared. It is reached from the **Endless** tile on sector select (or the menu's ENDLESS button): pick any cleared sector's map, and waves never stop. It exists for playtime: engaged players can keep going long after a campaign sector would end.
 
-- **Waves** come from `data/endless.ts` (deterministic per map + wave number). Enemies join the pool as waves climb: Drones 1, Runners 3, Juggernauts 5, Specters 7, Spawners 9, Repair Drones 12, Burrowers 14, Plow Crawlers 16. Every 10th wave is a **boss wave** with Titans (one per 10 waves) and, from wave 20, a Repair Drone escort. HP scale: 1 + 0.13·(n−1) + 0.0035·(n−1)². Clear bonus 30 + 4n (max 120). 12 s between waves (and the usual 3 s once the field is clear).
+- **Waves** come from `data/endless.ts` (deterministic per map + wave number). Enemies join the pool as waves climb: Drones 1, Runners 3, Juggernauts 5, Specters 7, Spawners 9, Repair Drones 12, Burrowers 14, Plow Crawlers 16. Every 10th wave is a **boss wave** with Titans (one per 10 waves) and, from wave 20, a Repair Drone escort. Halfway between, in waves 5, 15, 25…, comes the **Rail Walker** (one, plus one more per 20 waves). HP scale: 1 + 0.13·(n−1) + 0.0035·(n−1)². Clear bonus 30 + 4n (max 120). 12 s between waves (and the usual 3 s once the field is clear).
 - **Per-map difficulty** (map geometry differs): Sector 1 map 1.0, Sector 2 1.1, Sector 3 1.6, Sector 4 1.3, Sector 5 1.3. Start credits: at least 400.
 - **Rewards:** best wave per map is saved and shown (sector select's Endless side, menu). One Workshop star each when the best run on any map reaches waves **10, 20 and 30** (3 stars, so 28 stars in total with sectors and challenges). Workshop perks apply in Endless too.
 - **Result screen:** "NEW BEST!" or "RUN OVER", wave reached and personal best, machines destroyed, time survived, and a short summary of new milestone stars. Run details holds the milestone breakdown. RETRY restarts Endless on the same map; the Workshop offers RETRY ENDLESS.

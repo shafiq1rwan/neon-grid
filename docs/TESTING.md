@@ -79,6 +79,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Pulse fires bolts. Cannon recoils with a flash. Missiles splash with a shockwave ring. Tesla chains arcs. Laser charges, then holds a beam.
 - [ ] Shields absorb damage and shatter visibly; Tesla clearly melts them.
 - [ ] The Flame Tower shows a small blue pilot flame while waiting. Its fire hits every machine in the cone; they glow orange and keep burning for a few seconds. Fire on a frozen machine makes steam. Hacked machines never burn.
+- [ ] Wave 5 brings the Rail Walker. The wave cards before it count down, its banner says MINI-BOSS and the bar at the top shows its health. Its feet stay planted as it walks, also around bends. Each of its three armor plates breaks off with coins (+15), it stops for a moment, and it speeds up once all are gone. Destroying it pays +50 and a hack charge; the next card says BOSS DESTROYED!
 - [ ] Cryo pulses tint machines icy blue and visibly slow them; the Titan and Juggernauts slow less.
 - [ ] The Juggernaut switches to its damaged texture below 50% HP.
 - [ ] Juggernaut/Titan treads animate with travel distance and slow with frost. Exhaust trails the rear; damage smoke appears below 50% HP and thickens below 25%.
@@ -92,7 +93,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Tapping a machine with a charge starts the lock: bullet time, closing ring, reactor data beam. The "TAP!" cue appears only in the window and stays clear of the HUD.
 - [ ] A tap in the window gives PERFECT HACK (big text, white ring, flash); no tap gives a normal "HACKED".
 - [ ] A hacked machine is cyan with a glow and a fuse bar, walks back, and detonates on contact. Blast kills pay credits.
-- [ ] Hacked Spawners release hacked swarmlings. The Titan shows FIREWALL and keeps the charge. A Juggernaut with only 1 charge shows "NEEDS 2 CHARGES".
+- [ ] Hacked Spawners release hacked swarmlings. The Titan and Rail Walker show FIREWALL and keep the charge. A Juggernaut with only 1 charge shows "NEEDS 2 CHARGES".
 - [ ] No charges: "NO CHARGE" and the HACK pill shakes. Earning a charge: the pill pops and "+1 HACK" appears.
 - [ ] A tap just after an auto-resolve doesn't open the build drawer. Pause during a lock freezes it. Game over during a lock refunds the charge.
 - [ ] Works with touch on a phone-sized screen, and at 2x speed (the lock timing doesn't speed up).
@@ -102,7 +103,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Unlocked: tapping it switches the screen to Endless (violet). Tiles show each map's best wave; maps of uncleared sectors say CLEAR SECTOR N FIRST. The Campaign tile and Esc go back.
 - [ ] The bar fills to the best run on any map, and the stars at waves 10, 20 and 30 light up once reached.
 - [ ] A run starts with at least 400 credits, no tutorial or build nudge; the HUD shows "WAVE 7" (no total) and dots counting to the next boss wave. Pause shows sector, wave, reactor HP and personal best, with no Challenges link.
-- [ ] Waves keep coming; every 10th is "BOSS WAVE N" (red banner) with Titans; new enemy types are announced as they join.
+- [ ] Waves keep coming; every 10th is "BOSS WAVE N" (red banner) with Titans; waves 5, 15, 25… bring the Rail Walker (two in wave 25); new enemy types are announced as they join.
 - [ ] Defeat shows "NEW BEST!" / "RUN OVER", wave reached and best, W10/W20/W30 stars and "+1 ★ NEW" for new milestones. The best wave is saved per map and appears on the Endless tile, on that map's tile in Endless and on the menu line.
 - [ ] RETRY and the Workshop's RETRY ENDLESS restart Endless on the same map (with the usual commercial break); Revive works as in the campaign.
 

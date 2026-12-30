@@ -5,6 +5,12 @@
 ### Added
 - **Flame Tower**, unlocked in Sector 5 "Frostline": a short cone of fire that hits every machine inside it and leaves them burning for a few seconds. Strong against swarms, weak against armor. Fire goes around the Plow Crawler's blade and does extra damage to machines frozen by Cryo. Hacked machines never burn.
 - The build drawer fits seven towers in one row, and key `7` builds the seventh.
+- **Rail Walker**, a mini-boss in wave 5 of every sector (and in Endless waves 5, 15, 25…). A four-legged artillery machine whose feet really step along the road. It wears three brass armor plates. Each one that breaks off pays 15 credits and stops it for a moment; destroying it pays 50 more and a hack charge. It can't be hacked, and it takes 4 reactor HP if it gets through.
+- **The boss is announced early:** the wave-cleared card counts down ("BOSS IN 3 WAVES"), the wave track marks boss waves in gold, and the START beacon says MINI-BOSS or BOSS before one.
+- **Boss health bar** at the top of the screen for the Rail Walker and the Titan, with gold notches where the next armor plate breaks.
+
+### Changed
+- Sector 1 wave 5 has the Rail Walker instead of two Juggernauts; Juggernauts now first appear in wave 6. Wave 5 of the other sectors swaps some machines for it.
 
 ## 1.3.0 "Winter Protocol" — packaged 2026-12-30, not uploaded yet
 

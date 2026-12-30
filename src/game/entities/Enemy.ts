@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH } from '../config';
 import type { EnemyDef } from '../data/enemies';
 import { enemyKey } from '../rendering/EnemyRenderer';
+import { WalkerRig } from '../rendering/WalkerRenderer';
 
 let nextId = 1;
 
@@ -60,6 +61,9 @@ export class Enemy {
   damagedLook = false;
   /** Kill reward multiplier (machines in densified wave groups pay less each). */
   rewardMult = 1;
+  /** Rail Walker: its legs, turret and the plates still on, and seconds it stays stopped after losing a plate. */
+  rig: WalkerRig | null = null;
+  stagger = 0;
   /** Set by HackSystem while a lock-on targets this machine (a Burrower won't dig in mid-lock). */
   hackLock = false;
 
@@ -121,6 +125,15 @@ export class Enemy {
         .setBlendMode(Phaser.BlendModes.ADD)
         .setAlpha(0);
     }
+    if (def.plates) {
+      this.rig = new WalkerRig(scene);
+      this.aura = scene.add
+        .image(0, 0, 'fx_glow')
+        .setTint(def.color)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setScale((def.radius * 4) / 64)
+        .setAlpha(0);
+    }
     if (def.burrow) {
       this.surfaceTimer = def.burrow.surface * (0.6 + Math.random() * 0.4);
       this.mound = scene.add.image(0, 0, 'burrow_mound').setDepth(DEPTH.ENEMY_SHADOW + 0.2).setVisible(false);
@@ -133,6 +146,11 @@ export class Enemy {
         .setBlendMode(Phaser.BlendModes.ADD)
         .setAlpha(0);
     }
+  }
+
+  /** Armour plates still on (Rail Walker only). */
+  get plates(): number {
+    return this.rig?.plates.length ?? 0;
   }
 
   /** Combined health + shield fraction for bars. */
@@ -150,6 +168,8 @@ export class Enemy {
     this.hackGlow?.destroy();
     this.aura?.destroy();
     this.mound?.destroy();
+    this.rig?.destroy();
+    this.rig = null;
     this.aura = null;
     this.mound = null;
     this.shieldSprite = null;

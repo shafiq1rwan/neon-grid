@@ -55,6 +55,7 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 | Wasteland Juggernaut | Huge HP and flat armor; looks damaged below 50% |
 | Shielded Specter     | Energy shield absorbs damage first            |
 | Swarm Spawner        | Releases swarmlings that follow the road      |
+| Rail Walker         | Wave 5 mini-boss on four legs: its armor breaks off for credits |
 | Titan War Machine    | Sector 3 boss: massive armor, resists frost slow |
 
 ## Project layout

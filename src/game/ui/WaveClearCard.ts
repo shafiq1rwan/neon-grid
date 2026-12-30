@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS } from '../config';
+import { COLORS, css } from '../config';
 import { sfx } from '../audio/SoundSystem';
 import type { WaveSummary } from '../scenes/GameScene';
 import { viewBounds, type ViewBounds } from '../utils/View';
@@ -83,13 +83,17 @@ export class WaveClearCard extends Phaser.GameObjects.Container {
     const highlights: string[] = [];
     if (summary.perfectHacks > 0) highlights.push(`${summary.perfectHacks} PERFECT HACK${summary.perfectHacks === 1 ? '' : 'S'}`);
     if (summary.bestCombo > 0) highlights.push(`BEST COMBO x${summary.bestCombo}`);
+    // the next boss is the goal to play towards: it goes first and in bigger letters
+    const boss = summary.bossIn > 0;
+    if (boss) highlights.splice(0, highlights.length, summary.bossIn === 1 ? 'BOSS IN THE NEXT WAVE!' : `BOSS IN ${summary.bossIn} WAVES`);
+    this.highlights.setFontSize(boss ? 16 : 12).setColor(css(boss ? 0xff8fd0 : COLORS.gold));
     this.cardHeight = highlights.length ? H_HIGHLIGHTS : H_PLAIN;
     const top = -this.cardHeight / 2;
     this.bg.setTexture(`wave_clear_bg|${this.cardHeight}`);
     // header row: medal + "WAVE N CLEARED" + headline, all inside the top 58 px
     this.badge.setPosition(-W / 2 + 40, top + 30);
     this.wave.setPosition(-W / 2 + 72, top + 19).setText(`WAVE ${summary.wave} CLEARED`);
-    const praise = summary.perfectHacks > 0 ? 'BRILLIANT WORK!' : summary.bestCombo >= 5 ? 'WHAT A TAKEDOWN!' : 'NICE WORK, DEFENDER!';
+    const praise = summary.bossDown ? 'BOSS DESTROYED!' : summary.perfectHacks > 0 ? 'BRILLIANT WORK!' : summary.bestCombo >= 5 ? 'WHAT A TAKEDOWN!' : 'NICE WORK, DEFENDER!';
     this.headline.setPosition(-W / 2 + 72, top + 40).setText(praise).setFontSize(22);
     if (this.headline.width > W - 92) this.headline.setFontSize(19);
     // stats row: two halves around the divider, value then label, centred in each half

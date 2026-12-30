@@ -52,6 +52,8 @@ export interface EnemyCallbacks {
   /** Several machines destroyed by one blast, splash or chain. */
   onCombo?(count: number, x: number, y: number): void;
   onEscaped(enemy: Enemy): void;
+  /** The Rail Walker lost a plate: pay its credits. */
+  onPlate(enemy: Enemy, credits: number): void;
 }
 
 export class EnemySystem {
@@ -123,7 +125,14 @@ export class EnemySystem {
         this.updateBurn(e, dt);
         if (!e.alive) continue;
       }
-      const step = e.def.speed * (1 - e.slowAmount) * dt;
+      let speed = e.def.speed * (1 - e.slowAmount);
+      if (e.def.plates) {
+        if (e.stagger > 0) {
+          e.stagger -= dt;
+          speed = 0;
+        } else if (e.plates === 0) speed *= e.def.plates.rush;
+      }
+      const step = speed * dt;
       e.dist += step;
       const path = this.paths[e.lane];
       if (e.dist >= path.length) {
@@ -155,6 +164,7 @@ export class EnemySystem {
       if (e.def.heal) this.updateMedic(e, dt);
       if (e.def.burrow) this.updateBurrow(e, dt, step, path.length);
       if (isTank(e.def.type)) this.updateTank(e, dt);
+      if (e.rig && e.plates === 0) this.updateWreck(e, dt);
       this.place(e, dt);
     }
     this.drawHealLinks(dt);
@@ -307,6 +317,14 @@ export class EnemySystem {
     }
   }
 
+  /** Rail Walker without armour: dark smoke pours from its hull. */
+  private updateWreck(e: Enemy, dt: number): void {
+    e.damageSmokeTimer -= dt;
+    if (e.damageSmokeTimer > 0) return;
+    e.damageSmokeTimer = 0.14;
+    this.effects.engineExhaust(e.x - Math.cos(e.angle) * 22, e.y - 6 - Math.sin(e.angle) * 22, true);
+  }
+
   private place(e: Enemy, _dt: number): void {
     const t = this.time + e.phase;
     let bob = 0;
@@ -335,6 +353,12 @@ export class EnemySystem {
         break;
       case 'medic':
         bob = Math.sin(t * 3.5) * 2;
+        break;
+      case 'walker':
+        // the hull rides high on its legs and dips with each step
+        bob = -3 + Math.abs(Math.sin((e.dist / 15) * Math.PI)) * 1.6;
+        // without armor it shakes with strain
+        if (e.plates === 0) bob += Math.sin(t * 40) * 0.6;
         break;
       case 'burrower':
         // digging in: shrinks and sinks below the road
@@ -380,6 +404,10 @@ export class EnemySystem {
         .setRotation(e.angle)
         .setAlpha(under)
         .setScale(0.9 + under * 0.2 + Math.sin(t * 14) * 0.04 * under);
+    }
+    if (e.rig) {
+      e.rig.update(e.sprite, e.x, e.y, e.angle, e.dist, t, depth, this.effects);
+      e.aura?.setAlpha(e.plates > 0 ? 0 : 0.4 + Math.sin(t * 14) * 0.18);
     }
     if (e.aura) e.aura.setPosition(e.x, e.y + bob - 3).setDepth(depth - 0.0002);
     if (e.shieldSprite) {
@@ -523,16 +551,37 @@ export class EnemySystem {
         this.effects.burst(e.x, e.y, e.def.color, 10);
         this.effects.puff(e.x, e.y, 3);
       }
-      if (heavy && !blocked && !source.fire && e.hp > 0 && e.impactTimer <= 0) {
+      if ((heavy || e.rig) && !blocked && !source.fire && e.hp > 0 && e.impactTimer <= 0) {
         e.impactTimer = continuous ? 0.14 : 0.07;
         this.effects.armorHit(e.x, e.y - 3, source.piercing);
       }
+    }
+    if (e.def.plates) {
+      const steps = e.def.plates.count + 1;
+      while (e.plates > 0 && e.hp <= (e.maxHp * e.plates) / steps) this.breakPlate(e);
     }
     if (e.hp <= 0) {
       this.kill(e);
       return true;
     }
     return false;
+  }
+
+  /** An armour plate flies off: credits, a short stop, and a clang. */
+  private breakPlate(e: Enemy): void {
+    const def = e.def.plates!;
+    const out = e.rig!.breakPlate(e.angle);
+    e.stagger = def.stagger;
+    this.effects.burst(e.x + Math.cos(out) * 26, e.y + Math.sin(out) * 26, COLORS.gold, 16);
+    this.effects.ring(e.x, e.y, 58, COLORS.gold, 380);
+    this.effects.flash(e.x, e.y - 3, 0xfff0b0, 1.2, 130);
+    this.scene.cameras.main.shake(90, 0.0025);
+    sfx.play('plate');
+    if (e.plates === 0 && e.hp > 0) {
+      this.effects.ring(e.x, e.y, 80, e.def.color, 560);
+      this.effects.popup(e.x, e.y - 52, 'ARMOR GONE!', '#ff9aa8');
+    }
+    this.callbacks.onPlate(e, def.credits);
   }
 
   /** Does a shot from (x, y) hit the machine's front plow? NaN (blasts, beams, frost) never does. */
@@ -690,8 +739,8 @@ export class EnemySystem {
     this.kills++;
     const big = e.def.radius >= 18;
     const tank = isTank(e.def.type);
-    if (tank) {
-      this.effects.tankDestruction(e.x, e.y, e.def.color, e.def.type === 'titan');
+    if (tank || e.def.boss) {
+      this.effects.tankDestruction(e.x, e.y, e.def.color, e.def.boss === true);
     } else {
       this.effects.burst(e.x, e.y, e.def.color, big ? 26 : 12);
       this.effects.burst(e.x, e.y, 0xffffff, big ? 8 : 3);
@@ -705,6 +754,7 @@ export class EnemySystem {
     if (big) this.scene.cameras.main.shake(90, 0.0025);
     sfx.play(big ? 'bigKill' : 'kill');
     this.callbacks.onKilled(e);
+    e.rig?.shatter(e.x, e.y);
     e.destroy();
   }
 
@@ -716,7 +766,8 @@ export class EnemySystem {
       if (!e.alive || e.burrowed) continue;
       const w = Math.max(18, Math.min(36, e.def.radius * 2));
       const x = e.x - w / 2;
-      const y = e.y - e.def.radius - 12;
+      // clear of the Rail Walker's cannon, which reaches past its hull
+      const y = e.y - (e.rig ? 50 : e.def.radius + 12);
       if (e.hacked) {
         // fuse: time left before the hacked machine short-circuits
         const total = HACK.duration + (e.hackPerfect ? HACK.perfectBonusDuration : 0);

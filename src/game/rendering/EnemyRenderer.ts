@@ -21,6 +21,7 @@ import {
   vents,
   type Ctx,
 } from './CanvasKit';
+import { generateWalkerTextures } from './WalkerRenderer';
 
 /* Enemy art is drawn facing +X and rotated at runtime to face travel. */
 
@@ -35,10 +36,16 @@ export const ENEMY_TEX_SIZE: Record<EnemyType, number> = {
   medic: 60,
   burrower: 68,
   plow: 92,
+  walker: 78,
 };
 
 export function enemyKey(type: EnemyType): string {
   return `en_${type}`;
+}
+
+/** Picture for cards and menus: the Rail Walker's own sprite is only its hull. */
+export function enemyIconKey(type: EnemyType): string {
+  return type === 'walker' ? 'walker_icon' : enemyKey(type);
 }
 
 const EDGE = css(0x5a4660);
@@ -76,6 +83,7 @@ export function generateEnemyTextures(scene: Phaser.Scene): void {
   make(enemyKey('spawner'), ENEMY_TEX_SIZE.spawner, (ctx) => drawSpawner(ctx));
   make(enemyKey('medic'), ENEMY_TEX_SIZE.medic, (ctx) => drawMedic(ctx));
   make(enemyKey('burrower'), ENEMY_TEX_SIZE.burrower, (ctx) => drawBurrower(ctx));
+  generateWalkerTextures(scene);
   bakeTexture(scene, 'burrow_mound', 72, 52, (ctx) => {
     ctx.translate(36, 26);
     drawMound(ctx);

@@ -86,6 +86,10 @@ export interface WaveSummary {
   earned: number;
   perfectHacks: number;
   bestCombo: number;
+  /** The wave's boss was destroyed (not leaked). */
+  bossDown: boolean;
+  /** Waves until the next boss (1 = the next wave), or 0 when none is near. */
+  bossIn: number;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -133,7 +137,7 @@ export class GameScene extends Phaser.Scene {
   private hitStop = 0;
   private slowMo = 0;
   /** Running totals for the "wave cleared" summary (reset after each summary). */
-  private waveStats = { kills: 0, earned: 0, perfectHacks: 0, bestCombo: 0, cleared: -1 };
+  private waveStats = { kills: 0, earned: 0, perfectHacks: 0, bestCombo: 0, bossDown: false, cleared: -1 };
   /** Whole-run stats for the sector challenges. */
   runStats: RunStats = emptyRunStats();
   /** Reactor HP at the start (20 plus Workshop plating). */
@@ -174,7 +178,7 @@ export class GameScene extends Phaser.Scene {
     this.runStats = emptyRunStats();
     // every sector starts at 1x (a remembered 2x halved playtime for its users)
     this.speed = 1;
-    this.waveStats = { kills: 0, earned: 0, perfectHacks: 0, bestCombo: 0, cleared: -1 };
+    this.waveStats = { kills: 0, earned: 0, perfectHacks: 0, bestCombo: 0, bossDown: false, cleared: -1 };
     this.over = false;
     this.victory = false;
     this.isPaused = false;
@@ -221,7 +225,16 @@ export class GameScene extends Phaser.Scene {
         this.lastKillX = e.x;
         this.lastKillY = e.y;
         if (this.streak > 0) sfx.streakDing(this.streak);
-        if (isTank(e.def.type)) this.impact(e.def.type === 'titan' ? 0.11 : 0.06);
+        if (e.def.boss) {
+          this.waveStats.bossDown = true;
+          this.impact(0.11);
+        } else if (isTank(e.def.type)) this.impact(0.06);
+        if (e.def.plates) this.lootBoss(e.x, e.y);
+      },
+      onPlate: (e, credits) => {
+        this.economy.earn(credits);
+        this.effects.popup(e.x + 26, e.y - 30 - e.plates * 16, `+${credits}`);
+        for (let i = 0; i < 2; i++) this.events.emit(GameEvents.coins, e.x + (i * 2 - 1) * 12, e.y - 14);
       },
       onEscaped: (e) => this.reactorHit(e.def.leakDamage),
       onCombo: (count, x, y) => {
@@ -274,7 +287,7 @@ export class GameScene extends Phaser.Scene {
           this.measuredWave = index + 1;
           platform.measure('wave', this.waveId(this.measuredWave), 'start');
         }
-        sfx.play('waveStart');
+        sfx.play(this.waves.bossAt(index) ? 'boss' : 'waveStart');
         this.events.emit(GameEvents.waveStart, index);
       },
       waveSpawned: (index, def) => {
@@ -713,6 +726,14 @@ export class GameScene extends Phaser.Scene {
     this.hitStop = Math.max(this.hitStop, seconds);
   }
 
+  /** The mini-boss is down: a shower of coins and a hack charge. */
+  private lootBoss(x: number, y: number): void {
+    for (let i = 0; i < 4; i++) this.events.emit(GameEvents.coins, x + (i - 1.5) * 18, y - 10 - (i % 2) * 12);
+    this.effects.ring(x, y, 120, COLORS.gold, 620);
+    this.effects.burst(x, y, COLORS.gold, 26);
+    if (this.hack.grantCharge()) this.effects.popup(x, y - 44, '+1 HACK', '#7ff6ff');
+  }
+
   /** Supply pod tapped: every third pod brings a hack charge (if not full), the rest pay credits. */
   private collectSupply(x: number, y: number): SupplyReward {
     if (this.supply.collected % 3 === 2 && this.hack.grantCharge()) {
@@ -745,9 +766,17 @@ export class GameScene extends Phaser.Scene {
       earned: this.economy.earned - s.earned,
       perfectHacks: s.perfectHacks,
       bestCombo: s.bestCombo,
+      bossDown: s.bossDown,
+      bossIn: this.wavesToBoss(w.index),
     };
-    this.waveStats = { kills: this.enemies.kills, earned: this.economy.earned, perfectHacks: 0, bestCombo: 0, cleared: w.index };
+    this.waveStats = { kills: this.enemies.kills, earned: this.economy.earned, perfectHacks: 0, bestCombo: 0, bossDown: false, cleared: w.index };
     this.events.emit(GameEvents.waveCleared, summary);
+  }
+
+  /** Waves from `index` to the next boss, if it is at most 4 away. */
+  private wavesToBoss(index: number): number {
+    for (let n = 1; n <= 4; n++) if (this.waves.bossAt(index + n)) return n;
+    return 0;
   }
 
   private animateReactor(dt: number): void {

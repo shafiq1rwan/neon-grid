@@ -209,6 +209,26 @@ Bot results in HP left (no hacking; L12 = lost on wave 12). `mixed` never builds
 
 Same build order with only the fifth tower changed (Sector 3): Cryo 17 HP; Flame 6; Laser L12 / 7; Tesla 11 / 3; Pulse L12; Missile L8. So Flame is about as good as a Laser in that slot, and neither useless nor dominant. The bot is very sensitive to build order, so compare towers in the same slot, not across builds.
 
+## Rail Walker, wave 5 mini-boss (v1.4, unreleased)
+
+It has to be a goal, not a new way to lose. Bot results before and after, with the final numbers (HP left; L8 = lost on wave 8; no hacking).
+
+| Sector | Strategy | Before | After |
+| --- | --- | --- | --- |
+| 1 | 3 towers only | L7 | L7, L7, L7 |
+| 1 | 4 towers only | L8 | L8, L8, L8 |
+| 1 | 5 towers only | L8 | L9, L9, L9 |
+| 1 | no upgrades / mixed | L10 / 20 | L10, L10, L10 / 20, 20, 20 |
+| 2 | no upgrades / mixed | L9, L9 / 15 | L10, L9, L8 / 12, 15, 15 |
+| 3 | no upgrades / mixed | L10 / 13, 17 | L11, L10, L11 / 17, 17, 13 |
+| 4 | no upgrades / mixed | not run / 9 in every run | L9, L9, L8 / 6, 4, 9 |
+| 5 | no upgrades / mixed | not run / 20 | L10, L10, L9 / 20, 20, 20 |
+| 1 Endless | no upgrades / mixed | L10 / wave 22 | L10 / wave 23 |
+
+- In Sector 1 only the 4-tower bot let it through (2 of 3 runs, 4 HP each time). All the others destroyed it every time.
+- **Sector 4 is a little less steady.** In detailed runs the boss itself never got through there. The change in credits moves the bot's later purchases, and in some games one Spawner of wave 8 then slips past (5 HP). The bot still won every game. If real players struggle there, soften wave 8, not the boss.
+- Main levers: `hp` in `data/enemies.ts` first, then `plates.credits`.
+
 ## Re-validating balance
 
 To get a quick difficulty read after changing numbers, run a scripted bot from the browser console during development (the dev build exposes `window.__nwd`).

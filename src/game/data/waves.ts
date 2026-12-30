@@ -73,12 +73,13 @@ export const WAVES_SECTOR_1: WaveDef[] = [
     clearBonus: 40,
     groups: [g('runner', 6, 0.7), g('drone', 12, 0.9, 3), g('runner', 6, 0.55, 13)],
   },
-  // 5–6: heavy juggernauts
+  // 5: the mini-boss, a goal players see coming after wave 1 (it replaced two Juggernauts)
   {
     hpScale: 1.48,
     clearBonus: 45,
-    groups: [g('drone', 12, 0.9), g('juggernaut', 2, 5, 5), g('runner', 8, 0.6, 12)],
+    groups: [g('drone', 12, 0.9), g('walker', 1, 1, 4), g('runner', 8, 0.6, 12)],
   },
+  // 6: heavy juggernauts
   // 6–10 were flattened in v1.1.2: the web fit test lost a third of players at wave 8
   {
     hpScale: 1.56,
@@ -138,7 +139,7 @@ export const WAVES_SECTOR_2: WaveDef[] = [
     clearBonus: 45,
     groups: [g('juggernaut', 2, 6, 0, 0), g('drone', 14, 0.8, 2, 1), g('runner', 8, 0.5, 12)],
   },
-  { hpScale: 1.6, clearBonus: 50, groups: [g('specter', 6, 1.5), g('runner', 12, 0.5, 6), g('drone', 8, 0.8, 12)] },
+  { hpScale: 1.6, clearBonus: 50, groups: [g('specter', 4, 1.5), g('walker', 1, 1, 4, 0), g('runner', 12, 0.5, 6), g('drone', 8, 0.8, 12)] },
   // v1.2.3: 20% of fit-test players lost here
   {
     hpScale: 1.65,
@@ -184,7 +185,7 @@ export const WAVES_SECTOR_3: WaveDef[] = [
   { hpScale: 1.35, clearBonus: 30, groups: [g('runner', 12, 0.6), g('drone', 12, 0.8, 5)] },
   { hpScale: 1.45, clearBonus: 40, groups: [g('juggernaut', 2, 6), g('drone', 14, 0.7, 3)] },
   { hpScale: 1.6, clearBonus: 45, groups: [g('specter', 7, 1.4), g('runner', 12, 0.5, 6)] },
-  { hpScale: 1.75, clearBonus: 50, groups: [g('spawner', 1, 1), g('drone', 16, 0.7, 3)] },
+  { hpScale: 1.75, clearBonus: 50, groups: [g('walker', 1, 1, 3), g('drone', 16, 0.7), g('runner', 8, 0.5, 10)] },
   { hpScale: 1.9, clearBonus: 60, groups: [g('juggernaut', 4, 4), g('specter', 6, 1.3, 6)] },
   { hpScale: 2.05, clearBonus: 65, groups: [g('runner', 22, 0.35), g('drone', 16, 0.6, 6)] },
   { hpScale: 2.2, clearBonus: 75, groups: [g('spawner', 2, 7), g('specter', 8, 1.2, 4)] },
@@ -222,7 +223,7 @@ export const WAVES_SECTOR_4: WaveDef[] = [
     clearBonus: 60,
     groups: [g('juggernaut', 1, 1, 0, 0), g('medic', 2, 3, 1, 0), g('drone', 16, 0.7, 4, 1)],
   },
-  { hpScale: 1.8, clearBonus: 65, groups: [g('specter', 5, 1.6), g('burrower', 5, 1.8, 5)] },
+  { hpScale: 1.8, clearBonus: 65, groups: [g('specter', 4, 1.6), g('walker', 1, 1, 4, 0), g('burrower', 4, 1.8, 6)] },
   {
     hpScale: 1.95,
     clearBonus: 80,
@@ -289,7 +290,7 @@ export const WAVES_SECTOR_5: WaveDef[] = [
   {
     hpScale: 1.8,
     clearBonus: 70,
-    groups: [g('plow', 2, 5), g('medic', 2, 3, 3), g('runner', 12, 0.5, 10)],
+    groups: [g('plow', 1, 1, 0, 0), g('walker', 1, 1, 4, 0), g('medic', 2, 3, 5), g('runner', 12, 0.5, 10)],
   },
   { hpScale: 1.95, clearBonus: 80, groups: [g('juggernaut', 2, 5), g('specter', 6, 1.4, 4), g('drone', 14, 0.6, 10)] },
   {

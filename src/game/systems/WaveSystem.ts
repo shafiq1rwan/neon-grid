@@ -1,5 +1,5 @@
 import { ECONOMY, WAVE_TIMING } from '../config';
-import type { EnemyType } from '../data/enemies';
+import { ENEMIES, type EnemyType } from '../data/enemies';
 import { waveEnemyCount, type WaveDef, type WaveGroup } from '../data/waves';
 
 export type WaveState = 'prewave' | 'spawning' | 'waiting' | 'complete';
@@ -27,6 +27,7 @@ export class WaveSystem {
   totalInWave = 0;
   /** Freeze the countdown (tutorial). */
   hold = false;
+  private readonly bosses: (EnemyType | null | undefined)[] = [];
   private runs: GroupRun[] = [];
   private elapsed = 0;
   /** Round-robin lane for groups without a fixed lane. */
@@ -52,6 +53,17 @@ export class WaveSystem {
   private waveAt(i: number): WaveDef {
     if (this.generate && !this.waves[i]) this.waves[i] = this.generate(i);
     return this.waves[i];
+  }
+
+  /** The boss of wave `i` (0-based), or null. Remembered, because the HUD asks every frame. */
+  bossAt(i: number): EnemyType | null {
+    if (i < 0 || i >= this.total) return null;
+    let boss = this.bosses[i];
+    if (boss === undefined) {
+      boss = this.waveAt(i).groups.find((grp) => ENEMIES[grp.type].boss)?.type ?? null;
+      this.bosses[i] = boss;
+    }
+    return boss;
   }
 
   /** 1-based number of the wave shown in the HUD. */

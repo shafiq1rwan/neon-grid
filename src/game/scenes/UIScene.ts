@@ -7,11 +7,12 @@ import { TOWERS, type TowerType } from '../data/towers';
 import { iconKey } from '../rendering/TowerRenderer';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
-import { enemyKey } from '../rendering/EnemyRenderer';
+import { enemyIconKey, enemyKey } from '../rendering/EnemyRenderer';
 import { storage } from '../utils/Storage';
 import { challengeProgress, challengesFor, needsWin } from '../data/challenges';
 import { isBossWave, newEndlessEnemies } from '../data/endless';
 import { HUD } from '../ui/HUD';
+import { BossBar } from '../ui/BossBar';
 import { WaveClearCard } from '../ui/WaveClearCard';
 import { TowerMenu } from '../ui/TowerMenu';
 import { Tutorial } from '../ui/Tutorial';
@@ -54,6 +55,7 @@ export class UIScene extends Phaser.Scene {
   private pauseEndlessBest!: Phaser.GameObjects.Text;
   private pauseResume!: NeonButton;
   private pauseLeaving = false;
+  private bossBar!: BossBar;
   private banner!: Phaser.GameObjects.Container;
   private bannerTitle!: Phaser.GameObjects.Text;
   private bannerSub!: Phaser.GameObjects.Text;
@@ -98,6 +100,7 @@ export class UIScene extends Phaser.Scene {
 
     this.createBanner();
     this.summary = new WaveClearCard(this);
+    this.bossBar = new BossBar(this);
     this.showTowerUnlock();
     this.createPauseLayer();
     let lastW = 0;
@@ -107,6 +110,7 @@ export class UIScene extends Phaser.Scene {
     centerCamera(this, (view) => {
       this.hud.layout(view);
       this.summary.layout(view);
+      this.bossBar.layout(view);
       this.pauseHint.setVisible(this.scale.canvas.clientWidth >= 1000
         && !window.matchMedia('(pointer: coarse)').matches);
       this.banner.setPosition(view.left + view.width / 2, view.top + 16 + this.bannerHeight / 2);
@@ -274,11 +278,14 @@ export class UIScene extends Phaser.Scene {
     const isFinal = !endless && index === total - 1;
     const boss = endless && isBossWave(index + 1);
     const fresh = (endless ? newEndlessEnemies(index + 1) : newEnemiesInWave(this.gs.mapIndex, index)).filter((t) => t !== 'mini');
+    // the mini-boss gets its card every time, not only the first
+    const miniBoss = this.gs.waves.bossAt(index) === 'walker';
+    if (miniBoss) fresh.unshift('walker');
     const introducesEnemy = fresh.length > 0;
     const waveLabel = isFinal ? 'FINAL WAVE' : boss ? `BOSS WAVE ${index + 1}`
       : endless ? `WAVE ${index + 1}` : `WAVE ${index + 1} / ${total}`;
     const accent = isFinal || boss ? COLORS.red : introducesEnemy ? ENEMIES[fresh[0]].color : COLORS.cyan;
-    this.bannerTitle.setText(introducesEnemy ? `${waveLabel}  /  NEW ENEMY` : waveLabel);
+    this.bannerTitle.setText(introducesEnemy ? `${waveLabel}  /  ${miniBoss ? 'MINI-BOSS' : 'NEW ENEMY'}` : waveLabel);
     this.bannerTitle.setColor(css(isFinal || boss ? COLORS.red : introducesEnemy ? COLORS.textDim : COLORS.text));
     this.bannerTitle.setFontSize(introducesEnemy ? 12 : 22);
     this.bannerTitle.setLetterSpacing(introducesEnemy ? 1 : 0);
@@ -292,7 +299,7 @@ export class UIScene extends Phaser.Scene {
       this.bannerEnemy.setText(def.name).setFontSize(22);
       if (this.bannerEnemy.width > 272) this.bannerEnemy.setFontSize(20);
       this.bannerSub.setText(def.tip);
-      this.bannerIcon.setTexture(enemyKey(def.type)).setScale(def.radius > 15 ? 0.65 : 1);
+      this.bannerIcon.setTexture(enemyIconKey(def.type)).setScale(def.radius > 15 ? 0.65 : 1);
       h = Math.max(104, 78 + this.bannerSub.height);
       this.bannerTitle.setPosition(-96, -h / 2 + 16).setOrigin(0);
       this.bannerEnemy.setPosition(-96, -h / 2 + 36);
@@ -580,6 +587,7 @@ export class UIScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const credits = this.gs.economy.credits;
     this.hud.update(this.time.now);
+    this.bossBar.update(this.gs.enemies.list, this.banner.visible || this.summary.visible, delta / 1000);
     this.menu.refresh(credits);
     this.panel.refresh(credits);
     if (!this.gs.isPaused) this.tutorial?.update(delta / 1000);
@@ -700,7 +708,7 @@ export class UIScene extends Phaser.Scene {
     let best = null as (typeof gs.enemies.list)[number] | null;
     for (const e of gs.enemies.list) {
       // only machines fully on screen, so the hand and label stay readable
-      if (!e.alive || e.hacked || e.burrowed || e.def.type === 'titan' || e.x < view.left + 90 || e.x > view.right - 90) continue;
+      if (!e.alive || e.hacked || e.burrowed || e.def.boss || e.x < view.left + 90 || e.x > view.right - 90) continue;
       if (!best || e.dist > best.dist) best = e;
     }
     if (best) hint.show({ x: best.x, y: best.y }, false, dt, view);

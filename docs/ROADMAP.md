@@ -25,7 +25,7 @@ The content plan after CrazyGames Full Launch. Drafted 2026-12-16 (dates revised
 |---|---|---|---|
 | **v1.2.6** | A few days after the 2026-12-30 release, once launch numbers look stable | Rewarded credit boost, faster on Chromebooks | ✅ Uploaded to CrazyGames, waiting to go live |
 | **v1.3 "Winter Protocol"** | Mid-January 2027 | Snow and frost by date, Sector 5 "Frostline" with the Plow Crawler, an Endless map for it, the limited *Frostbitten* reactor skin, new sector and Endless screens | 📦 Packaged as 1.3.0, not uploaded. Left: check on a real Chromebook and phone |
-| **v1.4 "Thermite"** | February | Flame Tower (unlocks in Sector 5 "Frostline"), wave 5 mini-boss, targeting choice, undo a tower, damage numbers per tower | 🔨 Flame Tower built 2026-12-30 (needs a play test); the rest not started |
+| **v1.4 "Thermite"** | February | Flame Tower (unlocks in Sector 5 "Frostline"), wave 5 mini-boss, targeting choice, undo a tower, damage numbers per tower | 🔨 Flame Tower and mini-boss built 2026-12-30 (need a play test); the rest not started |
 | **v1.5 "Evolution"** | March | Two evolutions for each of the 7 towers, Hard mode, 3x speed, settings; Spring and Summer looks | Planned |
 | **v1.6 "Skybridge"** | April | Freight train and fuel tanks, old turrets to hack, Daily Run, Sector 6 "Skybridge" | Planned |
 | **v1.7 "Black Market"** | May | Tower mods, glitched machines; Halloween look | Planned |
@@ -118,7 +118,7 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 - **Flames go around the Plow Crawler's blade.**
 - Burn never ticks on hacked machines, and nothing allocates per frame.
 
-**Wave 5 mini-boss:** a visible goal in the first minutes, with a reward. It answers the quiet exits in Sector 1 waves 2–4.
+**Wave 5 mini-boss, the Rail Walker:** ✅ built 2026-12-30. A visible goal in the first minutes, with a reward: armor plates that break off for credits, then a hack charge. It answers the quiet exits in Sector 1 waves 2–4, so the game counts down to it from wave 1. It also comes in Endless waves 5, 15, 25…
 
 **Controls and feedback**
 
