@@ -8,6 +8,8 @@ npm run build       # typecheck + production bundle
 npm run preview     # serve dist/ for a production smoke test
 ```
 
+The balance bot, speed test, screenshot and smoke-test scripts are in [`tools/`](../tools/README.md).
+
 ### Debug hook (dev only)
 
 `npm run dev` exposes the Phaser game as `window.__nwd`. Useful console snippets:

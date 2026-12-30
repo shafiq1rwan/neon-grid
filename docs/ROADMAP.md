@@ -120,7 +120,9 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 
 **Wave 5 mini-boss, the Rail Walker:** ✅ built 2026-12-30. A visible goal in the first minutes, with a reward: armor plates that break off for credits, then a hack charge. It answers the quiet exits in Sector 1 waves 2–4, so the game counts down to it from wave 1. It also comes in Endless waves 5, 15, 25…
 
-**Controls and feedback**
+**Also built 2026-12-30:** all enemies and towers redrawn in one style, new shot effects and tower sounds, a speed-up for crowded fights on phones, and an easier middle of Sector 4.
+
+**Controls and feedback** (not started; next up after the play test)
 
 - **Targeting choice** per tower: first, strongest or closest.
 - **Undo a tower:** full refund for a few seconds after building.

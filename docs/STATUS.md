@@ -4,9 +4,38 @@ Where the project stands, what's in flight and what to do next. Read this first 
 
 _Last updated: 2026-12-30 · **live on CrazyGames** as Neon Grid since 2026-12-30 · **1.2.6** uploaded (their upload 5), not served yet: the page still runs upload 4, from before the rename · v1.3 packaged as **1.3.0**, not uploaded_
 
+## Pick up here
+
+**State on 2026-12-30:** everything built so far is on `main` and live on the [test site](https://shafiq1rwan.github.io/neon-grid/). `main` is v1.4 work in progress, although `package.json` still says 1.3.0.
+
+**Waiting on others**
+- CrazyGames has to put 1.2.6 live. The [game page](https://www.crazygames.com/game/neon-grid-fiq) showed the old build and name on release day. Once it is live, upload 1.3.0.
+
+**Waiting on a play test** (test site, on a real phone)
+1. Are crowded late waves smooth now? The speed-up (90 machines: about 280 → 48 draw calls per frame) was only measured in a browser that imitates a phone.
+2. Does Sector 4 feel fair, or is it too easy now? The numbers are in [BALANCING.md](BALANCING.md).
+3. Do the redrawn towers look right at phone size, above all Laser (twin rails), Cryo (floating ice) and Flame (pump tower)?
+4. Are the new tower sounds good, or too heavy when many towers fire? Nobody has listened to them yet; only their loudness was measured.
+
+**Next steps, in order**
+1. Fix what the play test finds.
+2. Check 1.3.0 on a real Chromebook and phone, then upload it by **mid-January**: its winter skin can't be earned after 15 February. How to rebuild it is in the table below.
+3. Finish v1.4: targeting choice per tower (first, strongest, closest), undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
+4. Bump `version` to 1.4.0 before packaging v1.4.
+
+**Which commit builds which release**
+
+| Release | Build it from | State |
+| --- | --- | --- |
+| 1.2.6 | branch `release/1.2.6` (`5eadaf0`) | Uploaded, waiting to go live |
+| 1.3.0 | commit `b8e6efd` | Packaged, not uploaded |
+| 1.4.0 | `main` | In progress |
+
+To rebuild 1.3.0 on another PC: `git worktree add ../neon-grid-1.3.0 b8e6efd`, then run `npm install` and `npm run package:crazygames` in that folder. Upload the contents of its `release/neon-wasteland-v1.3.0-crazygames/` folder.
+
 ## Set up on a new PC
 
-1. Install **Node.js 20 or newer** (developed on Node 23; CI uses Node 22) and Git.
+1. Install **Node.js 20 or newer** (developed on Node 26; CI uses Node 22) and Git.
 2. Clone and run:
    ```bash
    git clone https://github.com/shafiq1rwan/neon-grid.git
@@ -15,9 +44,15 @@ _Last updated: 2026-12-30 · **live on CrazyGames** as Neon Grid since 2026-12-3
    npm run dev          # http://localhost:5173
    ```
 3. Before committing, check: `npm run build` (type-check plus production build) must pass.
-4. Build the Poki upload: `npm run package` → `release/neon-wasteland-v<version>.zip`. `release/` is git-ignored, so rebuild it on each machine.
+4. Build the CrazyGames upload: `npm run package:crazygames` → `release/neon-wasteland-v<version>-crazygames/` (see [CRAZYGAMES.md](CRAZYGAMES.md)). `npm run package` makes the Poki zip. `release/` is git-ignored, so rebuild it on each machine.
 
-Nothing else is machine-specific: there are no asset files to download, no environment variables and no secrets. AI assistants should read [CLAUDE.md](../CLAUDE.md), which is the project's working notes. A Claude Code session's own memory stays on the old PC, so anything important is written into these docs.
+The game needs nothing else: no asset files to download, no environment variables to set and no secrets.
+
+**Not in git, only on the old PC.** Copy these by hand if you want them:
+- `release/crazygames-assets/`: the CrazyGames cover images.
+- `output/mockups/`: design pictures and options, such as `towers/before-after.png` and `towers/flame-tower.gif`. Reference only.
+
+AI assistants should read [CLAUDE.md](../CLAUDE.md), which is the project's working notes. A Claude Code session's own memory stays on the old PC, so anything important is written into these docs.
 
 ## Where things are
 
@@ -27,6 +62,7 @@ Nothing else is machine-specific: there are no asset files to download, no envir
 | Live test build | <https://shafiq1rwan.github.io/neon-grid/>, auto-deployed by `.github/workflows/deploy.yml` on push to `main` |
 | Poki upload zip | `npm run package` → `release/` |
 | Static thumbnail | `output/marketing/poki-thumbnail.png` (1254², no text) plus the prompt used to generate it |
+| Test tools (balance bot, speed test, screenshots) | [`tools/`](../tools/README.md) |
 | Listing copy, categories, Poki checklist | [POKI_SUBMISSION.md](POKI_SUBMISSION.md) |
 
 ## What the game contains (v1.0.1)
@@ -50,7 +86,7 @@ Nothing else is machine-specific: there are no asset files to download, no envir
   - The Long Road: 12 waves, unlocks Cryo, Titan boss finale.
   - Crossfire Junction (v1.2.0): 12 waves, two roads that cross twice, Repair Drones and Burrowers, Titan finale with a repair escort.
   - Frostline (v1.3, unreleased): 12 waves, two roads around a rail yard, Plow Crawlers, Titan finale.
-- **Towers:** six, each with 3 visual and stat levels: Pulse, Cannon, Missile, Tesla, Laser, Cryo.
+- **Towers:** seven, each with 3 visual and stat levels: Pulse, Cannon, Missile, Tesla, Laser, Cryo and (v1.4, unlocked in Sector 5) Flame. All redrawn for v1.4 (2026-12-30).
 - **Enemies:** Drone, Rift Runner, Juggernaut, Shielded Specter, Swarm Spawner (+ Swarmlings), Titan boss, (Sector 4) Repair Drone and Burrower, (Sector 5) Plow Crawler, and (v1.4) the Rail Walker mini-boss. All redrawn for v1.4 (2026-12-30).
 - **Progression:** per-sector stars (15) plus 10 challenges, spent in the Workshop on permanent upgrades (v1.2.0); sector unlocks, a sector select screen, and NEXT SECTOR on victory.
 - **Tutorial:** hint-only (hand pointer, 2–3 words). It never blocks play.
@@ -122,7 +158,7 @@ The older items below are from the Poki period; some are done or superseded.
 
 - **Balance comes from a scripted bot, not real players.** Sector 3 is intentionally tight: the bot wins with 6–7 HP. The per-sector `difficulty` in `src/game/data/maps.ts` (1.05 / 1.4 / 1.84) is the main knob. Real players are weaker than the bot: tune Sector 1 against the weak strategies (`noup`, `pulse`). See [BALANCING.md](BALANCING.md).
 - **Outside Poki** (local dev and GitHub Pages), `PokiSDK.init()` may never resolve. The game boots after a 3 s timeout, shows no ads and hides Revive. In dev the SDK is skipped unless the URL has `?poki`.
-- **Test tooling isn't in the repo.** The Playwright smoke tests and the balance bot were run from a temporary folder. The approach and console snippets are in [TESTING.md](TESTING.md) and [BALANCING.md](BALANCING.md), so they can be recreated with `playwright-core` and Edge/Chrome.
+- **Test tools** are in [`tools/`](../tools/README.md): balance bot, phone-mode speed test, screenshots and a build smoke test. They run in a hidden desktop browser, so they don't replace a test on a real phone or Chromebook.
 - **Phaser quirks with workarounds in place:**
   - A rotation resize bug, handled by `keepScaleInSync` in `main.ts`.
   - "Framebuffer status: Incomplete Attachment" on Poki, when the frame is briefly squeezed to a sliver. Fixed in v1.1.1 with `scale.max` 4096 and a minimum-size guard. Keep both.

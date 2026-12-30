@@ -10,9 +10,22 @@ A Phaser 3 + TypeScript (strict) + Vite tower defense game for Poki. There are n
 - `npm run typecheck`: types only.
 - `npm run package`: build + zip into `release/` for the Poki upload. Bump `version` in package.json first.
 - `npm run package:crazygames`: the CrazyGames build (`vite --mode crazygames`, `.env.crazygames`), zipped as `…-crazygames.zip`. It carries no Poki SDK or branding. See `docs/CRAZYGAMES.md`.
+- `tools/*.mjs`: balance bot (`simbot`), phone-mode speed test (`perf`), screenshots (`screens`, `towers`) and a build smoke test (`smoke`). All but `smoke` need the dev server running; see `tools/README.md`. Run `simbot` after balance changes and `perf` after rendering changes.
 
 ## Current state
 See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the release routine. Keep it updated when status changes.
+
+## Working agreement
+- Commit only when the owner says so, and push only when asked. Never force-push or rewrite pushed history. Check `git status` first: another assistant (Codex) sometimes edits the same tree.
+- Pushing to `main` updates the public test site.
+- For a visual change, show pictures made with the real game's art, as local files in `output/mockups/` (git-ignored). For a new design, offer 2–3 options to choose from. Don't publish them online.
+- Keep replies short and in plain words.
+
+## Art direction (agreed with the owner)
+- Machines and towers share one style, built from `rendering/MachineKit.ts`: dark metal, armor plates in the unit's color and a thin neon outline. No strong glow, no flat or plain shapes.
+- Enemies are simple, compact shapes that fit inside the 62 px road. No long noses or trailing parts.
+- Towers must still look like towers, and stand exactly on the middle of their platform. Tesla, Cryo and Flame are tall; Pulse, Cannon, Missile and Laser are low gun turrets.
+- The Flame Tower reads as gas being pumped and sprayed as fire: fuel tank, moving pumps, nozzle on top.
 
 ## Where things live
 - Balance and content: `src/game/data/*.ts` (campaign sectors live in `MAPS` in `maps.ts`, with wave lists in `waves.ts`) and `ECONOMY` / `WAVE_TIMING` in `src/game/config.ts`.
