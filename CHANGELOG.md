@@ -10,6 +10,8 @@
 - **Boss health bar** at the top of the screen for the Rail Walker and the Titan, with gold notches where the next armor plate breaks.
 
 ### Changed
+- **All enemies redrawn** to match the Rail Walker: armor plates over dark metal, a thin neon outline in each machine's color, spinning fans on the flyers, and torn armor on damaged tanks. Most are drawn slightly smaller so they sit inside the road. Stats and hit sizes are unchanged.
+- **The Titan is now a battering ram:** one big red arrowhead pushed by a tracked twin-gun turret.
 - Sector 1 wave 5 has the Rail Walker instead of two Juggernauts; Juggernauts now first appear in wave 6. Wave 5 of the other sectors swaps some machines for it.
 
 ## 1.3.0 "Winter Protocol" — packaged 2026-12-30, not uploaded yet

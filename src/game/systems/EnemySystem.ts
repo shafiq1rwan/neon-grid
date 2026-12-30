@@ -5,7 +5,7 @@ import { TOWERS, type TowerDef } from '../data/towers';
 import { Enemy } from '../entities/Enemy';
 import { sfx } from '../audio/SoundSystem';
 import type { Effects } from '../rendering/EffectsRenderer';
-import { TANK_TEXTURES } from '../rendering/EnemyRenderer';
+import { ENEMY_ART_SCALE, FAN_TEXTURES, TANK_TEXTURES, type FanType } from '../rendering/EnemyRenderer';
 import { rotateToward, type PathData, type PathSample } from '../utils/MathUtils';
 import { Targeting } from './TargetingSystem';
 
@@ -325,6 +325,11 @@ export class EnemySystem {
     this.effects.engineExhaust(e.x - Math.cos(e.angle) * 22, e.y - 6 - Math.sin(e.angle) * 22, true);
   }
 
+  private spinFans(e: Enemy, type: FanType, t: number): void {
+    const key = FAN_TEXTURES[type][Math.floor(t * 22) % 3];
+    if (e.sprite.texture.key !== key) e.sprite.setTexture(key);
+  }
+
   private place(e: Enemy, _dt: number): void {
     const t = this.time + e.phase;
     let bob = 0;
@@ -332,6 +337,7 @@ export class EnemySystem {
     switch (e.def.type) {
       case 'drone':
       case 'mini':
+        this.spinFans(e, e.def.type, t);
         bob = Math.sin(t * 6) * 1.5;
         scale = 1 + Math.sin(t * 12) * 0.03;
         break;
@@ -341,17 +347,19 @@ export class EnemySystem {
       case 'juggernaut':
       case 'titan':
       case 'plow': {
-        const size = e.def.type === 'titan' ? 1.6 : 1;
+        const size = ENEMY_ART_SCALE[e.def.type];
         const frame = Math.floor(e.dist / (1.5 * size)) % 4;
         const key = TANK_TEXTURES[e.def.type][e.damagedLook ? 1 : 0][frame];
         if (e.sprite.texture.key !== key) e.sprite.setTexture(key);
-        bob = Math.sin(e.dist * 0.4 / size) * 0.35;
+        bob = Math.sin(e.dist * 0.4) * 0.35;
         break;
       }
       case 'spawner':
+        this.spinFans(e, 'spawner', t);
         bob = Math.sin(t * 2) * 1.2;
         break;
       case 'medic':
+        this.spinFans(e, 'medic', t);
         bob = Math.sin(t * 3.5) * 2;
         break;
       case 'walker':

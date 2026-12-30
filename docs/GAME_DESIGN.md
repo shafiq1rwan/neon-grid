@@ -153,13 +153,13 @@ Base values below. Each wave multiplies HP and shield by its `hpScale`.
 
 | Enemy | HP | Shield | Armor | Speed (px/s) | Reward | Leak dmg | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Corrupted Drone | 60 | — | — | 64 | 5 | 1 | Basic quadcopter |
+| Corrupted Drone | 60 | — | — | 64 | 5 | 1 | Armored quadcopter with twin guns |
 | Rift Runner | 44 | — | — | 128 | 7 | 1 | Fast; teal trail |
 | Wasteland Juggernaut | 560 | — | 5 | 34 | 30 | 3 | Tank; looks damaged below 50% HP |
 | Shielded Specter | 120 | 130 | — | 58 | 18 | 2 | Purple shield bubble shatters when broken |
 | Swarm Spawner | 540 | — | 2 | 38 | 36 | 3 | Releases 2 swarmlings every 4.5 s |
 | Swarmling (spawned) | 22 | — | — | 82 | 2 | 1 | Starts at the spawner's position and follows the rest of the road |
-| **Titan War Machine** (boss) | 2600 | — | 8 | 22 | 220 | 10 | Sector 3 and 4 finale. A huge red war machine with twin cannons; looks damaged below 50% HP |
+| **Titan War Machine** (boss) | 2600 | — | 8 | 22 | 220 | 10 | Finale of Sectors 3, 4 and 5. A battering ram: a big red arrowhead pushed by a tracked twin-gun turret; looks damaged below 50% HP |
 | **Rail Walker** (mini-boss) | 700 | — | 2 | 30 | 50 + 3 × 15 | 4 | Wave 5 of every sector. Three armor plates break off for credits; destroying it also gives 1 hack charge |
 | **Repair Drone** | 150 | — | — | 42 | 20 | 2 | Sector 4. Every 3 s, each damaged machine within 105 px gets back 15% of its max HP (at most 40 × HP scale per pulse) |
 | **Burrower** | 200 | — | 3 | 52 | 18 | 2 | Sector 4. Up for 4 s, then digs in for 150 px of road |
@@ -169,14 +169,14 @@ Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1
 
 ### Repair Drone (medic)
 
-- A round hover-saucer with a green repair cross and two welding arms. It glows brighter as its next pulse charges.
+- An octagonal green hover-drone with a glowing repair cross, two fans and two welding arms. It glows brighter as its next pulse charges.
 - **Pulse:** a green ring at its repair radius, plus green beams to every machine it repaired. Each repaired machine also gets a small spark.
 - It never repairs itself, hacked machines or burrowed ones, and it only pulses when something in range is damaged (otherwise it waits, fully charged). Heavies repaired back above half HP lose their battle-damage look.
 - It's slower than drones and a bit faster than Juggernauts, so it drifts through a pack and escorts heavies. It's fragile (no armor) and costs 1 hack charge. A hacked Repair Drone repairs nothing, and its blast takes out the pack it was healing. Splash and chains catch it in the middle of the pack.
 
 ### Burrower
 
-- A segmented digging machine with a spiral drill nose.
+- A banded digging machine with claws and a spiral steel drill for a nose.
 - **Cycle:** above ground for 4 s, then it digs in (0.35 s sink animation), travels 150 px of road underground and pops back up with a burst of dirt. While burrowed it shows as a dirt mound that ploughs along the road, with a dust wake.
 - **While burrowed:** untargetable and immune to everything: towers, beams, chains, splash, frost, hacks and hack blasts. Its health bar is hidden.
 - It never digs in when that would leave it underground within 140 px of the end of its road, so it always surfaces before the reactor.
@@ -184,7 +184,7 @@ Each sector also has a `difficulty` multiplier on enemy HP and shields (1.05 / 1
 
 ### Plow Crawler
 
-- A yellow tracked crawler behind a wide, striped blade with an ice-blue edge. Its red-lit engine is exposed at the back.
+- A yellow tracked crawler behind a wide, striped, spiked blade with an ice-blue edge. Its red-lit engine is exposed at the back.
 - **Front block:** Pulse bolts, Cannon shells and Tesla arcs that arrive within 60° of its heading deal only 30% damage, with icy sparks off the blade instead of the white hit flash.
 - **Not blocked:** Missile splash, Laser beams, Cryo frost, hack blasts, and anything from the side or behind.
 - The counter is placement: towers beside a straight or after a bend fire into its side and back. Tesla arcs that jump from a machine behind it also get past the blade.

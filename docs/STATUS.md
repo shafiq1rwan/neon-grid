@@ -51,7 +51,7 @@ Nothing else is machine-specific: there are no asset files to download, no envir
   - Crossfire Junction (v1.2.0): 12 waves, two roads that cross twice, Repair Drones and Burrowers, Titan finale with a repair escort.
   - Frostline (v1.3, unreleased): 12 waves, two roads around a rail yard, Plow Crawlers, Titan finale.
 - **Towers:** six, each with 3 visual and stat levels: Pulse, Cannon, Missile, Tesla, Laser, Cryo.
-- **Enemies:** Drone, Rift Runner, Juggernaut, Shielded Specter, Swarm Spawner (+ Swarmlings), Titan boss, (Sector 4) Repair Drone and Burrower, and (Sector 5) Plow Crawler.
+- **Enemies:** Drone, Rift Runner, Juggernaut, Shielded Specter, Swarm Spawner (+ Swarmlings), Titan boss, (Sector 4) Repair Drone and Burrower, (Sector 5) Plow Crawler, and (v1.4) the Rail Walker mini-boss. All redrawn for v1.4 (2026-12-30).
 - **Progression:** per-sector stars (15) plus 10 challenges, spent in the Workshop on permanent upgrades (v1.2.0); sector unlocks, a sector select screen, and NEXT SECTOR on victory.
 - **Tutorial:** hint-only (hand pointer, 2–3 words). It never blocks play.
 - **Poki:** SDK adapter, commercial breaks between runs, and a rewarded revive that follows Poki's button rules.

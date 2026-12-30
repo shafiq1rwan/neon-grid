@@ -85,6 +85,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Juggernaut/Titan treads animate with travel distance and slow with frost. Exhaust trails the rear; damage smoke appears below 50% HP and thickens below 25%.
 - [ ] Tank armor hits spark; tank destruction throws fragments, with a larger Titan blast. Pause freezes these effects; 2x accelerates them; restart leaves no duplicate emitters.
 - [ ] Spawners glow, then release swarmlings that keep following the road.
+- [ ] Every enemy has a thin outline in its own color, and its details stay readable at phone size. Fans spin on Drones, Swarmlings, Spawners and Repair Drones, and stop when the game is paused.
 - [ ] Health bars appear only on damaged enemies.
 - [ ] Enemies reaching the reactor cost HP, with a red flash and a small screen shake.
 

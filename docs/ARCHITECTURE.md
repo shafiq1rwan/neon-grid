@@ -72,6 +72,7 @@ src/game/systems/
 src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
   TowerRenderer.ts          base / gun / icon textures per type × level
+  MachineKit.ts             shared enemy parts (armor, tracks, fans, guns, cores) and `bakeMachine`, which adds the neon outline
   EnemyRenderer.ts          enemy, shield bubble, spawner hatch textures
   EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery)
   ReactorRenderer.ts        the reactor in every skin (base, ring, core), baked on first use; preview for menus
@@ -95,7 +96,7 @@ scripts/package.mjs         zips dist/ into release/<name>-v<version>.zip
 - **One full-screen layer.** `placeViewBackground` crops the map's background to the visible area and paints the vignette into it (rebuilt on resize or map change). Full-screen transparent layers are the dearest thing on weak GPUs, so don't add new ones to the battlefield. MSAA is off (`antialiasGL: false`).
 - **Seasons.** `utils/Season.ts` decides the look once at load, by local date. In winter, `EnvironmentRenderer` calls the snow and frost helpers while it bakes. They use their own random stream (`snow`), never the map's `rng`, so the scenery doesn't move when the season changes. Falling snow runs on world time: it stops when the game pauses and slows during a hack.
 - **Towers** are a static `base` texture plus a rotating `gun` texture (and a black-tinted copy of the gun as its shadow) plus an additive `fx_glow` core. Upgrading swaps textures. The Tesla tower is one tall base texture plus a floating orb sprite.
-- **Enemies** are one rotated sprite plus a shadow. Specters add a shield sprite; Spawners add a hatch glow.
+- **Enemies** are one rotated sprite plus a shadow. Tanks swap between 4 baked tread frames and flyers with fans between 3 baked fan frames. Specters add a shield sprite; Spawners add a hatch glow.
 - **One shared `Graphics` object** draws all transient lines (tesla arcs, laser beams) and is cleared each frame. **One more** draws every health bar.
 - **Particles:** one emitter per colour, created lazily, using `explode()` / `emitParticleAt()`.
 - **Pooling:** projectiles, shockwave rings, flashes and floating text are pooled.
@@ -135,7 +136,7 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
 ### Add an enemy
 
 1. Add the type and its stats to `data/enemies.ts`.
-2. Draw it in `EnemyRenderer` and register its texture size in `ENEMY_TEX_SIZE`.
+2. Draw it in `EnemyRenderer`, facing +X, from `MachineKit` parts. Bake it with `bakeMachine` (through the local `machine` helper), and register its texture size in `ENEMY_TEX_SIZE` and its drawing scale in `ENEMY_ART_SCALE`. Keep the shape simple and compact, inside the 62 px road, and leave the outline thin: a stronger glow hides the detail. Machines with fans go in `FAN_ART`, tanks in `TANK_ART`.
 3. Optional: add idle motion in `EnemySystem.place`.
 4. Use it in `data/waves.ts`. The wave banner introduces it automatically, using its `tip`.
 5. For a boss, set `boss: true`: it can't be hacked and it gets the top health bar, the gold mark on the wave track and the countdown on wave cards. `plates` (armor that breaks off for credits) works only with a rig that draws the plates, like the Rail Walker's.

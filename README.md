@@ -56,7 +56,7 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 | Shielded Specter     | Energy shield absorbs damage first            |
 | Swarm Spawner        | Releases swarmlings that follow the road      |
 | Rail Walker         | Wave 5 mini-boss on four legs: its armor breaks off for credits |
-| Titan War Machine    | Sector 3 boss: massive armor, resists frost slow |
+| Titan War Machine    | Boss of Sectors 3 to 5: a giant battering ram with massive armor, resists frost slow |
 
 ## Project layout
 

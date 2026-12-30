@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { COLORS, css } from '../config';
 import type { Effects } from './EffectsRenderer';
 import {
-  bakeTexture,
   bolt,
   circle,
   energyCore,
@@ -19,6 +18,7 @@ import {
   vents,
   type Ctx,
 } from './CanvasKit';
+import { ARMOR, GUNMETAL, HOT, INK, bakeMachine, dropShadow } from './MachineKit';
 
 /*
  * Rail Walker, the wave 5 mini-boss: a four-legged artillery machine. The hull is
@@ -28,10 +28,8 @@ import {
 
 /** Keeps the whole machine smaller than the Titan, with its feet on the road (62 px wide). */
 const ART = 0.63;
-const GUN = 0x2c2f3d;
-const BRASS = 0x7d5a1c;
-const INK = '#0a101b';
-const HOT = 0xff7a2a;
+const GUN = GUNMETAL;
+const BRASS = ARMOR.gold;
 
 /** Leg segment lengths (px). */
 const THIGH = 16.5;
@@ -44,44 +42,34 @@ const REACH = 14;
 
 /** Armour plates in break order, last first: `x`, `y` is the centre on the hull, `out` the way it flies off. */
 const PLATES = [
-  { key: 'walker_plate_rear', x: -30, y: 0, out: Math.PI, w: 28, h: 48 },
-  { key: 'walker_plate_left', x: 5, y: -20, out: -Math.PI / 2, w: 60, h: 34 },
-  { key: 'walker_plate_right', x: 5, y: 20, out: Math.PI / 2, w: 60, h: 34 },
+  { key: 'walker_plate_rear', x: -30, y: 0, out: Math.PI, w: 34, h: 48 },
+  { key: 'walker_plate_left', x: 5, y: -20, out: -Math.PI / 2, w: 60, h: 36 },
+  { key: 'walker_plate_right', x: 5, y: 20, out: Math.PI / 2, w: 60, h: 36 },
 ];
 
 export function generateWalkerTextures(scene: Phaser.Scene): void {
-  const make = (key: string, w: number, h: number, draw: (ctx: Ctx) => void): void =>
-    bakeTexture(scene, key, w, h, (ctx) => {
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(ART, ART);
-      draw(ctx);
-    });
+  // each part has its own outline: red for the machine, gold for the armour that breaks off
+  const make = (key: string, w: number, h: number, draw: (ctx: Ctx) => void, color: number = COLORS.red, outline = 1): void =>
+    bakeMachine(scene, key, w, h, { color, scale: ART, outline }, draw);
   make('en_walker', 78, 60, drawHull);
-  make('walker_top', 124, 44, drawTop);
+  make('walker_top', 124, 48, drawTop);
   for (const p of PLATES) {
     make(p.key, p.w, p.h, (ctx) => {
       ctx.translate(-p.x, -p.y);
       drawPlate(ctx, p.out);
-    });
+    }, COLORS.gold);
   }
-  make('walker_thigh', 40, 18, drawThigh);
-  make('walker_shin', 40, 14, drawShin);
-  make('walker_foot', 24, 24, drawFoot);
+  make('walker_thigh', 48, 26, drawThigh, COLORS.red, 0.35);
+  make('walker_shin', 48, 24, drawShin, COLORS.red, 0.35);
+  make('walker_foot', 32, 32, drawFoot, COLORS.red, 0.6);
   // the whole machine for banners and cards
   make('walker_icon', 112, 100, drawWhole);
-}
-
-function drop(ctx: Ctx, pts: number[], dx: number, dy: number): void {
-  ctx.save();
-  ctx.translate(dx, dy);
-  fillPoly(ctx, pts, 'rgba(0,0,0,0.45)');
-  ctx.restore();
 }
 
 function drawHull(ctx: Ctx): void {
   const c = COLORS.red;
   const hull = [-42, -12, -32, -23, 22, -23, 34, -12, 34, 12, 22, 23, -32, 23, -42, 12];
-  drop(ctx, hull, 2, 5);
+  dropShadow(ctx, hull, 2, 5);
   fillPoly(ctx, hull, metalGradient(ctx, -42, -23, 76, 46, GUN, 1.75, 0.6), INK, 2);
   line(ctx, -31, -21.5, 21, -21.5, css(shade(c, 0.8)), 1.4);
   // hot machinery, seen once the armour is off
@@ -106,7 +94,7 @@ function drawPlate(ctx: Ctx, out: number): void {
     : [-18, 9, 20, 9, 31, 13, 24, 29, -14, 30, -22, 22].map((v, i) => (i % 2 ? v * s : v));
   const x = rear ? -39 : -22;
   const y = rear ? -20 : s > 0 ? 9 : -30;
-  drop(ctx, pts, 1, 2.5);
+  dropShadow(ctx, pts, 1, 2.5);
   fillPoly(ctx, pts, metalGradient(ctx, x, y, rear ? 19 : 53, rear ? 40 : 21, BRASS, 1.95, 0.6));
   ctx.save();
   polyPath(ctx, pts);
@@ -134,12 +122,12 @@ function drawPlate(ctx: Ctx, out: number): void {
 /** Turret and rail cannon: two rails with charged coils between them. */
 function drawTop(ctx: Ctx): void {
   const c = COLORS.red;
-  drop(ctx, [-10, -6, 66, -6, 66, 6, -10, 6], 1, 4);
+  dropShadow(ctx, [-10, -6, 66, -6, 66, 6, -10, 6], 1, 4);
   for (const s of [-1, 1]) fillRR(ctx, 0, s * 4.8 - 2.4, 66, 4.8, 1, '#28323f', '#8791a1', 1.2);
   for (let k = 0; k < 5; k++) neonLine(ctx, 23 + k * 9, -2, 23 + k * 9, 2, c, 2.8, 4);
   for (const s of [-1, 1]) fillPoly(ctx, [59, s * 9.5, 70, s * 8.5, 70, s * 3, 59, s * 2.5], '#4a5464', '#9298a0', 1.2);
   const turret = [-24, -9, -16, -15, 6, -15, 18, -8, 18, 8, 6, 15, -16, 15, -24, 9];
-  drop(ctx, turret, 1, 3);
+  dropShadow(ctx, turret, 1, 3);
   fillPoly(ctx, turret, metalGradient(ctx, -24, -15, 42, 30, shade(GUN, 1.3), 1.9, 0.75), INK, 2);
   line(ctx, -15, -13.4, 5, -13.4, css(shade(c, 1.1)), 1.5);
   circle(ctx, -4, 0, 8.6, '#151b25', css(shade(c, 0.65)), 1.4);
@@ -165,7 +153,6 @@ function drawShin(ctx: Ctx): void {
 }
 
 function drawFoot(ctx: Ctx): void {
-  circle(ctx, 1, 2, 11, 'rgba(0,0,0,0.35)');
   fillPoly(ctx, regularPoly(0, 0, 9.5, 6), '#1b222f', '#697384', 1.7);
   fillPoly(ctx, regularPoly(0, 0, 5, 6), '#39434f', INK, 1.2);
 }
