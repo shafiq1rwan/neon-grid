@@ -36,7 +36,7 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 - Tap a built tower to see its stats, its range, and the **Upgrade** (3 levels) and **Sell** (70% refund) buttons.
 - Tap the red **beacon** near the road entrance to start the next wave early. You get bonus credits for every second left on the countdown.
 - Top-right buttons: sound, game speed (1x/2x) and pause.
-- Keyboard shortcuts: `Space` next wave, `1–6` quick build (in drawer order), `U` upgrade, `S` sell, `F` speed, `P`/`Esc` pause.
+- Keyboard shortcuts: `Space` next wave, `1–7` quick build (in drawer order), `U` upgrade, `S` sell, `F` speed, `P`/`Esc` pause.
 
 | Tower   | Role                                                     |
 | ------- | -------------------------------------------------------- |
@@ -46,6 +46,7 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 | Tesla   | Arcs that chain between enemies; 2x damage to shields    |
 | Laser   | Sustained beam after a warm-up; pierces armor (unlocked in Sector 2) |
 | Cryo    | Frost pulse slows everything in range; frozen machines take +15% damage (unlocked in Sector 3) |
+| Flame   | Short cone of fire; machines keep burning after they leave it; weak against armor (unlocked in Sector 5) |
 
 | Enemy                | Trait                                         |
 | -------------------- | --------------------------------------------- |

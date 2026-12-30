@@ -34,6 +34,13 @@ export class Enemy {
   /** Current frost slow (fraction of speed removed) and its remaining time. */
   slowAmount = 0;
   slowTimer = 0;
+  /** On fire: burn damage per second, seconds left, and the timers for its damage ticks and flames. */
+  burnDps = 0;
+  burnTimer = 0;
+  burnTick = 0;
+  burnFxTimer = 0;
+  /** Gap between steam bursts when fire hits a frozen machine. */
+  steamTimer = 0;
   spawnTimer = 0;
   trailTimer = 0;
   exhaustTimer = 0;

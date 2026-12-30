@@ -191,6 +191,24 @@ Runs vary a little because of the random lateral lane offsets.
 - **Don't shorten `betweenWaves` blindly.** Cutting it from 14 s to 8 s made waves stack so much that the no-hack bot lost Sectors 1 and 2 (it had 13 and 10 HP left). Dead time is cut instead by `afterFieldClear` (next wave 3 s after the field is clear), which never adds overlap. Bot runs with it (no-hack / perfect hacker): Sector 1 13/20 HP, Sector 2 9/20, Sector 3 6/13, the same as before. The bot's defence never clears the field before the countdown ends, so its run times didn't change.
 - The **early-call bonus** rewards confident players. If you raise `earlyCallBonusPerSecond`, the snowball gets stronger.
 
+## Flame Tower (v1.4, unreleased)
+
+The tower unlocks in Sector 5. Sectors 2–4 were measured with it available before that was decided, and show how it compares; they are not affected in the game.
+
+Bot results in HP left (no hacking; L12 = lost on wave 12). `mixed` never builds a Flame Tower, so it is the baseline. `3 flames` uses three in a mixed build.
+
+| Sector | mixed (baseline) | 3 flames in the mix | flame only |
+| --- | --- | --- | --- |
+| 2 | 15, 15, 15 | 17, 20, 20 | L6 (Juggernauts, Specters) |
+| 3 | 13, 14, 17 | 17, 17, 17 | L10 |
+| 4 | 9, 9, 9 | 4, 8, 2 | not run |
+| 5 | 20, 20, 20 (20, 20, 20 with one flame) | 10, 10, 10 | not run |
+| 2 Endless | wave 23 | wave 23 | not run |
+
+"Flame only" was run before the level 2 and 3 numbers were raised slightly (37 → 40 and 58 → 68 damage per second).
+
+Same build order with only the fifth tower changed (Sector 3): Cryo 17 HP; Flame 6; Laser L12 / 7; Tesla 11 / 3; Pulse L12; Missile L8. So Flame is about as good as a Laser in that slot, and neither useless nor dominant. The bot is very sensitive to build order, so compare towers in the same slot, not across builds.
+
 ## Re-validating balance
 
 To get a quick difficulty read after changing numbers, run a scripted bot from the browser console during development (the dev build exposes `window.__nwd`).

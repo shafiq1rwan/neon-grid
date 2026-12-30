@@ -76,6 +76,7 @@ src/game/rendering/
   EnvironmentRenderer.ts    per-map background (battlefield + VIEW_PAD scenery)
   ReactorRenderer.ts        the reactor in every skin (base, ring, core), baked on first use; preview for menus
   WinterRenderer.ts         snow and frost baked into the background, snowflake textures, snow on the menu title
+  FlameRenderer.ts          the Flame Tower's jet (reused sprites) and its textures
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result
 src/game/ui/                widgets (NeonButton, panels, icons), HUD, TowerMenu, UpgradePanel, Tutorial (hints)
@@ -122,13 +123,13 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
 ### Add a tower
 
 1. Add the type to `TowerType` and an entry in `TOWERS` / `TOWER_ORDER` (`data/towers.ts`). Add role text to `ROLES` / `MOBILE_ROLES` in `TowerMenu.ts`.
-2. Pick an `attack` kind (`bolt`, `shell`, `missile`, `chain`, `beam`, `frost`). To add a new kind, handle it in `TowerSystem.updateTower`, and in `perkLine` / `statValues` for the UI.
+2. Pick an `attack` kind (`bolt`, `shell`, `missile`, `chain`, `beam`, `frost`, `flame`). To add a new kind, handle it in `TowerSystem.updateTower`, and in `perkLine` / `statValues` for the UI.
 3. Art:
-   - Rotating turrets: draw the weapon in `TowerRenderer.drawGun` and add a muzzle length in `Tower.ts` (`MUZZLE`).
+   - Rotating turrets: draw the weapon in `TowerRenderer.drawGun` and add a muzzle length in `muzzleDistance` (same file).
    - Stationary towers (like Tesla and Cryo): bake a single base texture, and give them a branch in the `Tower` constructor, `pivotY` and `updateVisuals`.
 4. Add a firing sound to `SfxName` and to `SoundSystem.play`.
 5. Add it to a sector's `towers` list in `data/maps.ts`. The sector that first lists it shows the "NEW TOWER UNLOCKED" reveal and the sector-card chip automatically.
-6. The build drawer sizes its cards to the sector's tower count. Check it on a phone if a sector offers more than 6.
+6. The build drawer sizes its cards to the sector's tower count. Seven fit in one row (about 85 px per card on a small phone); an eighth would add a second page.
 
 ### Add an enemy
 

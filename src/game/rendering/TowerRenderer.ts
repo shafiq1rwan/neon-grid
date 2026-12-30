@@ -68,6 +68,7 @@ export function muzzleDistance(type: TowerType, level: number): number {
     case 'cannon': distance = cannonBarrelLength(level) + 12; break;
     case 'missile': distance = 17.5; break;
     case 'laser': distance = laserBarrelLength(level) + 6.5; break;
+    case 'flame': distance = flameBarrelLength(level) + 13; break;
   }
   return distance * weaponScale(level);
 }
@@ -82,6 +83,10 @@ function cannonBarrelLength(level: number): number {
 
 function laserBarrelLength(level: number): number {
   return 26 + (level - 1) * 4;
+}
+
+function flameBarrelLength(level: number): number {
+  return 15 + (level - 1) * 3;
 }
 
 /** Height of the cryo crystal's centre above the tower centre for a level. */
@@ -266,6 +271,9 @@ function drawGun(ctx: Ctx, type: TowerType, level: number, color: number): void 
       break;
     case 'laser':
       drawLaserGun(ctx, level, color);
+      break;
+    case 'flame':
+      drawFlameGun(ctx, level, color);
       break;
     case 'tesla':
       break;
@@ -522,6 +530,86 @@ function drawLaserGun(ctx: Ctx, level: number, c: number): void {
   energyCore(ctx, -4, 0, 3.6 + (level - 1) * 0.9, c);
   bolt(ctx, -14, -8, 1.1);
   bolt(ctx, -14, 8, 1.1);
+}
+
+/** Twin fuel tanks behind a wide, heat-stained nozzle. */
+function drawFlameGun(ctx: Ctx, level: number, c: number): void {
+  const len = flameBarrelLength(level);
+  const hot = 0xffc23a;
+
+  // fuel tanks slung on both sides of the rear, with a glowing level window
+  const tankY = 11 + level * 2.5;
+  const tankR = 4.5 + level * 1.4;
+  const tankL = 22 + level * 3;
+  for (const s of [-1, 1]) {
+    const y = s * tankY;
+    const g = ctx.createLinearGradient(0, y - tankR, 0, y + tankR);
+    g.addColorStop(0, css(shade(RAISED, 2)));
+    g.addColorStop(0.4, css(shade(RAISED, 1.15)));
+    g.addColorStop(1, css(shade(RAISED, 0.5)));
+    fillRR(ctx, -24, y - tankR, tankL, tankR * 2, tankR, g, EDGE, 1.1);
+    ctx.save();
+    glow(ctx, c, 7);
+    fillRR(ctx, -18, y - 1.7, tankL - 12, 3.4, 1.7, css(c));
+    ctx.restore();
+    fillRR(ctx, -17, y - 0.7, (tankL - 14) * 0.6, 1.2, 0.6, css(hot));
+    for (const bx of [-20.5, tankL - 28]) line(ctx, bx, y - tankR + 1, bx, y + tankR - 1, 'rgba(0,0,0,0.6)', 1.5);
+    // fuel hose bending into the nozzle
+    ctx.beginPath();
+    ctx.moveTo(tankL - 25, y);
+    ctx.quadraticCurveTo(12, y, 13, s * 5);
+    ctx.strokeStyle = '#05080f';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = css(level === 1 ? 0x4a5e82 : c);
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
+
+  // barrel with cooling slots that glow with the heat inside
+  const bh = 5 + level * 0.8;
+  fillRR(ctx, 4, -bh, len, bh * 2, 2, metalGradient(ctx, 4, -bh, len, bh * 2, DARK, 2.3, 0.8), EDGE);
+  for (let k = 0; k < level + 1; k++) neonLine(ctx, 10 + k * 4, -bh + 2.6, 10 + k * 4, bh - 2.6, c, 1.6, 6);
+
+  // flared nozzle: dark metal, burnt orange towards the lip
+  const nx = 4 + len;
+  const flare = 8 + level * 2;
+  const bell = ctx.createLinearGradient(nx - 2, 0, nx + 9, 0);
+  bell.addColorStop(0, css(shade(RAISED, 1.3)));
+  bell.addColorStop(0.55, css(0x54413f));
+  bell.addColorStop(1, css(0xb4502a));
+  fillPoly(ctx, [nx - 2, -bh - 1, nx + 9, -flare, nx + 9, flare, nx - 2, bh + 1], bell, EDGE, 1.1);
+  ctx.save();
+  glow(ctx, c, 10);
+  ellipse(ctx, nx + 9, 0, 2.6, flare - 1.5, radial(ctx, nx + 9, 0, flare, [
+    [0, '#fff6d0'],
+    [0.45, css(hot)],
+    [1, css(c)],
+  ]));
+  ctx.restore();
+  if (level >= 2) {
+    // igniters on the lip
+    for (const s of [-1, 1]) {
+      fillRR(ctx, nx + 1, s * (flare + 1.5) - 2, 10, 4, 1.5, css(shade(RAISED, 1.3)), EDGE, 0.8);
+      neonDot(ctx, nx + 11, s * (flare + 1.5), 1.6, 0x7fdcff, 6);
+    }
+  }
+
+  // housing
+  const e = (level - 1) * 1.5;
+  const pts = [-14 - e, -8 - e, 4, -8 - e, 11, -5, 11, 5, 4, 8 + e, -14 - e, 8 + e, -17 - e, 4, -17 - e, -4];
+  housing(ctx, pts, -17, -9, 28, 18);
+  if (level === 3) {
+    // armoured shoulders
+    for (const s of [-1, 1]) {
+      fillPoly(ctx, [-10, s * 7, 5, s * 7, 8, s * 11.5, -7, s * 13], css(shade(RAISED, 1.35)), EDGE, 1);
+      neonLine(ctx, -5, s * 10.4, 4, s * 9.6, c, 1.3, 5);
+    }
+  }
+  circle(ctx, -4, 0, 5.6 + level * 0.4, css(DARK), EDGE, 1);
+  energyCore(ctx, -4, 0, 3.4 + level * 0.6, c);
+  bolt(ctx, 6, -4, 1.1);
+  bolt(ctx, 6, 4, 1.1);
 }
 
 /* ------------------------------------------------------------------ */

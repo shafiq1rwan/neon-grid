@@ -58,6 +58,7 @@ Each tower has 3 levels. Every upgrade changes both the stats and the artwork (b
 | **Missile** (orange) | Crowd control | Homing missiles | Splash damage, full in the inner 50% and 60% at the edge |
 | **Tesla** (purple) | Shield breaker, groups | Instant chain lightning | Chains to nearby enemies with 0.85x damage per jump; 2x vs shields |
 | **Laser** (green) | Sustained DPS | Continuous beam | Warm-up before damage; piercing; 1.5x vs shields |
+| **Flame** (ember) | Swarms, anti-runner | Short cone of fire hitting every machine in it | Burn after leaving the fire; weak against armor; goes around the Plow Crawler's blade; thermal shock on frozen machines |
 | **Cryo** (ice blue) | Crowd control / support | Frost pulse hitting everything in range | Slows machines (bosses resist part of it); frozen machines take +15% damage from every tower |
 
 ### Stats
@@ -81,21 +82,33 @@ Cost is the build cost for Lv1 and the upgrade cost for Lv2/Lv3.
 | Laser | 1 | 150 | 52/s | beam | 150 | warm-up 0.80 s |
 | | 2 | 140 | 88/s | beam | 162 | warm-up 0.65 s |
 | | 3 | 220 | 140/s | beam | 178 | warm-up 0.50 s |
+| Flame | 1 | 120 | 22/s | flames | 128 | burn 9/s for 2.5 s |
+| | 2 | 115 | 40/s | flames | 137 | burn 17/s for 2.8 s |
+| | 3 | 185 | 68/s | flames | 148 | burn 29/s for 3.2 s |
 | Cryo | 1 | 125 | 10 | 1.10 | 135 | slow 40% for 2.0 s |
 | | 2 | 115 | 17 | 1.00 | 148 | slow 50% for 2.3 s |
 | | 3 | 180 | 28 | 0.85 | 162 | slow 60% for 2.6 s |
 
+### Flame Tower rules
+
+- The cone is 48° wide (`FLAME_ARC`). Damage lands every 0.2 s, and armor is subtracted from every tick, so Juggernauts and Titans shrug most of it off.
+- **Burn** ticks every 0.5 s and goes on after the machine leaves the fire. It also runs while the machine is in the fire. Several flames don't stack: the hottest burn wins.
+- **Thermal shock:** the flames themselves deal +35% to a machine slowed by Cryo, on top of Cryo's own +15% (about 1.55× in total), with a burst of steam.
+- Hacking a machine puts its fire out, and hacked machines never catch fire. Digging in puts a Burrower's fire out.
+
 ### Tower unlocks
 
-Each sector adds one tower, introduced with a "NEW TOWER UNLOCKED" reveal on the first visit and a "New:" line on sector select.
+Sectors 2, 3 and 5 each add a tower, introduced with a "NEW TOWER UNLOCKED" reveal on the first visit and a "New:" line on sector select.
 
 | Sector | Towers available |
 | --- | --- |
 | 1. Reactor Row | Pulse, Cannon, Missile, Tesla |
 | 2. Twin Gates | + **Laser** |
-| 3. The Long Road | + **Cryo** (all six) |
+| 3. The Long Road | + **Cryo** |
+| 4. Crossfire Junction | the same six |
+| 5. Frostline | + **Flame** (all seven) |
 
-Tesla stays in Sector 1 because Shielded Specters arrive there and Tesla is their counter. The build drawer and the `1`–`6` keys only offer the sector's towers.
+Tesla stays in Sector 1 because Shielded Specters arrive there and Tesla is their counter. The build drawer and the `1`–`7` keys only offer the sector's towers.
 
 ## Hacking (signature mechanic)
 
@@ -236,7 +249,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - Two gates on the left. The north road (lane 0) runs along the top, loops down and back up, and enters the reactor from the left. The south road (lane 1) cuts straight across that loop, so the two roads **cross twice** (box junctions at (600, 380) and (930, 380)). It then swings down and enters the reactor from below. Both roads are about 2,000 px on screen and never merge.
 - Every machine uses only one road, so each tower sees about half the traffic. That's why the sector starts with 500 credits, pays bigger clear bonuses and has a low `difficulty` (1.15). The **junction platforms** (the four quadrants around each crossing, 80 px from both roads) cover both lanes and are the key spots.
 - Groups without a `lane` alternate roads. Wave 4 sends its Juggernaut and Repair Drones down the north road and its drones down the south road. In wave 6 the Spawner and Repair Drones take the north road and the runners the south road. In the finale the Titan and its Repair Drones take the north road and the Juggernauts the south road.
-- All six towers. The wave beacon sits between the two gates. Scenery is procedural (seeded). `MapDef.junctions` makes the background paint all asphalt before any markings, with a hazard-hatched box at each crossing.
+- Six towers (all but Flame). The wave beacon sits between the two gates. Scenery is procedural (seeded). `MapDef.junctions` makes the background paint all asphalt before any markings, with a hazard-hatched box at each crossing.
 
 ### Waves (Sector 4)
 
@@ -259,7 +272,7 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 
 - Two gates on the left. The north road (lane 0) and the south road (lane 1) wind around a rail yard and merge at (880, 405) for the last stretch to the reactor. Both are about 1,880 px on screen.
 - The four platforms on the tracks (`y` ≈ 405–440) sit between the roads and cover both. The three along the shared trunk see every machine, but late.
-- All six towers. Groups without a `lane` alternate roads. In wave 7 the Spawner takes the north road and the plows the south road. In the finale the plows, the Titan and its Repair Drones take the north road and the Juggernauts the south road.
+- All seven towers; unlocks the Flame Tower. Groups without a `lane` alternate roads. In wave 7 the Spawner takes the north road and the plows the south road. In the finale the plows, the Titan and its Repair Drones take the north road and the Juggernauts the south road.
 - Scenery is procedural (seeded) plus railway tracks (`MapDef.rails`) and parked rail cars (`MapDef.props`). The map stays all year; its snow follows the winter season like every other sector.
 
 ### Waves (Sector 5)

@@ -486,7 +486,8 @@ export class GameScene extends Phaser.Scene {
         case 'Digit3':
         case 'Digit4':
         case 'Digit5':
-        case 'Digit6': {
+        case 'Digit6':
+        case 'Digit7': {
           // number keys follow the order of the sector's build drawer
           const type = this.map.towers[Number(ev.code.slice(5)) - 1];
           if (type) this.buildTower(type);

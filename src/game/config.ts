@@ -14,6 +14,7 @@ export const COLORS = {
   cyan: 0x00e5ff,
   pink: 0xff3dae,
   orange: 0xff9b32,
+  ember: 0xff6429,
   purple: 0xa78bfa,
   green: 0x4dff88,
   red: 0xff526f,

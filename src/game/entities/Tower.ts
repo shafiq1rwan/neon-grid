@@ -13,6 +13,7 @@ import {
   muzzleDistance,
   teslaTopY,
 } from '../rendering/TowerRenderer';
+import { FlameJet } from '../rendering/FlameRenderer';
 import type { Enemy } from './Enemy';
 
 export class Tower {
@@ -21,6 +22,8 @@ export class Tower {
   readonly gunShadow: Phaser.GameObjects.Image | null = null;
   readonly coreGlow: Phaser.GameObjects.Image;
   readonly orb: Phaser.GameObjects.Image | null = null;
+  readonly jet: FlameJet | null = null;
+  private readonly jetPt = { x: 0, y: 0 };
 
   /** 1-based level. */
   level = 1;
@@ -84,6 +87,7 @@ export class Tower {
         .setAlpha(0.35);
       this.gun.setRotation(this.aim);
       this.gunShadow.setRotation(this.aim);
+      if (def.type === 'flame') this.jet = new FlameJet(scene);
     }
   }
 
@@ -142,9 +146,14 @@ export class Tower {
       this.gun.setPosition(gx, gy).setRotation(this.aim);
       this.gunShadow.setPosition(gx + 3, gy + 5).setRotation(this.aim);
       this.coreGlow.setPosition(gx, gy);
-      const charged = this.def.attack === 'beam' ? this.charge : 0;
+      const charged = this.def.attack === 'beam' || this.jet ? this.charge : 0;
       this.coreGlow.setAlpha(0.22 + pulse * 0.18 + this.recoil * 0.5 + charged * 0.4);
       this.coreGlow.setScale(0.4 + this.level * 0.05 + this.recoil * 0.25 + charged * 0.2);
+      if (this.jet) {
+        this.muzzle(this.jetPt);
+        const reach = this.stats.range - Math.hypot(this.jetPt.x - this.x, this.jetPt.y - this.pivotY);
+        this.jet.update(dt, this.jetPt.x, this.jetPt.y, this.aim, reach, this.charge, this.level);
+      }
     } else if (this.orb) {
       const top = this.y + teslaTopY(this.level) - 6 + Math.sin(this.idle * 2.2) * 1.5;
       this.orb.setPosition(this.x, top).setScale(0.85 + this.level * 0.08 + pulse * 0.08 + this.recoil * 0.3);
@@ -178,6 +187,7 @@ export class Tower {
     this.gunShadow?.destroy();
     this.coreGlow.destroy();
     this.orb?.destroy();
+    this.jet?.destroy();
     this.target = null;
   }
 }

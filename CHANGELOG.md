@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (v1.4 "Thermite")
+
+### Added
+- **Flame Tower**, unlocked in Sector 5 "Frostline": a short cone of fire that hits every machine inside it and leaves them burning for a few seconds. Strong against swarms, weak against armor. Fire goes around the Plow Crawler's blade and does extra damage to machines frozen by Cryo. Hacked machines never burn.
+- The build drawer fits seven towers in one row, and key `7` builds the seventh.
+
 ## 1.3.0 "Winter Protocol" — packaged 2026-12-30, not uploaded yet
 
 ### Added

@@ -304,12 +304,12 @@ export class SectorScene extends Phaser.Scene {
     c.add(text(this, INFO_X, y + 74, hint, 21, COLORS.text, { fontStyle: 'normal' }).setOrigin(0, 0.5));
   }
 
-  /** What the sector adds to the game: its new tower, otherwise its new machines. */
+  /** What the sector adds to the game: its new towers, otherwise its new machines. */
   private addNews(c: Phaser.GameObjects.Container, index: number, x: number, y: number): void {
     if (index === 0) return;
     const towers = newTowersInMap(index);
     const machines = towers.length > 0 ? [] : newEnemiesInMap(index);
-    const icons = towers.length > 0 ? [iconKey(towers[0], 2)] : machines.map(enemyKey);
+    const icons = towers.length > 0 ? towers.map((t) => iconKey(t, 2)) : machines.map(enemyKey);
     if (icons.length === 0) return;
     for (const key of icons) {
       const img = this.add.image(x + 22, y, key);
@@ -317,7 +317,7 @@ export class SectorScene extends Phaser.Scene {
       c.add(img);
       x += 48;
     }
-    const names = towers.length > 0 ? TOWERS[towers[0]].name : machines.map((t) => ENEMIES[t].name).join(' + ');
+    const names = towers.length > 0 ? towers.map((t) => TOWERS[t].name).join(' + ') : machines.map((t) => ENEMIES[t].name).join(' + ');
     const label = text(this, x + 6, y, `New: ${names}`, 20, towers.length > 0 ? TOWERS[towers[0]].color : 0xff7d90,
       { stroke: '#05080f', strokeThickness: 4 }).setOrigin(0, 0.5);
     const room = INFO_X + INFO_W + 40 - label.x;

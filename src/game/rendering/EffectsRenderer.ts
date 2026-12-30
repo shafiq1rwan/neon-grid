@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH, FONT, css } from '../config';
 import { ObjectPool } from '../utils/ObjectPool';
+import { generateFlameTextures } from './FlameRenderer';
 import { bakeTexture, circle, fillPoly, fillRR, glow, radial, shade, type Ctx } from './CanvasKit';
 
 /* ------------------------------------------------------------------ */
@@ -8,6 +9,7 @@ import { bakeTexture, circle, fillPoly, fillRR, glow, radial, shade, type Ctx } 
 /* ------------------------------------------------------------------ */
 
 export function generateEffectTextures(scene: Phaser.Scene): void {
+  generateFlameTextures(scene);
   bakeTexture(scene, 'fx_armor_fragment', 12, 10, (ctx) => {
     fillPoly(ctx, [1, 2, 8, 1, 11, 5, 7, 9, 2, 7], '#667181', '#b3bdc9', 1);
     fillPoly(ctx, [2, 3, 8, 2, 7, 5, 3, 6], '#303947');
@@ -295,6 +297,8 @@ export class Effects {
   private readonly exhaust: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly damageSmoke: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly fragments: Phaser.GameObjects.Particles.ParticleEmitter;
+  private readonly fire: Phaser.GameObjects.Particles.ParticleEmitter;
+  private readonly vapour: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly ringPool: ObjectPool<Phaser.GameObjects.Image>;
   private readonly flashPool: ObjectPool<Phaser.GameObjects.Image>;
   private readonly textPool: ObjectPool<Phaser.GameObjects.Text>;
@@ -321,6 +325,19 @@ export class Effects {
       scale: { start: 0.9, end: 0.35 }, alpha: { start: 1, end: 0 },
       emitting: false, maxParticles: 80,
     }).setDepth(DEPTH.EFFECT);
+    // small flames licking up from burning machines
+    this.fire = scene.add.particles(0, 0, 'fx_flame', {
+      lifespan: { min: 260, max: 420 }, speedX: { min: -9, max: 9 }, speedY: { min: -46, max: -22 },
+      scale: { start: 0.42, end: 0.06 }, alpha: { start: 0.85, end: 0 }, rotate: { min: 0, max: 360 },
+      color: [0xffe9a0, 0xffa02e, 0xff4d14, 0x7a1808], blendMode: Phaser.BlendModes.ADD,
+      emitting: false, maxParticles: 110,
+    }).setDepth(DEPTH.ENEMY + 5);
+    // steam when fire hits frost
+    this.vapour = scene.add.particles(0, 0, 'fx_flame', {
+      lifespan: { min: 380, max: 700 }, speed: { min: 14, max: 52 }, speedY: { min: -58, max: -14 },
+      scale: { start: 0.35, end: 1.15 }, alpha: { start: 0.75, end: 0 }, tint: 0xe6f7ff,
+      emitting: false, maxParticles: 60,
+    }).setDepth(DEPTH.EFFECT - 1);
     this.smoke = scene.add
       .particles(0, 0, 'fx_smoke', {
         lifespan: { min: 500, max: 900 },
@@ -403,6 +420,8 @@ export class Effects {
     this.exhaust.timeScale = scale;
     this.damageSmoke.timeScale = scale;
     this.fragments.timeScale = scale;
+    this.fire.timeScale = scale;
+    this.vapour.timeScale = scale;
     for (const e of this.sparkEmitters.values()) e.timeScale = scale;
     for (const e of this.trailEmitters.values()) e.timeScale = scale;
   }
@@ -417,6 +436,18 @@ export class Effects {
 
   puff(x: number, y: number, count = 2): void {
     this.smoke.explode(count, x, y);
+  }
+
+  /** One flame on a burning machine. `size` 1 suits a medium machine. */
+  flame(x: number, y: number, size: number): void {
+    this.fire.emitParticleAt(x, y, size > 1.1 ? 2 : 1);
+  }
+
+  /** Thermal shock: a burst of steam and ice splinters. */
+  steam(x: number, y: number): void {
+    this.vapour.explode(5, x, y);
+    this.burst(x, y, COLORS.ice, 5);
+    this.ring(x, y, 26, 0xffffff, 260);
   }
 
   engineExhaust(x: number, y: number, damaged: boolean): void {

@@ -45,7 +45,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Locked sectors can be looked at, but say CLEAR SECTOR N FIRST and don't start (button or Enter). Cleared sectors show their best stars.
 - [ ] On a slow machine, the tiles first show a plan of the roads, then the real pictures one by one.
 - [ ] A victory shows NEXT SECTOR, which loads the next sector with its own start credits and towers.
-- [ ] The first visit to Sector 2 / 3 shows "NEW TOWER UNLOCKED" (Laser / Cryo).
+- [ ] The first visit to Sector 2 / 3 / 5 shows "NEW TOWER UNLOCKED" (Laser / Cryo / Flame). A player who cleared Frostline before the Flame Tower existed sees its card once, on the next visit.
 - [ ] Twin Gates spawns on both lanes. The Long Road's final wave includes the Titan.
 - [ ] Retry and Restart replay the same sector.
 
@@ -67,8 +67,8 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Upgrade/sell buttons have matching size, centered label/price groups, equal padding, and a 12-unit gap. Mobile panels and HUD scale proportionally with the battlefield, without fixed pixel enlargement crowding small screens.
 - [ ] At 1280×720, build cards have centered icons/roles/prices, stat text does not overlap, and the upgrade panel is 640 wide, upgrade/sell buttons both measure 294×66px with 8px top/bottom content padding. The same logical spacing scales down on phones.
 - [ ] Upgrade comparisons show slow strength/duration, chain targets, splash radius, or beam warm-up where applicable. Missing credits and maximum level are clear; resize closes open drawers and reopening fits the new size.
-- [ ] Every tower allowed in the sector can be built (4 / 5 / 6 per sector), and towers not allowed can't. Credits are deducted and a cost popup appears.
-- [ ] All six towers have distinguishable Lv1/Lv2/Lv3 silhouettes and front level indicators. Icons show complete foundations; Cryo crystals remain aligned with their glow after upgrades.
+- [ ] Every tower allowed in the sector can be built (4 / 5 / 6 / 6 / 7 per sector), and towers not allowed can't. Credits are deducted and a cost popup appears.
+- [ ] All seven towers have distinguishable Lv1/Lv2/Lv3 silhouettes and front level indicators. Icons show complete foundations; Cryo crystals remain aligned with their glow after upgrades.
 - [ ] Unaffordable cards are greyed out with a red cost; tapping one shakes it and plays an error sound.
 - [ ] Upgrades reach Lv3. The visuals change at each level. The button shows MAX LEVEL at Lv3.
 - [ ] Selling refunds 70% of the total investment, and the platform hint comes back.
@@ -78,6 +78,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Every tower rotates (except Tesla) and attacks the enemy furthest along the road.
 - [ ] Pulse fires bolts. Cannon recoils with a flash. Missiles splash with a shockwave ring. Tesla chains arcs. Laser charges, then holds a beam.
 - [ ] Shields absorb damage and shatter visibly; Tesla clearly melts them.
+- [ ] The Flame Tower shows a small blue pilot flame while waiting. Its fire hits every machine in the cone; they glow orange and keep burning for a few seconds. Fire on a frozen machine makes steam. Hacked machines never burn.
 - [ ] Cryo pulses tint machines icy blue and visibly slow them; the Titan and Juggernauts slow less.
 - [ ] The Juggernaut switches to its damaged texture below 50% HP.
 - [ ] Juggernaut/Titan treads animate with travel distance and slow with frost. Exhaust trails the rear; damage smoke appears below 50% HP and thickens below 25%.

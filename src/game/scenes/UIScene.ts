@@ -3,7 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES, css } from '../config';
 import { centerCamera, viewBounds } from '../utils/View';
 import { ENEMIES } from '../data/enemies';
 import { newEnemiesInWave, newTowersInMap } from '../data/maps';
-import { TOWERS } from '../data/towers';
+import { TOWERS, type TowerType } from '../data/towers';
 import { iconKey } from '../rendering/TowerRenderer';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
@@ -371,15 +371,23 @@ export class UIScene extends Phaser.Scene {
     sfx.play('coin');
   }
 
-  /** First visit to a sector that adds a tower: a short "NEW TOWER UNLOCKED" reveal. */
+  /** First visit to a sector that adds towers: a short "NEW TOWER UNLOCKED" reveal. */
   private showTowerUnlock(): void {
     const index = this.gs.mapIndex;
-    if (index === 0 || storage.starsFor(index) > 0) return;
-    const fresh = newTowersInMap(index);
+    if (index === 0) return;
+    // players who cleared Frostline before the Flame Tower existed still get its card once
+    const cleared = storage.starsFor(index) > 0;
+    const fresh = newTowersInMap(index).filter((t) => !cleared || (t === 'flame' && !storage.data.flameSeen));
     if (fresh.length === 0) return;
-    const def = TOWERS[fresh[0]];
+    if (fresh.includes('flame')) storage.update({ flameSeen: true });
+    fresh.forEach((type, i) => this.revealTower(type, GAME_WIDTH / 2 + (i - (fresh.length - 1) / 2) * 540));
+    sfx.play('upgrade');
+  }
+
+  private revealTower(type: TowerType, x: number): void {
+    const def = TOWERS[type];
     const view = viewBounds(this);
-    const c = this.add.container(GAME_WIDTH / 2, view.top + 200).setDepth(35).setAlpha(0);
+    const c = this.add.container(x, view.top + 200).setDepth(35).setAlpha(0);
     const w = 520;
     const h = 150;
     const g = this.add.graphics();
@@ -397,7 +405,6 @@ export class UIScene extends Phaser.Scene {
     this.tweens.add({ targets: c, alpha: 1, y: c.y + 10, duration: 260, ease: 'Cubic.easeOut' });
     this.tweens.add({ targets: icon, scale: 1.2, duration: 500, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: c, alpha: 0, delay: 4200, duration: 350, onComplete: () => c.destroy() });
-    sfx.play('upgrade');
   }
 
   private toast(message: string, coinSound = true): void {

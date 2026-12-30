@@ -13,7 +13,7 @@ export const DRAWER_TOP_Y = 160;
 /** Normalised 0..1 stat values for bars. */
 export function statValues(def: TowerDef, levelIndex: number): { damage: number; rate: number; range: number } {
   const l = def.levels[levelIndex];
-  const rate = def.attack === 'beam' ? 4.5 : 1 / l.fireInterval;
+  const rate = def.attack === 'beam' || def.attack === 'flame' ? 4.5 : 1 / l.fireInterval;
   if (def.attack === 'frost') {
     return { damage: Math.min(1, (l.slow ?? 0) * 1.6), rate: Math.sqrt(Math.min(1, rate / 4.5)), range: Math.min(1, l.range / 200) };
   }
@@ -42,11 +42,13 @@ interface Card {
 const CARD_GAP = 12;
 const ROLES: Record<TowerType, string> = {
   pulse: 'Rapid fire', cannon: 'Breaks armor', missile: 'Splash damage',
-  tesla: 'Chains through shields', laser: 'Piercing beam', cryo: 'Slows enemy groups',
+  tesla: 'Chain lightning', laser: 'Piercing beam', flame: 'Burns groups',
+  cryo: 'Slows groups',
 };
 const COMPACT_ROLES: Record<TowerType, string> = {
   pulse: 'Rapid fire', cannon: 'Anti-armor', missile: 'Splash damage',
-  tesla: 'Chain lightning', laser: 'Piercing beam', cryo: 'Freeze & slow',
+  tesla: 'Chain lightning', laser: 'Piercing beam', flame: 'Burns groups',
+  cryo: 'Freeze & slow',
 };
 
 /** Docked build drawer; mobile pages leave room for readable roles and prices. */
@@ -173,7 +175,8 @@ export class TowerMenu {
   }
 
   open(dockTop: boolean, credits: number): void {
-    let layout = drawerLayout(this.scene, 1100);
+    // seven towers need the wider drawer to stay in one row
+    let layout = drawerLayout(this.scene, this.cards.length > 6 ? 1240 : 1100);
     if (layout.compact) layout = drawerLayout(this.scene, 1240);
     this.dockTop = dockTop;
     this.panelW = layout.width;
@@ -182,7 +185,7 @@ export class TowerMenu {
     this.cardTop = padding + 44 + CARD_GAP;
     this.cardH = layout.compact ? 156 : 140;
     this.panelH = this.cardTop + this.cardH + padding;
-    const minimumCardW = layout.compact ? 180 : 160;
+    const minimumCardW = layout.compact && this.cards.length < 7 ? 180 : 160;
     const capacity = Math.max(1, Math.floor((this.panelW - padding * 2 + CARD_GAP) / (minimumCardW + CARD_GAP)));
     this.perPage = Math.min(this.cards.length, capacity);
     this.page = 0;

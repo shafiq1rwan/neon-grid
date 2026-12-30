@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, DEPTH, HACK, WAVE_TIMING } from '../config';
 import { ENEMIES, isTank, type EnemyType } from '../data/enemies';
-import type { TowerDef } from '../data/towers';
+import { TOWERS, type TowerDef } from '../data/towers';
 import { Enemy } from '../entities/Enemy';
 import { sfx } from '../audio/SoundSystem';
 import type { Effects } from '../rendering/EffectsRenderer';
@@ -13,11 +13,21 @@ import { Targeting } from './TargetingSystem';
 const FROST_TINT = 0xa6e9ff;
 /** Damage multiplier against frost-slowed machines (Cryo Tower synergy). */
 const FROST_BRITTLE = 1.15;
+/** Hot tint for burning machines. */
+const BURN_TINT = 0xffa066;
+/** Seconds between two burn damage ticks. */
+const BURN_TICK = 0.5;
+/** Thermal shock: extra damage when flames hit a frost-slowed machine (on top of FROST_BRITTLE). */
+const THERMAL_SHOCK = 1.35;
 /** Tint for hacked machines. */
 const HACK_TINT = 0x7ff6ff;
 
 /** What a hit needs to know about its source (towers, hack blasts). */
-export type DamageSource = Pick<TowerDef, 'shieldMultiplier' | 'piercing'>;
+export type DamageSource = Pick<TowerDef, 'shieldMultiplier' | 'piercing'> & {
+  /** Fire: no white hit flash or armour sparks, the flames show it. */
+  fire?: boolean;
+};
+const FIRE: DamageSource = { shieldMultiplier: TOWERS.flame.shieldMultiplier, piercing: TOWERS.flame.piercing, fire: true };
 /** Hack blasts ignore armour and tear through shields. */
 const HACK_BLAST: DamageSource = { shieldMultiplier: 2, piercing: true };
 /** Hacked Specters detonate as an EMP that is brutal against shields. */
@@ -106,8 +116,12 @@ export class EnemySystem {
         e.slowTimer -= dt;
         if (e.slowTimer <= 0) {
           e.slowAmount = 0;
-          if (e.flashTimer <= 0) e.sprite.clearTint();
+          if (e.flashTimer <= 0) this.restTint(e);
         }
+      }
+      if (e.burnTimer > 0) {
+        this.updateBurn(e, dt);
+        if (!e.alive) continue;
       }
       const step = e.def.speed * (1 - e.slowAmount) * dt;
       e.dist += step;
@@ -126,11 +140,7 @@ export class EnemySystem {
       if (e.beamFlashCooldown > 0) e.beamFlashCooldown -= dt;
       if (e.flashTimer > 0) {
         e.flashTimer -= dt;
-        if (e.flashTimer <= 0) {
-          if (e.hacked) e.sprite.setTint(HACK_TINT);
-          else if (e.slowAmount > 0) e.sprite.setTint(FROST_TINT);
-          else e.sprite.clearTint();
-        }
+        if (e.flashTimer <= 0) this.restTint(e);
       }
 
       if (e.def.type === 'runner') {
@@ -266,6 +276,7 @@ export class EnemySystem {
         sfx.play('burrow');
         e.slowAmount = 0;
         e.slowTimer = 0;
+        e.burnTimer = 0; // the dirt puts the fire out
         e.flashTimer = 0;
         e.sprite.clearTint();
         this.effects.puff(e.x, e.y, 3);
@@ -414,7 +425,58 @@ export class EnemySystem {
       e.slowAmount = Math.max(effective, e.slowTimer > 0 ? e.slowAmount : 0);
       e.slowTimer = duration;
     }
-    if (e.flashTimer <= 0) e.sprite.setTint(FROST_TINT);
+    if (e.flashTimer <= 0) this.restTint(e);
+  }
+
+  /**
+   * Flame Tower hit: direct damage plus a burn that keeps going after the
+   * machine leaves the fire. Several flames don't stack; the hottest burn wins.
+   * Frozen machines crack from the heat (thermal shock).
+   */
+  scorch(e: Enemy, amount: number, burnDps: number, duration: number): void {
+    if (!e.alive || e.hacked || e.burrowed) return;
+    if (e.burnTimer <= 0) {
+      e.burnTick = BURN_TICK;
+      e.burnDps = 0;
+    }
+    e.burnDps = Math.max(e.burnDps, burnDps);
+    e.burnTimer = Math.max(e.burnTimer, duration);
+    if (e.flashTimer <= 0) this.restTint(e);
+    if (e.slowTimer > 0) {
+      amount *= THERMAL_SHOCK;
+      if (e.steamTimer <= 0) {
+        e.steamTimer = 0.45;
+        this.effects.steam(e.x, e.y - 4);
+        sfx.play('steam');
+      }
+    }
+    this.damage(e, amount, FIRE);
+  }
+
+  private updateBurn(e: Enemy, dt: number): void {
+    e.burnTimer -= dt;
+    e.steamTimer -= dt;
+    e.burnTick -= dt;
+    e.burnFxTimer -= dt;
+    if (e.burnFxTimer <= 0) {
+      e.burnFxTimer = 0.07;
+      const r = e.def.radius * 0.7;
+      this.effects.flame(e.x + (Math.random() - 0.5) * 2 * r, e.y - 4 + (Math.random() - 0.5) * r, r / 14);
+    }
+    if (e.burnTick <= 0) {
+      e.burnTick += BURN_TICK;
+      this.damage(e, e.burnDps * BURN_TICK, FIRE);
+      if (!e.alive) return;
+    }
+    if (e.burnTimer <= 0 && e.flashTimer <= 0) this.restTint(e);
+  }
+
+  /** The machine's tint when it isn't flashing: hacked, on fire, frozen or plain. */
+  private restTint(e: Enemy): void {
+    if (e.hacked) e.sprite.setTint(HACK_TINT);
+    else if (e.burnTimer > 0) e.sprite.setTint(BURN_TINT);
+    else if (e.slowAmount > 0) e.sprite.setTint(FROST_TINT);
+    else e.sprite.clearTint();
   }
 
   /**
@@ -438,7 +500,7 @@ export class EnemySystem {
       } else {
         e.shield -= sd;
         dmg = 0;
-        if (!continuous && e.shieldSprite) e.shieldSprite.setAlpha(1);
+        if (!continuous && !source.fire && e.shieldSprite) e.shieldSprite.setAlpha(1);
       }
     }
     if (dmg > 0) {
@@ -449,7 +511,7 @@ export class EnemySystem {
       // beams pulse the flash (~5x a second) instead of holding it every frame
       if (blocked) {
         this.plowSpark(e);
-      } else if (!continuous || e.beamFlashCooldown <= 0) {
+      } else if (!source.fire && (!continuous || e.beamFlashCooldown <= 0)) {
         e.sprite.setTintFill(0xffffff);
         e.flashTimer = continuous ? 0.04 : 0.06;
         if (continuous) e.beamFlashCooldown = 0.2;
@@ -461,7 +523,7 @@ export class EnemySystem {
         this.effects.burst(e.x, e.y, e.def.color, 10);
         this.effects.puff(e.x, e.y, 3);
       }
-      if (heavy && !blocked && e.hp > 0 && e.impactTimer <= 0) {
+      if (heavy && !blocked && !source.fire && e.hp > 0 && e.impactTimer <= 0) {
         e.impactTimer = continuous ? 0.14 : 0.07;
         this.effects.armorHit(e.x, e.y - 3, source.piercing);
       }
@@ -505,6 +567,7 @@ export class EnemySystem {
     e.glitchTimer = duration === undefined ? 0.32 : 0.12;
     e.slowAmount = 0;
     e.slowTimer = 0;
+    e.burnTimer = 0; // our machine now: never burns
     e.flashTimer = 0;
     e.sprite.setTint(HACK_TINT);
     e.shieldSprite?.setTint(HACK_TINT);

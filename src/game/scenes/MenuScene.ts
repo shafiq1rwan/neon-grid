@@ -72,7 +72,7 @@ export class MenuScene extends Phaser.Scene {
     // A visual preview of the arsenal; details belong in the build drawer.
     const stage = this.add.graphics();
     stage.lineStyle(1, COLORS.cyan, 0.18);
-    stage.lineBetween(cx - 480, 397, cx + 480, 397);
+    stage.lineBetween(cx - TOWER_ORDER.length * 80, 397, cx + TOWER_ORDER.length * 80, 397);
     TOWER_ORDER.forEach((type, i) => {
       const def = TOWERS[type];
       const x = cx + (i - (TOWER_ORDER.length - 1) / 2) * 160;

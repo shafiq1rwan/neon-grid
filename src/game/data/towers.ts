@@ -1,16 +1,16 @@
 import { COLORS } from '../config';
 
-export type TowerType = 'pulse' | 'cannon' | 'missile' | 'tesla' | 'laser' | 'cryo';
+export type TowerType = 'pulse' | 'cannon' | 'missile' | 'tesla' | 'laser' | 'flame' | 'cryo';
 
 /** How a tower delivers damage. */
-export type AttackKind = 'bolt' | 'shell' | 'missile' | 'chain' | 'beam' | 'frost';
+export type AttackKind = 'bolt' | 'shell' | 'missile' | 'chain' | 'beam' | 'frost' | 'flame';
 
 export interface TowerLevel {
   /** Cost to build (level 1) or to upgrade into this level. */
   cost: number;
-  /** Damage per hit, or damage per second for beams. */
+  /** Damage per hit, or damage per second for beams and flames. */
   damage: number;
-  /** Seconds between attacks. Unused by beams. */
+  /** Seconds between attacks. Unused by beams and flames. */
   fireInterval: number;
   range: number;
   projectileSpeed?: number;
@@ -23,6 +23,9 @@ export interface TowerLevel {
   slow?: number;
   /** Frost: seconds the slow lasts after each pulse. */
   slowDuration?: number;
+  /** Flames: burn damage per second, and how long a machine keeps burning after it leaves the fire. */
+  burn?: number;
+  burnDuration?: number;
 }
 
 export interface TowerDef {
@@ -40,7 +43,10 @@ export interface TowerDef {
   levels: [TowerLevel, TowerLevel, TowerLevel];
 }
 
-export const TOWER_ORDER: TowerType[] = ['pulse', 'cannon', 'missile', 'tesla', 'laser', 'cryo'];
+/** Half the opening angle of a Flame Tower's cone, in radians. */
+export const FLAME_ARC = 0.42;
+
+export const TOWER_ORDER: TowerType[] = ['pulse', 'cannon', 'missile', 'tesla', 'laser', 'cryo', 'flame'];
 
 export const TOWERS: Record<TowerType, TowerDef> = {
   pulse: {
@@ -118,6 +124,21 @@ export const TOWERS: Record<TowerType, TowerDef> = {
       { cost: 220, damage: 140, fireInterval: 0, range: 178, warmup: 0.5 },
     ],
   },
+  flame: {
+    type: 'flame',
+    name: 'Flame Tower',
+    description: 'Burns every machine in a short cone. Weak against armor.',
+    color: COLORS.ember,
+    attack: 'flame',
+    shieldMultiplier: 1,
+    piercing: false,
+    turnRate: 6,
+    levels: [
+      { cost: 120, damage: 22, fireInterval: 0, range: 128, burn: 9, burnDuration: 2.5 },
+      { cost: 115, damage: 40, fireInterval: 0, range: 137, burn: 17, burnDuration: 2.8 },
+      { cost: 185, damage: 68, fireInterval: 0, range: 148, burn: 29, burnDuration: 3.2 },
+    ],
+  },
   cryo: {
     type: 'cryo',
     name: 'Cryo Tower',
@@ -139,6 +160,7 @@ export const TOWERS: Record<TowerType, TowerDef> = {
 export function towerDps(def: TowerDef, levelIndex: number): number {
   const l = def.levels[levelIndex];
   if (def.attack === 'beam') return l.damage;
+  if (def.attack === 'flame') return (l.damage + (l.burn ?? 0)) * 1.8;
   let dps = l.damage / l.fireInterval;
   if (def.attack === 'chain') dps *= 1 + ((l.chainCount ?? 1) - 1) * 0.5;
   if (def.attack === 'missile') dps *= 1.8;

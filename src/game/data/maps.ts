@@ -332,7 +332,7 @@ export const FROSTLINE: MapDef = {
   name: 'Frostline',
   subtitle: 'Two roads join at the last moment. Beware the plows.',
   waves: WAVES_SECTOR_5,
-  towers: ['pulse', 'cannon', 'missile', 'tesla', 'laser', 'cryo'],
+  towers: ['pulse', 'cannon', 'missile', 'tesla', 'laser', 'cryo', 'flame'],
   difficulty: 1.25,
   startCredits: 500,
   paths: [

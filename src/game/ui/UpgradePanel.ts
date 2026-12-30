@@ -14,7 +14,7 @@ const seconds = (value: number) => `${number(value)}s`;
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 function comparisons(def: TowerDef): Comparison[] {
-  const damage: Comparison = { label: def.attack === 'beam' ? 'Damage / sec' : 'Damage', value: l => l.damage, format: number };
+  const damage: Comparison = { label: def.attack === 'beam' || def.attack === 'flame' ? 'Damage / sec' : 'Damage', value: l => l.damage, format: number };
   const range: Comparison = { label: 'Range', value: l => l.range, format: number };
   switch (def.attack) {
     case 'frost': return [
@@ -24,6 +24,7 @@ function comparisons(def: TowerDef): Comparison[] {
     case 'chain': return [damage, { label: 'Chain targets', value: l => l.chainCount ?? 1, format: number }, range];
     case 'missile': return [damage, { label: 'Splash radius', value: l => l.splashRadius ?? 0, format: number }, range];
     case 'beam': return [damage, { label: 'Warm-up', value: l => l.warmup ?? 0, format: seconds, lowerBetter: true }, range];
+    case 'flame': return [damage, { label: 'Burn / sec', value: l => l.burn ?? 0, format: number }, range];
     default: return [damage, { label: 'Shots / sec', value: l => 1 / l.fireInterval, format: number }, range];
   }
 }
@@ -35,6 +36,7 @@ function perkLine(def: TowerDef): string {
     case 'missile': return 'Damages enemies in a group';
     case 'chain': return 'Chain lightning · 2× shield damage';
     case 'beam': return 'Continuous beam · pierces armor';
+    case 'flame': return 'Sets groups on fire · extra damage to frozen';
     case 'frost': return 'Frozen enemies take +15% damage';
   }
 }

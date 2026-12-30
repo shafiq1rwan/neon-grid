@@ -27,6 +27,8 @@ export type SfxName =
   | 'defeat'
   | 'coin'
   | 'frost'
+  | 'flame'
+  | 'steam'
   | 'hackLock'
   | 'hack'
   | 'hackPerfect'
@@ -57,6 +59,8 @@ const THROTTLE: Partial<Record<SfxName, number>> = {
   shieldBreak: 80,
   coin: 60,
   frost: 90,
+  flame: 190,
+  steam: 220,
   hackBlast: 70,
   hackCharge: 120,
 };
@@ -271,6 +275,15 @@ class SoundSystem {
         this.noiseBurst(t, 0.35, 4000, 'highpass', 0.14);
         this.tone('sine', 1900, 900, t, 0.3, 0.05);
         this.tone('triangle', 2600, 2200, t + 0.04, 0.2, 0.03);
+        break;
+      case 'flame':
+        // overlapping soft roars make one continuous burn
+        this.noiseBurst(t, 0.34, 620, 'lowpass', 0.13, 240);
+        this.noiseBurst(t, 0.2, 1900, 'bandpass', 0.03, 900);
+        break;
+      case 'steam':
+        this.noiseBurst(t, 0.3, 5200, 'highpass', 0.1, 2600);
+        this.tone('triangle', 1500, 500, t, 0.09, 0.05);
         break;
       case 'hackLock':
         // rising scan sweep while the ring closes

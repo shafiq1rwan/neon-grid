@@ -58,6 +58,25 @@ export const Targeting = {
     return best;
   },
 
+  /** Collect enemies inside a cone from (x, y) towards `aim` into `out` (cleared first). */
+  cone(enemies: readonly Enemy[], x: number, y: number, aim: number, range: number, halfAngle: number, out: Enemy[]): Enemy[] {
+    out.length = 0;
+    const c = Math.cos(aim);
+    const s = Math.sin(aim);
+    const slope = Math.tan(halfAngle);
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e.alive || e.hacked || e.burrowed) continue;
+      const dx = e.x - x;
+      const dy = e.y - y;
+      const r = range + e.def.radius;
+      if (dx * dx + dy * dy > r * r) continue;
+      const ahead = dx * c + dy * s;
+      if (ahead > 0 && Math.abs(dy * c - dx * s) <= ahead * slope + e.def.radius * 0.8) out.push(e);
+    }
+    return out;
+  },
+
   /** Collect enemies within a radius into `out` (cleared first). */
   within(enemies: readonly Enemy[], x: number, y: number, radius: number, out: Enemy[]): Enemy[] {
     out.length = 0;

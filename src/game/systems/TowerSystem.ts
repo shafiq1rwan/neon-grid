@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS } from '../config';
 import type { Vec2 } from '../data/maps';
-import { TOWERS, type TowerType } from '../data/towers';
+import { FLAME_ARC, TOWERS, type TowerType } from '../data/towers';
 import type { Enemy } from '../entities/Enemy';
 import { Tower } from '../entities/Tower';
 import { sfx } from '../audio/SoundSystem';
@@ -13,12 +13,15 @@ import { Targeting } from './TargetingSystem';
 import { sellRefundRate } from '../data/perks';
 
 const RETARGET_INTERVAL = 0.15;
+/** Seconds between two damage ticks of a flame (armour is subtracted per tick, so tanks shrug fire off). */
+const FLAME_TICK = 0.2;
 
 export class TowerSystem {
   readonly towers: (Tower | null)[];
   private readonly muzzlePt = { x: 0, y: 0 };
   private readonly chainBuf: Enemy[] = [];
   private readonly frostBuf: Enemy[] = [];
+  private readonly flameBuf: Enemy[] = [];
   private time = 0;
 
   constructor(
@@ -131,6 +134,9 @@ export class TowerSystem {
       case 'beam':
         this.updateBeam(t, target, aligned, dt);
         break;
+      case 'flame':
+        this.updateFlame(t, target, aligned, dt);
+        break;
       case 'frost':
         if (target && t.cooldown <= 0) {
           t.cooldown = stats.fireInterval;
@@ -229,6 +235,24 @@ export class TowerSystem {
     this.effects.burst(t.x, t.pivotY, 0xffffff, 3);
     t.recoil = 1;
     sfx.play('frost');
+  }
+
+  /** Flames: everything inside the cone is scorched and set on fire. */
+  private updateFlame(t: Tower, target: Enemy | null, aligned: boolean, dt: number): void {
+    // the jet flares up and dies down quickly (Tower draws it from `charge`)
+    if (!target || !aligned) {
+      t.charge = Math.max(0, t.charge - dt * 4);
+      return;
+    }
+    t.charge = Math.min(1, t.charge + dt * 5);
+    sfx.play('flame');
+    if (t.charge < 0.6 || t.cooldown > 0) return;
+    t.cooldown = FLAME_TICK;
+    const s = t.stats;
+    const before = this.enemies.kills;
+    const hits = Targeting.cone(this.enemies.list, t.x, t.pivotY, t.aim, s.range, FLAME_ARC, this.flameBuf);
+    for (const e of hits) this.enemies.scorch(e, s.damage * FLAME_TICK, s.burn ?? 0, s.burnDuration ?? 2);
+    this.enemies.comboFrom(before, target.x, target.y);
   }
 
   private updateBeam(t: Tower, target: Enemy | null, aligned: boolean, dt: number): void {
