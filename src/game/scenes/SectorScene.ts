@@ -15,6 +15,7 @@ import { ensureMapBackground, ensureMapThumb, placeViewBackground, thumbKey } fr
 import { addReactorPreview } from '../rendering/ReactorRenderer';
 import { iconKey } from '../rendering/TowerRenderer';
 import { addMenuSnow } from '../systems/SnowSystem';
+import { iconButton, playButton } from '../ui/StatusWindow';
 import { Icons, NeonButton, bakeShape, text } from '../ui/widgets';
 import { fullscreen } from '../utils/Fullscreen';
 import { PathData } from '../utils/MathUtils';
@@ -34,6 +35,9 @@ const TILE_MAX_W = 196;
 const ROW_W = GAME_WIDTH - 48;
 /** Space around a baked tile frame for its glow. */
 const PAD = 14;
+
+/** Buttons with a plain rounded outline, as on the menu. */
+const QUIET = { corners: false, glow: false, radius: 12 };
 
 const DIM = 0xa9b8d8;
 const VIOLET = 0xd0a4ff;
@@ -146,17 +150,15 @@ export class SectorScene extends Phaser.Scene {
 
   private createTopBar(): void {
     new NeonButton(this, 92, 52, 140, 52, {
-      label: '‹  MENU', fontSize: 19, color: COLORS.textDim,
+      label: '‹  MENU', fontSize: 19, color: COLORS.textDim, panelStyle: QUIET,
       onClick: () => this.scene.start(SCENES.menu),
     });
     let right = GAME_WIDTH - 24;
     if (storage.earnedStars > 0) {
       const spare = availableStars();
-      new NeonButton(this, GAME_WIDTH - 124, 52, 200, 52, {
-        label: spare > 0 ? `WORKSHOP  ★ ${spare}` : 'WORKSHOP', fontSize: 19, color: COLORS.gold,
-        onClick: () => this.scene.start(SCENES.workshop),
-      });
-      right -= 222;
+      iconButton(this, GAME_WIDTH - 130, 52, 212, 52, spare > 0 ? `WORKSHOP  ★${spare}` : 'WORKSHOP', COLORS.gold, Icons.workshop,
+        () => this.scene.start(SCENES.workshop));
+      right -= 234;
     }
     text(this, right, 52, `★ ${storage.totalStars} / ${MAPS.length * 3}`, 24, COLORS.gold).setOrigin(1, 0.5);
   }
@@ -230,22 +232,13 @@ export class SectorScene extends Phaser.Scene {
 
     if (this.playable(index)) {
       const endless = this.mode === 'endless';
-      const play = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
-        label: endless ? 'PLAY ENDLESS' : 'PLAY', fontSize: endless ? 28 : 34, color: COLORS.green, fill: 0x10291f,
-        onClick: () => void this.startSector(index),
-      });
-      play.label?.setX(18);
-      play.add(this.add.image(endless ? -106 : -60, 0, bakeShape(this, 'sector_play_icon', 40, 40, (g) => {
-        g.translateCanvas(18, 20);
-        g.scaleCanvas(1.3, 1.3);
-        Icons.play(g, COLORS.green);
-      })));
-      c.add(play);
+      c.add(playButton(this, INFO_X + 165, PLAY_Y, 330, endless ? 'PLAY ENDLESS' : 'PLAY', () => void this.startSector(index),
+        84, endless ? 28 : 34));
     } else {
       // campaign: the sector before opens this one; Endless: this sector itself has to be cleared
       const needed = this.mode === 'endless' ? index + 1 : index;
       const locked = new NeonButton(this, INFO_X + 165, PLAY_Y, 330, 84, {
-        label: `CLEAR SECTOR ${needed} FIRST`, fontSize: 22, color: COLORS.textDim, onClick: () => undefined,
+        label: `CLEAR SECTOR ${needed} FIRST`, fontSize: 22, color: COLORS.textDim, panelStyle: QUIET, onClick: () => undefined,
       });
       locked.setEnabled(false).label?.setColor(css(DIM));
       c.add(locked);

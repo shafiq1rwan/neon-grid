@@ -147,6 +147,36 @@ export function primaryButton(
   return btn;
 }
 
+/** The big PLAY of the menu and sector select. */
+export function playButton(
+  scene: Phaser.Scene, x: number, y: number, w: number, label: string, onClick: () => void, h: number, fontSize: number,
+): NeonButton {
+  const btn = primaryButton(scene, x, y, w, label, onClick, h, fontSize);
+  btn.label?.setX(18);
+  btn.add(scene.add.image(-8 - (btn.label?.width ?? 0) / 2, 0, bakeShape(scene, 'ui_play_icon', 40, 40, (g) => {
+    g.translateCanvas(18, 20);
+    g.scaleCanvas(1.3, 1.3);
+    Icons.play(g, COLORS.bg);
+  })));
+  return btn;
+}
+
+/** A quiet outlined button with its icon beside the label. */
+export function iconButton(
+  scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string, color: number, icon: Icon, onClick: () => void,
+): NeonButton {
+  const btn = new NeonButton(scene, x, y, w, h, {
+    label, fontSize: 19, color, panelStyle: { corners: false, glow: false, radius: 12 }, onClick,
+  });
+  btn.label?.setX(17);
+  const key = bakeShape(scene, `ui_side_icon_${color}`, 40, 40, (g) => {
+    g.translateCanvas(20, 20);
+    icon(g, color);
+  });
+  btn.add(scene.add.image(-7 - (btn.label?.width ?? 0) / 2, 0, key));
+  return btn;
+}
+
 type Icon = (g: Phaser.GameObjects.Graphics, color: number) => void;
 /** Icons sit above the label, and stay cyan inside a quiet outline. */
 const raised = (icon: Icon): Icon => (g, color) => {

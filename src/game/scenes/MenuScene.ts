@@ -16,13 +16,15 @@ import { storage } from '../utils/Storage';
 import { availableStars } from '../data/perks';
 import { fullscreen } from '../utils/Fullscreen';
 import { centerCamera } from '../utils/View';
-import { primaryButton } from '../ui/StatusWindow';
+import { iconButton, playButton, primaryButton } from '../ui/StatusWindow';
 import { Icons, NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
 import { tapText } from '../utils/InputWords';
 
 /** Left edge of the title and buttons, as on the sector select screen. */
 const LEFT = 48;
 const PLAY_W = 420;
+/** WORKSHOP and ENDLESS, under PLAY. */
+const SIDE_Y = 506;
 /** Where the shade behind the text has faded out completely. */
 const SHADE_END = 840;
 /** Above every layer of the fight. */
@@ -61,25 +63,19 @@ export class MenuScene extends Phaser.Scene {
     ui.add(text(this, LEFT, 278, 'The last reactor. Your defense.', 24, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5));
 
     // PLAY covers the spot of sector select's PLAY, so carrying on is two taps in one place
-    const play = primaryButton(this, LEFT + PLAY_W / 2, 420, PLAY_W, 'PLAY', () => void this.play(), 88, 36);
-    play.label?.setX(18);
-    play.add(this.add.image(-64, 0, bakeShape(this, 'menu_play_icon', 40, 40, (g) => {
-      g.translateCanvas(18, 20);
-      g.scaleCanvas(1.3, 1.3);
-      Icons.play(g, COLORS.bg);
-    })));
+    const play = playButton(this, LEFT + PLAY_W / 2, 420, PLAY_W, 'PLAY', () => void this.play(), 88, 36);
     ui.add(play);
     if (storage.earnedStars > 0) {
       // returning players: spend stars on permanent upgrades; once unlocked, Endless sits beside the Workshop
       const spare = availableStars();
       const endless = storage.endlessUnlocked;
       const w = endless ? 226 : PLAY_W;
-      const workshop = this.sideButton(LEFT + w / 2, w, spare > 0 ? `WORKSHOP  \u2605${spare}` : 'WORKSHOP', COLORS.gold, Icons.workshop,
+      const workshop = iconButton(this, LEFT + w / 2, SIDE_Y, w, 60, spare > 0 ? `WORKSHOP  \u2605${spare}` : 'WORKSHOP', COLORS.gold, Icons.workshop,
         () => this.scene.start(SCENES.workshop));
       if (spare > 0) this.tweens.add({ targets: workshop, scale: 1.03, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       ui.add(workshop);
       if (endless) {
-        ui.add(this.sideButton(LEFT + PLAY_W - 91, 182, 'ENDLESS', COLORS.purple, Icons.endless, () => {
+        ui.add(iconButton(this, LEFT + PLAY_W - 91, SIDE_Y, 182, 60, 'ENDLESS', COLORS.purple, Icons.endless, () => {
           platform.measure('endless-entry', 'menu', 'clicked');
           this.scene.start(SCENES.sectors, { openEndless: true });
         }));
@@ -132,21 +128,6 @@ export class MenuScene extends Phaser.Scene {
       });
     }
     return key;
-  }
-
-  /** WORKSHOP and ENDLESS, under PLAY. */
-  private sideButton(x: number, w: number, label: string, color: number,
-    icon: (g: Phaser.GameObjects.Graphics, color: number) => void, onClick: () => void): NeonButton {
-    const btn = new NeonButton(this, x, 506, w, 60, {
-      label, fontSize: 19, color, panelStyle: { corners: false, glow: false, radius: 12 }, onClick,
-    });
-    btn.label?.setX(17);
-    const key = bakeShape(this, `menu_icon_${color}`, 40, 40, (g) => {
-      g.translateCanvas(20, 20);
-      icon(g, color);
-    });
-    btn.add(this.add.image(17 - (btn.label?.width ?? 0) / 2 - 24, 0, key));
-    return btn;
   }
 
   private createHelp(): void {
