@@ -50,7 +50,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Locked sectors can be looked at, but say CLEAR SECTOR N FIRST and don't start (button or Enter). Cleared sectors show their best stars.
 - [ ] On a slow machine, the tiles first show a plan of the roads, then the real pictures one by one.
 - [ ] A victory shows NEXT SECTOR, which loads the next sector with its own start credits and towers.
-- [ ] The first visit to Sector 2 / 3 / 5 shows "NEW TOWER UNLOCKED" (Laser / Cryo / Flame). A player who cleared Frostline before the Flame Tower existed sees its card once, on the next visit.
+- [ ] The first visit to Sector 2 / 3 / 5 shows the "NEW TOWER" card (Laser / Cryo / Flame): the tower in the win window's frame. It leaves after about 4 s, or at once when a platform is tapped or a wave starts, and never blocks a tap. A player who cleared Frostline before the Flame Tower existed sees its card once, on the next visit.
 - [ ] Twin Gates spawns on both lanes. The Long Road's final wave includes the Titan.
 - [ ] Retry and Restart replay the same sector.
 

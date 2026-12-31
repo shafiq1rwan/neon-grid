@@ -71,6 +71,21 @@ export function text(
   });
 }
 
+/** Height of a capital letter as a part of the font size (Segoe UI and Roboto). */
+export const CAP = 0.71;
+
+/** Places text by its baseline, so the gaps around it are what the eye sees. `side` 0 = left, 0.5 = centred, 1 = right. */
+export function putLine(t: Phaser.GameObjects.Text, value: string, size: number, color: number, x: number, baseline: number, side = 0): void {
+  t.setFontSize(size).setColor(css(color)).setText(value);
+  t.setOrigin(side, 0).setPosition(x, Math.round(baseline - t.getTextMetrics().ascent));
+}
+
+/** Text too long for one line breaks after its first sentence, not before its last word. Returns the number of lines. */
+export function breakSentence(t: Phaser.GameObjects.Text): number {
+  if (t.getWrappedText().length > 1) t.setText(t.text.replace(/([.;]) /, '$1\n'));
+  return t.getWrappedText().length;
+}
+
 export interface ButtonOptions {
   label?: string;
   fontSize?: number;

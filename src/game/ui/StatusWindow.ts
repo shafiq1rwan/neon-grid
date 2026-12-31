@@ -36,12 +36,8 @@ export function windowPanel(scene: Phaser.Scene, x: number, y: number, h: number
   return scene.add.image(x, y + h / 2, key);
 }
 
-/** The reactor in an eight-sided frame. `dead` shows it dark and cracked. */
-export function reactorCrest(
-  scene: Phaser.Scene, x: number, y: number, color: number, skin: SkinId, dead = false,
-): { root: Phaser.GameObjects.Container; light: Phaser.GameObjects.Image } {
-  const add = Phaser.BlendModes.ADD;
-  const look = reactorLook(scene, skin);
+/** The empty eight-sided frame, 160 px wide at `scale` 1. */
+export function crestFrame(scene: Phaser.Scene, color: number, scale = 1): Phaser.GameObjects.Image {
   const frame = `window_crest_${color}`;
   if (!scene.textures.exists(frame)) {
     bakeTexture(scene, frame, CREST_BOX * RES, CREST_BOX * RES, (ctx) => {
@@ -56,9 +52,18 @@ export function reactorCrest(
       fillPoly(ctx, octagon(0, 0, 67), '#0d1524', css(color, 0.9), 1.5);
     });
   }
+  return scene.add.image(0, 0, frame).setScale(scale / RES);
+}
+
+/** The reactor in an eight-sided frame. `dead` shows it dark and cracked. */
+export function reactorCrest(
+  scene: Phaser.Scene, x: number, y: number, color: number, skin: SkinId, dead = false,
+): { root: Phaser.GameObjects.Container; light: Phaser.GameObjects.Image } {
+  const add = Phaser.BlendModes.ADD;
+  const look = reactorLook(scene, skin);
   const base = scene.add.image(0, 4, look.base).setOrigin(0.5, REACTOR_ORIGIN_Y);
   const light = scene.add.image(0, -4, 'fx_glow').setBlendMode(add);
-  const root = scene.add.container(x, y, [scene.add.image(0, 0, frame).setScale(1 / RES), base, light]);
+  const root = scene.add.container(x, y, [crestFrame(scene, color), base, light]);
   if (dead) {
     base.setTint(0x6b7488);
     light.setTint(COLORS.red).setScale(1.8).setAlpha(0.35);

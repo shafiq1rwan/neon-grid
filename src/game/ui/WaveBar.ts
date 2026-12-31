@@ -1,25 +1,23 @@
 import Phaser from 'phaser';
-import { COLORS, css } from '../config';
+import { COLORS } from '../config';
 import { sfx } from '../audio/SoundSystem';
 import type { EnemyDef } from '../data/enemies';
 import { enemyIconKey } from '../rendering/EnemyRenderer';
 import type { WaveSummary } from '../scenes/GameScene';
 import { viewBounds, type ViewBounds } from '../utils/View';
-import { bakeShape, drawPanel, text } from './widgets';
+import { CAP, bakeShape, breakSentence, drawPanel, putLine, text } from './widgets';
 
 /** Fits between the stats panel and the buttons on the narrowest view. */
 const W = 400;
 const W_WAVE = 280;
 const TOP = 16;
-/** The same gap on all four sides, measured to the visible letters (see `put`). */
+/** The same gap on all four sides, measured to the visible letters (see `putLine`). */
 const INSET = 17;
 const ROW_GAP = 13;
 /** Letters are big because small desktop windows shrink the whole game. */
 const TITLE = 21;
 const LINE = 18;
 const TAG = 16;
-/** Height of a capital letter as a part of the font size (Segoe UI and Roboto). */
-const CAP = 0.71;
 const ICON_BOX = 50;
 /** Enemy pictures have an empty edge: drawn this much larger, the machine itself fills the box. */
 const ICON_FILL = 1.36;
@@ -70,8 +68,8 @@ export class WaveBar extends Phaser.GameObjects.Container {
     this.reset();
     const right = W_WAVE / 2 - INSET;
     const base = INSET + cap(TITLE);
-    this.put(this.title, title, TITLE, color, -right, base);
-    this.put(this.tag, tag, TAG, COLORS.textDim, right, base, 1);
+    putLine(this.title, title, TITLE, color, -right, base);
+    putLine(this.tag, tag, TAG, COLORS.textDim, right, base, 1);
     let h = base + INSET;
     if (total > 0) {
       const gap = 4;
@@ -90,19 +88,17 @@ export class WaveBar extends Phaser.GameObjects.Container {
     this.reset();
     const right = W / 2 - INSET;
     const left = -right + ICON_BOX + ICON_GAP;
-    this.put(this.tag, tag, TAG, COLORS.textDim, right, 0, 1);
+    putLine(this.tag, tag, TAG, COLORS.textDim, right, 0, 1);
     // long names shrink a little to leave room for the tag
     let size = TITLE;
-    do this.put(this.title, def.name.toUpperCase(), size, color, left, INSET + cap(size));
+    do putLine(this.title, def.name.toUpperCase(), size, color, left, INSET + cap(size));
     while (this.title.width > right - left - this.tag.width - 10 && --size >= 16);
     const base = INSET + cap(size);
-    this.put(this.tag, tag, TAG, COLORS.textDim, right, base, 1);
+    putLine(this.tag, tag, TAG, COLORS.textDim, right, base, 1);
     this.line.setFontStyle('normal').setWordWrapWidth(right - left);
     const lineBase = base + ROW_GAP + cap(LINE);
-    this.put(this.line, def.tip, LINE, COLORS.text, left, lineBase);
-    // a tip too long for one line breaks after its first sentence, not before its last word
-    if (this.line.getWrappedText().length > 1) this.line.setText(def.tip.replace('. ', '.\n'));
-    const rows = this.line.getWrappedText().length;
+    putLine(this.line, def.tip, LINE, COLORS.text, left, lineBase);
+    const rows = breakSentence(this.line);
     const h = lineBase + (rows > 1 ? this.line.height * (1 - 1 / rows) : 0) + INSET;
     this.icon.setTexture(enemyIconKey(def.type)).setVisible(true);
     this.icon.setScale((ICON_BOX * ICON_FILL) / Math.max(this.icon.width, this.icon.height));
@@ -116,10 +112,10 @@ export class WaveBar extends Phaser.GameObjects.Container {
     const right = W / 2 - INSET;
     const base = INSET + cap(TITLE);
     const lineBase = base + ROW_GAP + cap(LINE);
-    this.put(this.title, `WAVE ${s.wave} CLEARED`, TITLE, COLORS.cyan, -right, base);
-    this.put(this.tag, `+${s.earned}`, TITLE, COLORS.gold, right, base, 1);
+    putLine(this.title, `WAVE ${s.wave} CLEARED`, TITLE, COLORS.cyan, -right, base);
+    putLine(this.tag, `+${s.earned}`, TITLE, COLORS.gold, right, base, 1);
     this.coin.setVisible(true).setPosition(right - this.tag.width - 16, base - cap(TITLE) / 2).setScale(0.4);
-    this.put(this.line, `${s.kills} ${s.kills === 1 ? 'kill' : 'kills'}`, LINE, COLORS.text, -right, lineBase);
+    putLine(this.line, `${s.kills} ${s.kills === 1 ? 'kill' : 'kills'}`, LINE, COLORS.text, -right, lineBase);
 
     const skill: string[] = [];
     if (s.perfectHacks > 0) skill.push(`${s.perfectHacks} perfect hack${s.perfectHacks === 1 ? '' : 's'}`);
@@ -132,7 +128,7 @@ export class WaveBar extends Phaser.GameObjects.Container {
       note = s.bossIn === 1 ? 'BOSS IN THE NEXT WAVE!' : `BOSS IN ${s.bossIn} WAVES`;
       color = COLORS.red;
     }
-    this.put(this.note, note, LINE, color, right, lineBase, 1);
+    putLine(this.note, note, LINE, color, right, lineBase, 1);
     this.open(W, lineBase + INSET, COLORS.cyan, 2400);
 
     this.scene.tweens.add({ targets: this.coin, scale: 0.72, delay: 80, duration: 380, ease: 'Back.easeOut' });
@@ -157,12 +153,6 @@ export class WaveBar extends Phaser.GameObjects.Container {
     this.coin.setVisible(false);
     this.line.setFontStyle('bold').setWordWrapWidth(null);
     for (const t of [this.title, this.tag, this.line, this.note]) t.setText('');
-  }
-
-  /** Places text by its baseline, so the gaps around it are what the eye sees. `side` 1 = right-aligned. */
-  private put(t: Phaser.GameObjects.Text, value: string, size: number, color: number, x: number, baseline: number, side = 0): void {
-    t.setFontSize(size).setColor(css(color)).setText(value);
-    t.setOrigin(side, 0).setPosition(x, Math.round(baseline - t.getTextMetrics().ascent));
   }
 
   private open(w: number, height: number, color: number, hold: number): void {

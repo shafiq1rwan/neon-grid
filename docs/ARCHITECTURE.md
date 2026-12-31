@@ -136,7 +136,7 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
    - Rotating turrets: add a draw function to `GUNS` in `TowerRenderer.ts` and a muzzle length in `muzzleDistance`; set its height in `weaponY` if it isn't a low turret (same file).
    - Stationary towers (like Tesla and Cryo): bake a single base texture, and give them a branch in the `Tower` constructor, `pivotY` and `updateVisuals`.
 4. Add a firing sound to `SfxName` and to `SoundSystem.play`.
-5. Add it to a sector's `towers` list in `data/maps.ts`. The sector that first lists it shows the "NEW TOWER UNLOCKED" reveal and the sector-card chip automatically.
+5. Add it to a sector's `towers` list in `data/maps.ts`. The sector that first lists it shows the "NEW TOWER" card (`ui/TowerCard.ts`) and the sector-card chip automatically.
 6. The tower panel (`ui/TowerBar.ts`) makes room by itself: `columns()` decides how many share a row. Keep its `ROLES` text to two short words: it has one line.
 
 ### Add an enemy

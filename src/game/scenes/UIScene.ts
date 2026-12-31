@@ -3,8 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config';
 import { centerCamera, viewBounds } from '../utils/View';
 import { ENEMIES } from '../data/enemies';
 import { newEnemiesInWave, newTowersInMap } from '../data/maps';
-import { TOWERS, type TowerType } from '../data/towers';
-import { iconKey } from '../rendering/TowerRenderer';
+import { TOWERS } from '../data/towers';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { FONT_COMBO } from '../rendering/Atlas';
@@ -15,10 +14,11 @@ import { HUD } from '../ui/HUD';
 import { BossBar } from '../ui/BossBar';
 import { WaveBar } from '../ui/WaveBar';
 import { TowerBar } from '../ui/TowerBar';
+import { TowerCard } from '../ui/TowerCard';
 import { Tutorial } from '../ui/Tutorial';
 import { HackHint } from '../ui/HackHint';
 import { BuildNudge, type NudgeTarget } from '../ui/BuildNudge';
-import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
+import { NeonButton, bakeShape, text } from '../ui/widgets';
 import {
   CREST_ROOM, STAR_SCALE, TileIcons, WINDOW_INNER, primaryButton, reactorCrest, starTextures, statRow, tileRow, windowPanel,
   windowTop, type StatRow, type Tile,
@@ -62,6 +62,8 @@ export class UIScene extends Phaser.Scene {
   private pauseLeaving = false;
   private bossBar!: BossBar;
   private waveBar!: WaveBar;
+  /** "NEW TOWER" cards on screen (first visit to a sector). */
+  private towerCards: TowerCard[] = [];
   private unsubscribe: (() => void)[] = [];
 
   constructor() {
@@ -94,6 +96,7 @@ export class UIScene extends Phaser.Scene {
 
     this.waveBar = new WaveBar(this);
     this.bossBar = new BossBar(this);
+    this.towerCards = [];
     this.showTowerUnlock();
     this.createPauseLayer();
     let lastW = 0;
@@ -104,6 +107,7 @@ export class UIScene extends Phaser.Scene {
       this.hud.layout(view);
       this.bar.layout(view);
       this.waveBar.layout(view);
+      for (const card of this.towerCards) if (card.active) card.layout(view);
       this.bossBar.layout(view);
       this.pauseHint.setVisible(this.scale.canvas.clientWidth >= 1000
         && !window.matchMedia('(pointer: coarse)').matches);
@@ -231,6 +235,7 @@ export class UIScene extends Phaser.Scene {
 
   private onSelection(sel: Selection): void {
     const g = this.gs;
+    if (sel.kind !== 'none') this.closeTowerCards();
     if (sel.kind === 'none') {
       this.bar.close();
       this.tutorial?.menuClosed();
@@ -244,7 +249,13 @@ export class UIScene extends Phaser.Scene {
 
   /* -------------------------------------------------------------- */
 
+  /** The player is acting: the card has done its job. */
+  private closeTowerCards(): void {
+    for (const card of this.towerCards) card.leave();
+  }
+
   private onWaveStart(index: number): void {
+    this.closeTowerCards();
     const { total, endless } = this.gs.waves;
     const wave = index + 1;
     const isFinal = !endless && wave === total;
@@ -307,7 +318,7 @@ export class UIScene extends Phaser.Scene {
     sfx.play('coin');
   }
 
-  /** First visit to a sector that adds towers: a short "NEW TOWER UNLOCKED" reveal. */
+  /** First visit to a sector that adds towers: the "NEW TOWER" card. */
   private showTowerUnlock(): void {
     const index = this.gs.mapIndex;
     if (index === 0) return;
@@ -316,31 +327,8 @@ export class UIScene extends Phaser.Scene {
     const fresh = newTowersInMap(index).filter((t) => !cleared || (t === 'flame' && !storage.data.flameSeen));
     if (fresh.length === 0) return;
     if (fresh.includes('flame')) storage.update({ flameSeen: true });
-    fresh.forEach((type, i) => this.revealTower(type, GAME_WIDTH / 2 + (i - (fresh.length - 1) / 2) * 540));
+    this.towerCards = fresh.map((type, i) => new TowerCard(this, type, i - (fresh.length - 1) / 2));
     sfx.play('upgrade');
-  }
-
-  private revealTower(type: TowerType, x: number): void {
-    const def = TOWERS[type];
-    const view = viewBounds(this);
-    const c = this.add.container(x, view.top + 200).setDepth(35).setAlpha(0);
-    const w = 520;
-    const h = 150;
-    const g = this.add.graphics();
-    drawPanel(g, -w / 2, -h / 2, w, h, { color: def.color, fillAlpha: 0.97, radius: 14 });
-    g.fillStyle(def.color, 0.1);
-    g.fillCircle(-w / 2 + 80, 0, 58);
-    const icon = this.add.image(-w / 2 + 80, 2, iconKey(def.type, 1)).setScale(0.95);
-    const head = text(this, -w / 2 + 160, -h / 2 + 24, 'NEW TOWER UNLOCKED', 16, COLORS.gold);
-    const name = text(this, -w / 2 + 160, -h / 2 + 48, def.name, 30, def.color);
-    const desc = text(this, -w / 2 + 160, -h / 2 + 92, def.description, 17, COLORS.text, {
-      fontStyle: 'normal',
-      wordWrap: { width: w - 190 },
-    });
-    c.add([g, icon, head, name, desc]);
-    this.tweens.add({ targets: c, alpha: 1, y: c.y + 10, duration: 260, ease: 'Cubic.easeOut' });
-    this.tweens.add({ targets: icon, scale: 1.2, duration: 500, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
-    this.tweens.add({ targets: c, alpha: 0, delay: 4200, duration: 350, onComplete: () => c.destroy() });
   }
 
   private toast(message: string, coinSound = true): void {

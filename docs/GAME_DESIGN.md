@@ -98,7 +98,7 @@ Cost is the build cost for Lv1 and the upgrade cost for Lv2/Lv3.
 
 ### Tower unlocks
 
-Sectors 2, 3 and 5 each add a tower, introduced with a "NEW TOWER UNLOCKED" reveal on the first visit and a "New:" line on sector select.
+Sectors 2, 3 and 5 each add a tower, introduced with a "NEW TOWER" card on the first visit and a "New:" line on sector select.
 
 | Sector | Towers available |
 | --- | --- |
