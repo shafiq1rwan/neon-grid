@@ -92,6 +92,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Switch to another app and back during a fight: all art is still there.
 - [ ] Every enemy has a thin outline in its own color, and its details stay readable at phone size. Fans spin on Drones, Swarmlings, Spawners and Repair Drones, and stop when the game is paused.
 - [ ] Health bars appear only on damaged enemies.
+- [ ] Boss bar: the Rail Walker (wave 5) shows MINI-BOSS with gold parts that empty as its plates break off; the Titan shows a bigger red BOSS bar. It hides under wave banners, is clear of the stats panel and buttons, and goes away when the boss dies.
 - [ ] Enemies reaching the reactor cost HP, with a red flash and a small screen shake.
 
 ### Hacking
