@@ -2,30 +2,38 @@ import Phaser from 'phaser';
 import { COLORS, FONT, css } from '../config';
 import { ENEMIES, type EnemyDef } from '../data/enemies';
 import type { Enemy } from '../entities/Enemy';
-import { bakeTexture, fillPoly, shade } from '../rendering/CanvasKit';
+import { bakeTexture } from '../rendering/CanvasKit';
 import type { ViewBounds } from '../utils/View';
+import { bakeShape, drawPanel } from './widgets';
 
-/** Room around the bar in its texture, for the outline and the slant. */
-const PAD = 12;
-const TOP = 12;
-const BAR_Y = 28;
-const DARK = 0x070b15;
+/** Same height and top edge as the rest of the HUD's slim boxes (see the HACK pill). */
+const H = 44;
+const TOP = 16;
+/** Room around the panel in its texture, for the shadow and glow. */
+const PAD = 8;
+const INSET = 18;
+const BAR_Y = 29;
+const BAR_H = 7;
+const DARK = 0x05080f;
 const LOST = 0xffd9ec;
 
-/** The mini-boss (the one with armor plates) gets a smaller bar than the main boss. */
-const sizeOf = (def: EnemyDef) => (def.plates ? { w: 300, h: 12, slant: 8 } : { w: 372, h: 16, slant: 8 });
-const keyOf = (def: EnemyDef): string => `boss_bar_${def.type}`;
+/** The mini-boss (the one with armor plates) gets a shorter box than the main boss. */
+const widthOf = (def: EnemyDef): number => (def.plates ? 300 : 360);
+const colorOf = (def: EnemyDef): number => (def.plates ? COLORS.orange : COLORS.red);
+const panelKey = (def: EnemyDef): string => `boss_bar_${def.type}`;
+const labelKey = (def: EnemyDef): string => `boss_label_${def.type}`;
 
 /**
- * Health bar of the leading boss, at the top centre (the wave banner's place):
- * a name, a MINI-BOSS / BOSS tag and a slanted bar, with no box around them.
+ * Health bar of the leading boss, at the top centre (the wave banner's place),
+ * in the HACK pill's style: orange for the mini-boss, red for the main boss.
  * The Rail Walker's bar has one gold part per armor plate and a red part for
  * its body; the main boss is all red with a mark at each quarter.
- * Names and frames are baked; the health is a few flat triangles, redrawn only
- * when it changes.
+ * Panel and words are baked; the health is a few plain rectangles, redrawn
+ * only when it changes.
  */
 export class BossBar extends Phaser.GameObjects.Container {
-  private readonly frame: Phaser.GameObjects.Image;
+  private readonly panel: Phaser.GameObjects.Image;
+  private readonly labels: Phaser.GameObjects.Image;
   private readonly health: Phaser.GameObjects.Graphics;
   private boss: Enemy | null = null;
   private k = 1;
@@ -36,10 +44,11 @@ export class BossBar extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
     scene.add.existing(this);
     this.setDepth(29).setVisible(false);
-    for (const def of Object.values(ENEMIES)) if (def.boss) this.bakeFrame(def);
-    this.frame = scene.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0);
+    for (const def of Object.values(ENEMIES)) if (def.boss) this.bake(def);
+    this.panel = scene.add.image(0, -PAD, '__DEFAULT').setOrigin(0.5, 0);
+    this.labels = scene.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 0);
     this.health = scene.add.graphics();
-    this.add([this.frame, this.health]);
+    this.add([this.panel, this.labels, this.health]);
   }
 
   layout(view: ViewBounds): void {
@@ -62,7 +71,8 @@ export class BossBar extends Phaser.GameObjects.Container {
     if (fresh) {
       this.boss = boss;
       this.lagK = k;
-      this.frame.setTexture(keyOf(boss.def));
+      this.panel.setTexture(panelKey(boss.def));
+      this.labels.setTexture(labelKey(boss.def));
     }
     const lagK = Math.max(k, this.lagK - dt * 0.35);
     if (!fresh && k === this.k && lagK === this.lagK) return;
@@ -72,61 +82,44 @@ export class BossBar extends Phaser.GameObjects.Container {
   }
 
   private drawHealth(def: EnemyDef): void {
-    const { h } = sizeOf(def);
     const { k, lagK } = this;
+    const w = widthOf(def) - INSET * 2;
     const parts = def.plates ? def.plates.count + 1 : 4;
     const body = def.plates ? 1 / parts : 1;
     this.health.clear();
-    if (lagK > k) this.slab(def, k, lagK, 0, h, LOST);
-    this.stretch(def, 0, Math.min(k, body), COLORS.red);
-    if (k > body) this.stretch(def, body, k, COLORS.gold);
+    this.slice(w, k, lagK, LOST);
+    this.slice(w, 0, Math.min(k, body), COLORS.red);
+    this.slice(w, body, k, COLORS.gold);
     // gaps between the armor parts, thinner quarter marks on the main boss
-    const half = (def.plates ? 2 : 1) / sizeOf(def).w;
-    for (let i = 1; i < parts; i++) this.slab(def, i / parts - half, i / parts + half, 0, h, DARK);
+    const gap = def.plates ? 4 : 2;
+    this.health.fillStyle(DARK, 1);
+    for (let i = 1; i < parts; i++) this.health.fillRect(-w / 2 + (w * i) / parts - gap / 2, BAR_Y, gap, BAR_H);
   }
 
-  /** Part of the bar in one color, with a darker lower half. */
-  private stretch(def: EnemyDef, from: number, to: number, color: number): void {
-    const { h } = sizeOf(def);
-    this.slab(def, from, to, 0, h / 2, color);
-    this.slab(def, from, to, h / 2, h, shade(color, 0.8));
-  }
-
-  /** Slanted slice of the bar: `from`–`to` along it, `y0`–`y1` down it. */
-  private slab(def: EnemyDef, from: number, to: number, y0: number, y1: number, color: number): void {
+  private slice(w: number, from: number, to: number, color: number): void {
     if (to <= from) return;
-    const { w, h, slant } = sizeOf(def);
-    const a = -w / 2 + w * from;
-    const b = -w / 2 + w * to;
-    const s0 = slant * (1 - y0 / h);
-    const s1 = slant * (1 - y1 / h);
     this.health.fillStyle(color, 1);
-    this.health.fillTriangle(a + s0, BAR_Y + y0, b + s0, BAR_Y + y0, b + s1, BAR_Y + y1);
-    this.health.fillTriangle(a + s0, BAR_Y + y0, b + s1, BAR_Y + y1, a + s1, BAR_Y + y1);
+    this.health.fillRect(-w / 2 + w * from, BAR_Y, w * (to - from), BAR_H);
   }
 
-  private bakeFrame(def: EnemyDef): void {
-    if (this.scene.textures.exists(keyOf(def))) return;
-    const { w, h, slant } = sizeOf(def);
-    const edge = def.plates ? COLORS.orange : COLORS.red;
-    bakeTexture(this.scene, keyOf(def), w + PAD * 2, BAR_Y + h + PAD, (ctx) => {
-      ctx.font = `bold 18px ${FONT}`;
+  private bake(def: EnemyDef): void {
+    const w = widthOf(def);
+    const color = colorOf(def);
+    bakeShape(this.scene, panelKey(def), w + PAD * 2, H + PAD * 2, (g) => {
+      drawPanel(g, PAD, PAD, w, H, { color, fillAlpha: 0.94, corners: false, radius: 12 });
+      g.fillStyle(DARK, 1);
+      g.fillRect(PAD + INSET - 2, PAD + BAR_Y - 2, w - INSET * 2 + 4, BAR_H + 4);
+    });
+    if (this.scene.textures.exists(labelKey(def))) return;
+    bakeTexture(this.scene, labelKey(def), w, BAR_Y - 2, (ctx) => {
       ctx.textBaseline = 'middle';
-      const label = (value: string, x: number, align: CanvasTextAlign, color: number): void => {
-        ctx.textAlign = align;
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = 'rgba(5,8,15,0.95)';
-        ctx.strokeText(value, x, 13);
-        ctx.fillStyle = css(color);
-        ctx.fillText(value, x, 13);
-      };
-      label(def.name.toUpperCase(), PAD + slant, 'left', COLORS.white);
-      label(def.plates ? 'MINI-BOSS' : 'BOSS', PAD + w + slant - 2, 'right', edge);
-      const l = PAD;
-      const r = PAD + w;
-      const b = BAR_Y + h;
-      fillPoly(ctx, [l + slant - 3, BAR_Y - 3, r + slant + 3, BAR_Y - 3, r + 3, b + 3, l - 3, b + 3], css(DARK), css(edge, 0.75), 1.5);
-      fillPoly(ctx, [l + slant, BAR_Y, r + slant, BAR_Y, r, b, l, b], '#182136');
+      ctx.font = `bold 17px ${FONT}`;
+      ctx.fillStyle = css(color);
+      ctx.fillText(def.name.toUpperCase(), INSET - 2, 15);
+      ctx.font = `bold 15px ${FONT}`;
+      ctx.fillStyle = css(COLORS.textDim);
+      ctx.textAlign = 'right';
+      ctx.fillText(def.plates ? 'MINI-BOSS' : 'BOSS', w - INSET + 2, 15);
     });
   }
 }
