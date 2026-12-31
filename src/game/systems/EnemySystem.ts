@@ -15,6 +15,8 @@ const FROST_TINT = 0xa6e9ff;
 const FROST_BRITTLE = 1.15;
 /** Hot tint for burning machines. */
 const BURN_TINT = 0xffa066;
+/** A boss flushes red when hit. */
+const BOSS_HIT_TINT = 0xffa8a8;
 /** Seconds between two burn damage ticks. */
 const BURN_TICK = 0.5;
 /** Thermal shock: extra damage when flames hit a frost-slowed machine (on top of FROST_BRITTLE). */
@@ -548,7 +550,9 @@ export class EnemySystem {
       if (blocked) {
         this.plowSpark(e);
       } else if (!source.fire && (!continuous || e.beamFlashCooldown <= 0)) {
-        e.sprite.setTintFill(0xffffff);
+        // bosses take hits from every side: solid white would hide them a third of the time
+        if (e.def.boss) e.sprite.setTint(BOSS_HIT_TINT);
+        else e.sprite.setTintFill(0xffffff);
         e.flashTimer = continuous ? 0.04 : 0.06;
         if (continuous) e.beamFlashCooldown = 0.2;
       }
