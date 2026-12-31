@@ -124,9 +124,9 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 
 **Controls and feedback** (next up after the play test)
 
-- **Targeting choice** per tower: first, strongest or closest. ✅ built 2026-12-31, together with the tower bar that replaced the build and upgrade windows.
+- **Targeting choice** per tower: first, strongest or closest. ✅ built 2026-12-31, together with the new tower panel that replaced the build and upgrade windows.
 - **Undo a tower:** full refund for a few seconds after building.
-- **Damage numbers per tower** in the tower bar, and the best tower on the results screen.
+- **Damage numbers per tower** in the tower panel, and the best tower on the results screen.
 
 **Done when:**
 - The bot clears Sector 5 with the Flame Tower in the tower set, and it is neither ignored nor the only answer.

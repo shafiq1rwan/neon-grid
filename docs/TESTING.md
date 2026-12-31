@@ -65,10 +65,11 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Building and economy
 
-- [ ] The tower bar shows all sector towers (4–7) in one row and never covers a road, platform or the reactor. Each card builds the correct tower, both ways: platform then card, and card then platform (free platforms light up; tapping the card again cancels).
-- [ ] Tapping a tower turns the bar into its details; ✕, a tap on empty ground or a second tap on the tower brings the cards back. Taps in gaps of the bar do nothing.
+- [ ] With nothing selected there is no panel and the map fills the screen. Tapping a free platform slides up all sector towers (4–7) with what each does; one tap builds the right one and the panel closes. The tapped platform is never hidden: the map lifts for low ones and returns after.
+- [ ] Pressing (or hovering) a card shows its range on the map; sliding off cancels. A very quick double tap on a platform never buys a tower by accident.
+- [ ] Tapping a tower opens its controls; ✕, a tap on empty ground or a second tap on the tower closes them. Taps in gaps of the panel do nothing. The START beacon follows the map and never covers the HACK pill.
 - [ ] TARGET cycles First → Strongest → Closest, per tower, and the white corner marks move to the new target. Cryo has no TARGET button.
-- [ ] UPGRADE lists what the next level adds (slow, chain targets, splash, burn or beam warm-up where they apply). Too few credits: grey with a red cost. Top level: MAX LEVEL and the final stats. Resizing or rotating drops the selection and the bar fits the new width.
+- [ ] UPGRADE lists what the next level adds (slow, chain targets, splash, burn or beam warm-up where they apply). Too few credits: grey with a red cost. Top level: MAX LEVEL and the final stats. Resizing or rotating closes the panel, and it fits the new width next time.
 - [ ] Every tower allowed in the sector can be built (4 / 5 / 6 / 6 / 7 per sector), and towers not allowed can't. Credits are deducted and a cost popup appears.
 - [ ] All seven towers have distinguishable Lv1/Lv2/Lv3 silhouettes and front level indicators. Icons show complete foundations; Cryo crystals remain aligned with their glow after upgrades.
 - [ ] Unaffordable cards are greyed out with a red cost; tapping one shakes it and plays an error sound.
@@ -139,7 +140,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 ### Workshop and challenges
 - [ ] Fresh save: no WORKSHOP button on the menu. After earning a star (sector rating or challenge), the menu and result screens show WORKSHOP with the stars to spend.
 - [ ] Workshop: opens on an upgrade you can afford. Buying a level spends the right stars, lights the cable, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.
-- [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (tower bar and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
+- [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (tower panel and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
 - [ ] Stars still rate HP lost (3 stars = lost at most 2 HP), so Reactor Plating adds a cushion without changing thresholds.
 - [ ] Pause has one prominent Resume action. Challenges opens the sector's two goals with current progress, a Requires victory label where needed, and Done for previously earned stars. Back returns to pause; P / Esc resumes from either view.
 - [ ] Skill challenges (perfect hacks, combo, early calls) complete on defeat too; "win without..." ones only on victory. Each pays +1 star once ("+1 ★ NEW" on the result screen).

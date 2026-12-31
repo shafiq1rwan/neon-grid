@@ -8,7 +8,7 @@ Start `npm run dev` first and leave it running. In a second terminal:
 | --- | --- |
 | `node tools/simbot.mjs 3 mixed,rand 4` | Balance bot. The first number is the sector **counted from 0** (3 = Sector 4). Prints the reactor HP left per run, or `L8` for a loss in wave 8. Add `endless` at the end for Endless |
 | `node tools/perf.mjs 90 900` | Speed of a fight with 90 enemies in phone mode: draw calls (`draws`), texture uploads and frame time in ms. Add `profile` to see which functions cost most |
-| `node tools/screens.mjs` | Pictures of the menu, sector select, unlock card, tower bar and tower details |
+| `node tools/screens.mjs` | Pictures of the menu, sector select, unlock card, tower panel and tower controls |
 | `node tools/towers.mjs` | One picture with all towers at every level |
 | `node tools/smoke.mjs` | Loads a **production build** and counts page errors; see the top of the file |
 

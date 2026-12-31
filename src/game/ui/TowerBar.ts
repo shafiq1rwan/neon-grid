@@ -7,28 +7,42 @@ import type { Tower } from '../entities/Tower';
 import { fillRR, type Ctx } from '../rendering/CanvasKit';
 import { iconKey } from '../rendering/TowerRenderer';
 import type { TargetMode } from '../systems/TargetingSystem';
-import { tapText } from '../utils/InputWords';
-import { TOWER_BAR_H, type ViewBounds } from '../utils/View';
-import { text } from './widgets';
+import type { ViewBounds } from '../utils/View';
 
-const H = TOWER_BAR_H;
+/** Height with a tower's controls. */
+const H = 90;
 const KEY = 'ui_tower_bar';
-/** Middle of the bar's content (its top edge has a 4 px lip). */
+/** Middle of those controls (the top edge has a 4 px lip). */
 const MID = H / 2 + 2;
 const TOP = 12;
 const BTN_H = H - 22;
 const GAP = 10;
 const EDGE = 14;
+/** Room for the close button at the right end. */
+const CLOSE_W = 58;
+/** Seconds to slide in or out. */
+const SLIDE = 0.14;
+/** Quiet outline, as on the stats panel. */
+const LINE = 0x344963;
 const PICTURE = 128;
 
+const CARD_H = 70;
+const CARD_GAP = 8;
+const CARDS_TOP = 13;
+
+/** What each tower does, in two words: one line on its card. */
 const ROLES: Record<TowerType, string> = {
-  pulse: 'Rapid fire', cannon: 'Anti-armor', missile: 'Splash damage', tesla: 'Chain lightning',
-  laser: 'Piercing beam', flame: 'Burns groups', cryo: 'Freeze & slow',
+  pulse: 'Rapid fire', cannon: 'Breaks armor', missile: 'Splash damage', tesla: 'Chain lightning',
+  laser: 'Piercing beam', flame: 'Burns groups', cryo: 'Slows groups',
 };
+/** Up to six towers share one row; more go in rows of five, and past ten in rows of six. */
+const columns = (count: number): number => (count <= 6 ? count : count <= 10 ? 5 : 6);
 const MODES: Record<TargetMode, string> = { first: 'FIRST', strongest: 'STRONGEST', closest: 'CLOSEST' };
 
 export interface TowerBarActions {
-  pick(type: TowerType): void;
+  build(type: TowerType): void;
+  /** Show this tower's range on the selected platform; null hides it. */
+  preview(type: TowerType | null): void;
   target(): void;
   upgrade(): void;
   sell(): void;
@@ -37,9 +51,8 @@ export interface TowerBarActions {
 
 interface Spot {
   zone: Phaser.GameObjects.Zone;
-  x: number;
-  w: number;
   enabled: boolean;
+  type: TowerType | null;
   run: () => void;
 }
 
@@ -91,30 +104,34 @@ function statLine(tower: Tower): { label: string; value: string; good: boolean }
 }
 
 /**
- * The bar along the bottom of the battle screen; the map sits above it and is
- * never covered. It shows every tower the sector allows, or the selected
- * tower's upgrade, target and sell controls.
+ * The panel that slides up from the bottom when a platform is tapped: every
+ * tower the sector allows, with what it does, on a free platform; or the
+ * upgrade, target and sell controls of the tower standing there. The fight goes
+ * on, and nothing is shown while no platform is selected.
  *
  * Everything is painted into one texture and repainted only when something
- * changes, so the bar costs a single draw per frame (a texture per label would
- * nearly double a phone's draw calls).
+ * changes, so the panel costs a single draw per frame (a texture per label
+ * would nearly double a phone's draw calls).
  */
 export class TowerBar {
+  /** How far the panel has slid in, 0 to 1. */
+  open = 0;
+  /** Height of what is shown now. */
+  height = H;
   private readonly image: Phaser.GameObjects.Image;
   private readonly blocker: Phaser.GameObjects.Zone;
   private readonly spots: Spot[] = [];
   private used = 0;
-  /** "Tap a free platform", above the card of the tower being placed. */
-  private readonly prompt: Phaser.GameObjects.Text;
+  private shown = false;
   private tower: Tower | null = null;
+  private readonly cardsH: number;
   private left = 0;
-  private top = 0;
+  private bottom = 0;
   private width = 0;
   private dirty = true;
   private pressed = -1;
   // what the picture shows now (compared every frame, without allocating)
   private shownAfford = -1;
-  private shownArmed: TowerType | null = null;
   private shownLevel = 0;
   private shownMode: TargetMode = 'first';
 
@@ -123,62 +140,79 @@ export class TowerBar {
     private readonly towers: readonly TowerType[],
     private readonly actions: TowerBarActions,
   ) {
+    const rows = Math.ceil(towers.length / columns(towers.length));
+    this.cardsH = CARDS_TOP + rows * (CARD_H + CARD_GAP) + 3;
     if (scene.textures.exists(KEY)) scene.textures.remove(KEY);
-    this.image = scene.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(20);
+    this.image = scene.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(20).setVisible(false);
     // taps between the buttons must not reach the map
     this.blocker = scene.add.zone(0, 0, 1, 1).setInteractive().setDepth(20);
-    this.prompt = text(scene, 0, 0, tapText('Tap a free platform'), 20, COLORS.text, { stroke: '#05080f', strokeThickness: 6 })
-      .setOrigin(0.5).setDepth(21).setVisible(false);
+    this.blocker.disableInteractive();
   }
 
   layout(view: ViewBounds): void {
     this.left = view.left;
-    this.top = view.bottom - H;
-    this.blocker.setPosition(view.left + view.width / 2, this.top + H / 2).setSize(view.width, H);
+    this.bottom = view.bottom;
     const width = Math.ceil(view.width);
     if (width !== this.width) {
       this.width = width;
       this.image.setTexture('__DEFAULT');
       if (this.scene.textures.exists(KEY)) this.scene.textures.remove(KEY);
-      this.scene.textures.createCanvas(KEY, width, H);
+      this.scene.textures.createCanvas(KEY, width, Math.max(H, this.cardsH));
       this.image.setTexture(KEY);
     }
-    this.image.setPosition(this.left, this.top);
+    this.place();
     this.dirty = true;
   }
 
-  /** Show this tower's controls, or the build cards when null. */
+  /** Open with this tower's controls, or with the towers to build when null. */
   show(tower: Tower | null): void {
-    if (tower !== this.tower) {
-      this.pressed = -1;
-      this.scene.tweens.killTweensOf(this.image);
-      this.image.setAlpha(0.5);
-      this.scene.tweens.add({ targets: this.image, alpha: 1, duration: 140 });
-    }
+    this.pressed = -1;
+    this.shown = true;
     this.tower = tower;
+    this.height = tower ? H : this.cardsH;
     this.dirty = true;
+    this.blocker.setPosition(this.left + this.width / 2, this.bottom - this.height / 2).setSize(this.width, this.height).setInteractive();
   }
 
-  /** Repaint if anything shown has changed. */
-  update(credits: number, armed: TowerType | null): void {
+  close(): void {
+    if (!this.shown) return;
+    this.shown = false;
+    this.pressed = -1;
+    this.blocker.disableInteractive();
+    for (const s of this.spots) s.zone.disableInteractive();
+  }
+
+  /** Slide, and repaint if anything shown has changed. */
+  update(credits: number, dt: number): void {
+    const goal = this.shown ? 1 : 0;
+    if (this.open !== goal) {
+      this.open = this.shown ? Math.min(1, this.open + dt / SLIDE) : Math.max(0, this.open - dt / SLIDE);
+      this.place();
+    }
+    // closing keeps the last picture; a sold tower has nothing left to read
+    if (!this.shown) return;
     const t = this.tower;
     let afford = 0;
     if (t) afford = t.nextStats && credits >= t.nextStats.cost ? 1 : 0;
     else for (let i = 0; i < this.towers.length; i++) if (credits >= TOWERS[this.towers[i]].levels[0].cost) afford |= 1 << i;
-    if (!this.dirty && afford === this.shownAfford && armed === this.shownArmed
+    if (!this.dirty && afford === this.shownAfford
       && (!t || (t.level === this.shownLevel && t.targeting === this.shownMode))) return;
     this.dirty = false;
     this.shownAfford = afford;
-    this.shownArmed = armed;
     this.shownLevel = t?.level ?? 0;
     this.shownMode = t?.targeting ?? 'first';
     this.paint();
+    this.place();
+  }
+
+  private place(): void {
+    this.image.setVisible(this.open > 0).setPosition(this.left, Math.round(this.bottom - this.height * this.open));
   }
 
   /** Where the tutorial points: the top of a tower's card, over its picture. */
   cardPoint(type: TowerType): { x: number; y: number } {
-    const { x0, cardW } = this.cards();
-    return { x: this.left + x0 + Math.max(0, this.towers.indexOf(type)) * (cardW + 8) + 40, y: this.top + 24 };
+    const { x, y } = this.card(Math.max(0, this.towers.indexOf(type)));
+    return { x: this.left + x + 40, y: this.bottom - this.height + y + 14 };
   }
 
   /** The player tried something they can't pay for. */
@@ -190,10 +224,15 @@ export class TowerBar {
 
   /* Painting -------------------------------------------------------- */
 
-  private cards(): { x0: number; cardW: number } {
-    const n = this.towers.length;
-    const cardW = Math.floor(Math.min(240, (this.width - EDGE * 2 - 8 * (n - 1)) / n));
-    return { x0: Math.round((this.width - n * cardW - 8 * (n - 1)) / 2), cardW };
+  /** Card `i` inside the panel. The last row starts at the left, where new towers will join it. */
+  private card(i: number): { x: number; y: number; w: number } {
+    const cols = columns(this.towers.length);
+    const gaps = CARD_GAP * (cols - 1);
+    const room = this.width - EDGE * 2 - CLOSE_W;
+    const w = Math.floor(Math.min(330, (room - gaps) / cols));
+    const total = cols * w + gaps;
+    const x0 = Math.round(Math.min((this.width - total) / 2, EDGE + room - total));
+    return { x: x0 + (i % cols) * (w + CARD_GAP), y: CARDS_TOP + Math.floor(i / cols) * (CARD_H + CARD_GAP), w };
   }
 
   private paint(): void {
@@ -203,13 +242,13 @@ export class TowerBar {
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.fillStyle = '#0b1322';
-    ctx.fillRect(0, 0, this.width, H);
+    ctx.clearRect(0, 0, this.width, canvas.height);
+    ctx.fillRect(0, 0, this.width, this.height);
     ctx.fillStyle = '#18243c';
     ctx.fillRect(0, 0, this.width, 4);
     ctx.fillStyle = css(0x3b5273);
     ctx.fillRect(0, 0, this.width, 2);
     this.used = 0;
-    this.prompt.setVisible(false);
     if (this.tower) this.paintTower(ctx, this.tower);
     else this.paintCards(ctx);
     ctx.restore();
@@ -218,29 +257,24 @@ export class TowerBar {
   }
 
   private paintCards(ctx: Ctx): void {
-    const { x0, cardW } = this.cards();
-    const wide = cardW >= 195;
+    this.closeButton(ctx, this.towers.length, CARDS_TOP + CARD_H / 2);
     this.towers.forEach((type, i) => {
       const def = TOWERS[type];
-      const x = x0 + i * (cardW + 8);
+      const { x, y, w } = this.card(i);
       const ok = (this.shownAfford & (1 << i)) !== 0;
-      const armed = this.shownArmed === type;
-      this.box(ctx, x, 9, cardW, H - 17, ok || armed ? def.color : 0x2a3550, armed ? 0x223556 : 0x111b30, armed ? 3 : 1.5);
+      const roomy = w >= 230;
+      const down = this.pressed === i;
+      fillRR(ctx, x, y, w, CARD_H, 12, css(down ? 0x223556 : COLORS.panel), css(down ? def.color : LINE), down ? 3 : 1.5);
       ctx.globalAlpha = ok ? 1 : 0.4;
-      this.picture(ctx, iconKey(type, 1), x + (wide ? 41 : 35), MID - 1, wide ? 0.58 : 0.5);
+      this.picture(ctx, iconKey(type, 1), x + (roomy ? 41 : 34), y + CARD_H / 2, roomy ? 0.52 : 0.46);
       ctx.globalAlpha = 1;
-      const tx = x + (wide ? 82 : 67);
-      this.write(ctx, def.name.replace(' Tower', ''), tx, wide ? 23 : 33, 20, ok ? def.color : COLORS.textDim);
-      if (wide) this.write(ctx, ROLES[type], tx, 45, 17, ok ? COLORS.text : COLORS.textDim, 'left', false);
-      const cy = wide ? 68 : 61;
-      this.coin(ctx, tx + 9, cy, 0.56, ok);
-      this.write(ctx, `${def.levels[0].cost}`, tx + 23, cy, 20, ok ? COLORS.gold : COLORS.red);
-      this.spot(i, x, cardW, ok || armed, () => this.actions.pick(type));
-      if (armed) {
-        const half = this.prompt.width / 2 + 10;
-        this.prompt.setVisible(true).setPosition(
-          Phaser.Math.Clamp(this.left + x + cardW / 2, this.left + half, this.left + this.width - half), this.top - 20);
-      }
+      const tx = x + (roomy ? 81 : 66);
+      const right = x + w - 12;
+      this.write(ctx, def.name.replace(' Tower', ''), tx, y + 23, 20, ok ? def.color : COLORS.textDim);
+      const cw = this.write(ctx, `${def.levels[0].cost}`, right, y + 23, 20, ok ? COLORS.gold : COLORS.red, 'right');
+      this.coin(ctx, right - cw - 14, y + 23, 0.56, ok);
+      this.write(ctx, ROLES[type], tx, y + 48, 17, ok ? COLORS.text : COLORS.textDim, 'left', false);
+      this.spot(i, x, y, w, CARD_H, ok, () => this.actions.build(type), type);
     });
   }
 
@@ -255,23 +289,14 @@ export class TowerBar {
 
     // from the right edge: close, sell, upgrade, target
     let x = this.width - EDGE - 52;
-    ctx.strokeStyle = css(COLORS.textDim);
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (const s of [-1, 1]) {
-      ctx.moveTo(x + 26 - 8, MID - 8 * s);
-      ctx.lineTo(x + 26 + 8, MID + 8 * s);
-    }
-    ctx.stroke();
-    this.spot(0, x - 4, 52 + EDGE + 4, true, () => this.actions.close());
+    this.closeButton(ctx, 0, MID);
 
     const sellW = wide ? 150 : 116;
     x -= GAP + sellW;
     this.box(ctx, x, TOP, sellW, BTN_H, 0x4a5a78, 0x101828, 1.5, 1);
     this.write(ctx, 'SELL', x + sellW / 2, MID - 13, 20, COLORS.text, 'center');
     this.price(ctx, `+${Math.floor(t.invested * sellRefundRate())}`, x + sellW / 2, MID + 13);
-    this.spot(1, x, sellW, true, () => this.actions.sell());
+    this.spot(1, x, 0, sellW, H, true, () => this.actions.sell());
 
     const upW = wide ? 590 : 530;
     x -= GAP + upW;
@@ -286,7 +311,7 @@ export class TowerBar {
       const w = this.write(ctx, `${next.cost}`, x + upW - 20, MID, 25, affordable ? COLORS.gold : COLORS.red, 'right');
       this.coin(ctx, x + upW - 20 - w - 17, MID, 0.72, affordable);
     }
-    this.spot(2, x, upW, affordable, () => this.actions.upgrade());
+    this.spot(2, x, 0, upW, H, affordable, () => this.actions.upgrade());
 
     // the Cryo Tower freezes everything in range, so it has no target to choose
     if (t.def.attack === 'frost') return;
@@ -295,13 +320,27 @@ export class TowerBar {
     this.box(ctx, x, TOP, aimW, BTN_H, 0x3f7f98, 0x101c30, 1.5, 3);
     this.write(ctx, 'TARGET', x + aimW / 2, MID - 13, 17, COLORS.textDim, 'center');
     this.write(ctx, MODES[t.targeting], x + aimW / 2, MID + 12, 20, COLORS.cyan, 'center');
-    this.spot(3, x, aimW, true, () => this.actions.target());
+    this.spot(3, x, 0, aimW, H, true, () => this.actions.target());
   }
 
-  private box(ctx: Ctx, x: number, y: number, w: number, h: number, edge: number, fill: number, line: number, spot = -1): void {
-    const down = spot >= 0 ? spot === this.pressed : this.used === this.pressed;
-    fillRR(ctx, x, y, w, h, 9, css(fill), css(edge, 0.85), line);
-    if (down) fillRR(ctx, x, y, w, h, 9, 'rgba(255,255,255,0.12)');
+  /** The ✕ at the right end, in the same place for both panels. */
+  private closeButton(ctx: Ctx, index: number, y: number): void {
+    const x = this.width - EDGE - 26;
+    ctx.strokeStyle = css(this.pressed === index ? COLORS.text : COLORS.textDim);
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const s of [-1, 1]) {
+      ctx.moveTo(x - 8, y - 8 * s);
+      ctx.lineTo(x + 8, y + 8 * s);
+    }
+    ctx.stroke();
+    this.spot(index, x - 30, 0, 56 + EDGE, y * 2, true, () => this.actions.close());
+  }
+
+  private box(ctx: Ctx, x: number, y: number, w: number, h: number, edge: number, fill: number, line: number, spot: number): void {
+    fillRR(ctx, x, y, w, h, 12, css(fill), css(edge, 0.85), line);
+    if (spot === this.pressed) fillRR(ctx, x, y, w, h, 12, 'rgba(255,255,255,0.12)');
   }
 
   private write(ctx: Ctx, value: string, x: number, y: number, size: number, color: number, align: CanvasTextAlign = 'left', bold = true): number {
@@ -336,21 +375,24 @@ export class TowerBar {
 
   /* Input ----------------------------------------------------------- */
 
-  /** Tap area over a painted button (full bar height, easier for thumbs). */
-  private spot(index: number, x: number, w: number, enabled: boolean, run: () => void): void {
+  /** Tap area over a painted button (`y` from the top of the panel). */
+  private spot(index: number, x: number, y: number, w: number, h: number, enabled: boolean, run: () => void, type: TowerType | null = null): void {
     const s = this.spots[index] ?? this.addSpot(index);
-    s.x = x;
-    s.w = w;
     s.enabled = enabled;
+    s.type = type;
     s.run = run;
-    s.zone.setPosition(this.left + x + w / 2, this.top + H / 2).setSize(w, H).setInteractive();
-    this.used = index + 1;
+    s.zone.setPosition(this.left + x + w / 2, this.bottom - this.height + y + h / 2).setSize(w, h).setInteractive();
+    this.used = Math.max(this.used, index + 1);
   }
 
   private addSpot(index: number): Spot {
-    const zone = this.scene.add.zone(0, 0, 1, H).setInteractive({ useHandCursor: true }).setDepth(20.5);
-    const spot: Spot = { zone, x: 0, w: 0, enabled: true, run: () => undefined };
+    const zone = this.scene.add.zone(0, 0, 1, 1).setInteractive({ useHandCursor: true }).setDepth(20.5);
+    const spot: Spot = { zone, enabled: true, type: null, run: () => undefined };
+    zone.on('pointerover', () => this.actions.preview(spot.type));
     zone.on('pointerdown', () => {
+      // a quick second tap on the platform must not buy what slides in under it
+      if (this.open < 1) return;
+      this.actions.preview(spot.type);
       if (!spot.enabled) {
         sfx.play('error');
         this.shake();
@@ -359,7 +401,10 @@ export class TowerBar {
       this.pressed = index;
       this.dirty = true;
     });
-    zone.on('pointerout', () => this.release(index));
+    zone.on('pointerout', () => {
+      this.release(index);
+      if (spot.type) this.actions.preview(null);
+    });
     zone.on('pointerup', () => {
       if (this.release(index)) spot.run();
     });

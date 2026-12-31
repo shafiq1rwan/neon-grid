@@ -200,10 +200,6 @@ export class HUD {
   layout(view: ViewBounds): void {
     this.left.setPosition(view.left, view.top);
     this.right.setScale(1).setPosition(view.right - GAME_WIDTH, view.top);
-    // the beacon stands on the map, which is zoomed to sit above the tower bar
-    const { waveButton } = this.game.map;
-    this.game.toScreen(waveButton.x, waveButton.y, this.waveBtnPos);
-    this.waveBtn.setPosition(this.waveBtnPos.x, this.waveBtnPos.y);
   }
 
   /** Pop when a charge is gained; shake red when a hack is denied. */
@@ -244,6 +240,12 @@ export class HUD {
   update(time: number): void {
     const game = this.game;
     const waves = game.waves;
+    // the beacon stands on the map, which lifts while the tower panel is open
+    const beacon = game.map.waveButton;
+    game.toScreen(beacon.x, beacon.y, this.waveBtnPos);
+    // on narrow screens it would slide under the HACK pill: stop below it
+    if (this.waveBtnPos.x < this.left.x + 260) this.waveBtnPos.y = Math.max(this.waveBtnPos.y, this.left.y + 188);
+    this.waveBtn.setPosition(this.waveBtnPos.x, this.waveBtnPos.y);
 
     const charges = game.hack.charges;
     const frac = game.hack.chargeFraction;

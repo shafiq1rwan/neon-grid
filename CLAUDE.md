@@ -41,7 +41,8 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 - Scene instances are reused: reset every field in `create()`, and remove external listeners on `SHUTDOWN`.
 - Don't call the field `game` inside a Scene subclass; it shadows `Phaser.Scene.game`. UIScene uses `gs`.
 - Container hit areas are centred. For children laid out from the top-left, add a centred `Zone` as the hit target (see `pauseLink` in UIScene).
-- The battle camera is zoomed to sit above the tower bar (`fitField` in `utils/View.ts`); the UI camera is not. UI that points at the map goes through `GameScene.toScreen()`. The bar (`ui/TowerBar.ts`) is painted into one texture and repainted only on change: don't add live Text or Images to it.
+- Keep the flow players know: tap a platform, the towers slide up, one tap builds; tap a tower for its controls. Looks may change, the steps shouldn't (owner's request).
+- The battle camera lifts while the tower panel is open (`GameScene.liftFor`); the UI camera doesn't. UI that points at the map goes through `GameScene.toScreen()` every frame. The panel (`ui/TowerBar.ts`) is painted into one texture and repainted only on change: don't add live Text or Images to it.
 - Hot loops must not allocate. Use squared distances, pooled objects and the shared `Effects.gfx` for lines.
 - Don't leave static vector art in a `Graphics` object: Phaser re-triangulates every filled Graphics shape on every frame (the HUD once cost half of each frame on phones). Bake it with `bakeShape()` (ui/widgets.ts) and show an Image; `NeonButton` already does. Per-frame Graphics should use `fillRect` / strokes, not rounded or circular fills.
 - Phones draw one texture per batch. Battle art baked in `BootScene` goes into one atlas (`rendering/Atlas.ts`), so bake new battle textures there, not later. Give additive sprites their own fixed depth, and use its bitmap fonts for text that changes during a fight.

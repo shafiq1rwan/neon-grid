@@ -15,7 +15,7 @@ _Last updated: 2026-12-31 · **live on CrazyGames** as Neon Grid since 2026-12-3
 1. Are crowded late waves smooth now? The speed-up (90 machines: about 280 → 48 draw calls per frame) was only measured in a browser that imitates a phone.
 2. Does Sector 4 feel fair, or is it too easy now? The numbers are in [BALANCING.md](BALANCING.md).
 3. Do the redrawn towers look right at phone size, above all Laser (twin rails), Cryo (floating ice) and Flame (pump tower)?
-4. Is the tower bar comfortable: are cards, buttons and the slightly smaller platforms easy to tap?
+4. Is the tower panel comfortable: are the cards easy to tap and read, and does the map lifting feel natural?
 5. Are the new tower sounds good, or too heavy when many towers fire? Nobody has listened to them yet; only their loudness was measured.
 
 **Release plan (2026-12-31):** one big update, **2.0**, with everything on `main`, instead of sending 1.3.0 and 1.4 separately. It has to be uploaded by mid-January because of the winter skin; 1.3.0 stays packaged as the fallback. The CrazyGames cover and screenshots need new pictures for it.
@@ -23,7 +23,7 @@ _Last updated: 2026-12-31 · **live on CrazyGames** as Neon Grid since 2026-12-3
 **Next steps, in order**
 1. Fix what the play test finds.
 2. Check `main` on a real Chromebook and phone, then upload it as 2.0 by **mid-January**: the winter skin can't be earned after 15 February. If it isn't ready, upload 1.3.0 instead (how to rebuild it is in the table below).
-3. The tower bar and targeting choice are built (2026-12-31). Left from v1.4: undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
+3. The tower panel and targeting choice are built (2026-12-31). The owner wants the flow players know kept (tap a platform, towers come up, one tap builds), even when the look changes. Left from v1.4: undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
 4. Bump `version` to 2.0.0 before packaging.
 
 **Which commit builds which release**

@@ -87,7 +87,8 @@ export class UIScene extends Phaser.Scene {
     });
 
     this.bar = new TowerBar(this, this.gs.map.towers, {
-      pick: (type) => this.gs.pickTower(type),
+      build: (type) => this.gs.buildTower(type),
+      preview: (type) => this.gs.previewTower(type),
       target: () => this.gs.cycleTargeting(),
       upgrade: () => { if (this.gs.upgradeSelected()) this.buildNudge?.acted('upgrade'); },
       sell: () => this.gs.sellSelected(),
@@ -166,7 +167,7 @@ export class UIScene extends Phaser.Scene {
     this.listen(GameEvents.paused, () => this.showPause(true));
     this.listen(GameEvents.resumed, () => this.showPause(false));
     this.listen(GameEvents.gameOver, () => {
-      this.bar.show(null);
+      this.bar.close();
       this.summary.hide();
       this.tutorial?.finish();
     });
@@ -236,7 +237,7 @@ export class UIScene extends Phaser.Scene {
   private onSelection(sel: Selection): void {
     const g = this.gs;
     if (sel.kind === 'none') {
-      this.bar.show(null);
+      this.bar.close();
       this.tutorial?.menuClosed();
     } else if (sel.kind === 'platform') {
       this.bar.show(null);
@@ -576,7 +577,8 @@ export class UIScene extends Phaser.Scene {
     const credits = this.gs.economy.credits;
     this.hud.update(this.time.now);
     this.bossBar.update(this.gs.enemies.list, this.banner.visible || this.summary.visible, delta / 1000);
-    this.bar.update(credits, this.gs.armed);
+    this.bar.update(credits, delta / 1000);
+    this.gs.liftFor(this.bar.open, this.bar.height, Math.min(1, delta / 70));
     if (!this.gs.isPaused) this.tutorial?.update(delta / 1000);
     this.updateHackHint(delta / 1000);
     this.updateBuildNudge(delta / 1000);
@@ -632,7 +634,7 @@ export class UIScene extends Phaser.Scene {
     const nudge = this.buildNudge;
     if (!nudge) return;
     const gs = this.gs;
-    const blocked = gs.over || gs.isPaused || !!this.tutorial?.active || gs.selection.kind !== 'none' || gs.armed !== null
+    const blocked = gs.over || gs.isPaused || !!this.tutorial?.active || gs.selection.kind !== 'none'
       || !!gs.hack.target || !!this.hackHint?.visible;
     const target = this.findNudgeTarget();
     if (target) gs.toScreen(target.x, target.y, target);

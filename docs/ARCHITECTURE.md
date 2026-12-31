@@ -20,7 +20,7 @@ Scene order is set in `main.ts` and controls draw order (UIScene draws over Game
 | `MenuScene` | Title, tower showcase, Play / sound / help, campaign stars. PLAY starts Sector 1 directly for new players, otherwise opens `SectorScene`. |
 | `SectorScene` | Campaign sector select, and the Endless map choice (`mode`): the chosen sector's map as a full-screen picture (`placeViewBackground` with its own shading), tiles below. Tile pictures come from `ensureMapThumb`, painted small and one at a time after the screen opens, because a full map takes long on slow machines. Runs a commercial break before starting a sector. |
 | `GameScene` | Owns the simulation and all systems. Exposes the player-action API (`tapPlatform`, `buildTower`, `upgradeSelected`, `sellSelected`, `callNextWave`, `toggleSpeed`, `pauseGame`, `resumeGame`, `revive`). |
-| `UIScene` | HUD, tower bar (build cards / tower details), tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
+| `UIScene` | HUD, tower panel (towers to build / tower controls), tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
 | `ResultScene` | Victory or defeat summary, stars, challenge results, Revive (rewarded ad), Retry, Menu and Workshop. |
 | *(Endless mode)* | Not a scene: `GameScene` runs with `{ mapIndex, endless: true }`. `WaveSystem` takes an optional generator (`data/endless.ts`) and then has no last wave (`total` is Infinity, `endless` is true). The mode is kept in the registry so a plain restart stays in Endless. |
 | `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`), shown as sockets around the player's reactor; the chosen one opens in the panel below. The last socket picks the reactor skin and only shows once there is a choice. Opened from the menu, sector select or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. Its art (floor, pictures, sockets, cables) is in `rendering/WorkshopRenderer.ts`, baked on the first visit. |
@@ -47,8 +47,8 @@ victory check
 
 - **EXPAND mode.** `main.ts` uses `Phaser.Scale.EXPAND`, so the whole 1280×720 battlefield is always visible. The view grows sideways on wide phones (about 1558×720 on a 19.5:9 phone) or vertically on tablets (1280×960 at 4:3) to fill the screen with no black bars.
 - **Centred cameras.** `centerCamera(scene)` in `utils/View.ts` centres every scene's camera on (640, 360), so world coordinates never change.
-- **Battle camera.** `fitField` (same file) zooms the battle camera out by 5–14%, depending on the map, and gives it a viewport that ends where the tower bar starts (`TOWER_BAR_H`). It uses the spare room at the top of each map first. The UI scene's camera is not zoomed, so anything in the UI that points at the map must go through `GameScene.toScreen(x, y)`. Use `visibleWorld(scene)` for what a camera shows, and `viewBounds(scene)` for the screen edges.
-- **Edge-pinned UI.** The HUD panel, the top-right buttons and the tower bar are placed with `viewBounds()`.
+- **Battle camera.** While the tower panel is open, `GameScene.liftFor` moves the battle camera down so the selected platform stays above the panel (the map lifts, never by more than the panel's height, so the end of the scenery stays hidden). The UI scene's camera doesn't move, so anything in the UI that points at the map must go through `GameScene.toScreen(x, y)` every frame. Use `visibleWorld(scene)` for what a camera shows, and `viewBounds(scene)` for the screen edges.
+- **Edge-pinned UI.** The HUD panel, the top-right buttons and the tower panel are placed with `viewBounds()`.
 - **Background padding.** The background is baked with `VIEW_PAD` (380×140, enough for screens up to about 2.4:1 in a battle; beyond that the edges fade to dark) of extra scenery around the map, and the road starts at x = −440 so enemies enter off-screen. A screen-space `vignette` sprite is stretched over whatever is visible.
 - **Fullscreen.** `utils/Fullscreen.ts` enters browser fullscreen when PLAY is tapped on touch devices, and the HUD shows a fullscreen toggle. This hides the address bar so the battlefield gets the whole screen. It is disabled on Poki, which has its own fullscreen, and on iPhone Safari, which doesn't support it.
 - **Rotation fix.** `keepScaleInSync` in `main.ts` works around a Phaser 3.90 bug where rotating a phone left the canvas at its old size.
@@ -137,7 +137,7 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
    - Stationary towers (like Tesla and Cryo): bake a single base texture, and give them a branch in the `Tower` constructor, `pivotY` and `updateVisuals`.
 4. Add a firing sound to `SfxName` and to `SoundSystem.play`.
 5. Add it to a sector's `towers` list in `data/maps.ts`. The sector that first lists it shows the "NEW TOWER UNLOCKED" reveal and the sector-card chip automatically.
-6. The tower bar sizes its cards to the sector's tower count. Seven fit in one row; with an eighth, check the names on a 1280-wide view.
+6. The tower panel (`ui/TowerBar.ts`) makes room by itself: `columns()` decides how many share a row. Keep its `ROLES` text to two short words: it has one line.
 
 ### Add an enemy
 
