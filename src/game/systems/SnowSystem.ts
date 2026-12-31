@@ -74,8 +74,8 @@ export class Snowfall {
 }
 
 /** Snow for menu-type scenes, which have no world clock of their own. */
-export function addMenuSnow(scene: Phaser.Scene): void {
-  const snow = new Snowfall(scene);
+export function addMenuSnow(scene: Phaser.Scene, depth = 0): void {
+  const snow = new Snowfall(scene, depth);
   const tick = (_time: number, delta: number) => snow.update(Math.min(delta, 50) / 1000);
   scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, tick));

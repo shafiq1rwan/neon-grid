@@ -347,6 +347,20 @@ export const Icons = {
       g.fillRect(-5, y, 16, 3);
     }
   },
+  /** An infinity sign. */
+  endless(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.lineStyle(2.8, c, 1);
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      const k = 13 / (1 + Math.sin(a) * Math.sin(a));
+      const x = Math.cos(a) * k;
+      const y = Math.sin(a) * Math.cos(a) * k * 1.25;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.strokePath();
+  },
   /** The Workshop's eight-sided socket. */
   workshop(g: Phaser.GameObjects.Graphics, c: number): void {
     g.lineStyle(2.6, c, 1);

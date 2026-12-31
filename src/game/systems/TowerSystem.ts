@@ -38,10 +38,17 @@ export class TowerSystem {
     return this.towers[platformIndex] ?? null;
   }
 
-  build(platformIndex: number, type: TowerType): Tower {
+  /** Puts a tower on a platform without any fanfare. */
+  place(platformIndex: number, type: TowerType): Tower {
     const p = this.platforms[platformIndex];
     const tower = new Tower(this.scene, TOWERS[type], platformIndex, p.x, p.y);
     this.towers[platformIndex] = tower;
+    return tower;
+  }
+
+  build(platformIndex: number, type: TowerType): Tower {
+    const p = this.platforms[platformIndex];
+    const tower = this.place(platformIndex, type);
     tower.pop();
     this.effects.ring(p.x, p.y, 46, tower.def.color, 420);
     this.effects.burst(p.x, p.y, tower.def.color, 12);

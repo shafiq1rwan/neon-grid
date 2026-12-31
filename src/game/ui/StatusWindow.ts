@@ -137,10 +137,10 @@ export function statRow(
 
 /** The window's main action: one filled cyan button. */
 export function primaryButton(
-  scene: Phaser.Scene, x: number, y: number, w: number, label: string, onClick: () => void,
+  scene: Phaser.Scene, x: number, y: number, w: number, label: string, onClick: () => void, h = 62, fontSize = 21,
 ): NeonButton {
-  const btn = new NeonButton(scene, x, y, w, 62, {
-    label, fontSize: 21, color: COLORS.cyan, fill: COLORS.cyan,
+  const btn = new NeonButton(scene, x, y, w, h, {
+    label, fontSize, color: COLORS.cyan, fill: COLORS.cyan,
     panelStyle: { corners: false, glow: false, radius: 12 }, onClick,
   });
   btn.label?.setColor(css(COLORS.bg));

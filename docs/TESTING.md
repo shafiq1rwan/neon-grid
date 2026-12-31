@@ -31,8 +31,11 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Boot and menu
 - [ ] The loading label appears, then the menu, with no console errors.
-- [ ] PLAY, SOUND and HELP all work. HELP → REPLAY TUTORIAL resets the hints. Sound persists after a reload.
-- [ ] The campaign line under PLAY shows stars and sectors cleared after a win.
+- [ ] PLAY, sound and help (?) all work. Help → REPLAY TUTORIAL resets the hints.
+- [ ] The fight behind the menu makes no sound, never shakes the buttons, and no machine reaches the reactor. It keeps running smoothly after going to another screen and back.
+- [ ] The corner buttons stay in the corner on wide, tall and upright screens.
+- [ ] Sound persists after a reload.
+- [ ] The gold line above PLAY shows stars and sectors cleared after a win.
 
 ### Winter look (1 Dec – 15 Feb, or `?season=winter` in dev)
 - [ ] The menu title has snow on its letters, and snow falls on the menu, sector select and battlefield (not in the Workshop, which is indoors).

@@ -75,6 +75,8 @@ class SoundSystem {
   /** Muted by the portal's own setting (CrazyGames), which overrides the in-game toggle. */
   private hostMuted = false;
   private suspendedByHost = false;
+  /** Drops every sound while set: the fight behind the main menu runs silently. */
+  quiet = false;
   private readonly last = new Map<SfxName, number>();
   private voices = 0;
 
@@ -153,6 +155,7 @@ class SoundSystem {
   }
 
   play(name: SfxName): void {
+    if (this.quiet) return;
     const ctx = this.ctx;
     if (!ctx || !this.master || this.silent || ctx.state !== 'running') return;
     const now = performance.now();
