@@ -200,6 +200,10 @@ export class HUD {
   layout(view: ViewBounds): void {
     this.left.setPosition(view.left, view.top);
     this.right.setScale(1).setPosition(view.right - GAME_WIDTH, view.top);
+    // the beacon stands on the map, which is zoomed to sit above the tower bar
+    const { waveButton } = this.game.map;
+    this.game.toScreen(waveButton.x, waveButton.y, this.waveBtnPos);
+    this.waveBtn.setPosition(this.waveBtnPos.x, this.waveBtnPos.y);
   }
 
   /** Pop when a charge is gained; shake red when a hack is denied. */
@@ -308,7 +312,7 @@ export class HUD {
       this.shownFull = fullscreen.active;
       this.fullBtn.setIcon(fullscreen.active ? Icons.collapse : Icons.expand);
     }
-    // rewarded credit boost: only in a lull between waves, never over an open drawer
+    // rewarded credit boost: only in a lull between waves, never while a tower or platform is selected
     const boost = game.boostOffered && game.selection.kind === 'none' ? game.boostAmount : 0;
     if (boost !== this.shownBoost) {
       const appearing = this.shownBoost <= 0 && boost > 0;

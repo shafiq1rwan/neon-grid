@@ -18,6 +18,7 @@ import { PLATFORM_RADIUS, ensureMapBackground, placeViewBackground, steamVents }
 import { EconomySystem } from '../systems/EconomySystem';
 import { EnemySystem } from '../systems/EnemySystem';
 import { HackSystem, type HackOutcome } from '../systems/HackSystem';
+import { TARGET_MODES } from '../systems/TargetingSystem';
 import { ProjectileSystem } from '../systems/ProjectileSystem';
 import { TowerSystem } from '../systems/TowerSystem';
 import { WaveSystem } from '../systems/WaveSystem';
@@ -26,7 +27,7 @@ import { SupplySystem, dropsAfterWave, type SupplyReward } from '../systems/Supp
 import { PathData } from '../utils/MathUtils';
 import { storage } from '../utils/Storage';
 import { IS_WINTER } from '../utils/Season';
-import { centerCamera } from '../utils/View';
+import { centerCamera, fitField, type FieldExtent } from '../utils/View';
 
 export type Selection = { kind: 'none' } | { kind: 'platform'; index: number } | { kind: 'tower'; index: number };
 
@@ -114,11 +115,18 @@ export class GameScene extends Phaser.Scene {
   revived = false;
   playTime = 0;
   selection: Selection = { kind: 'none' };
+  /** Tower picked in the bar and waiting for a platform. */
+  armed: TowerType | null = null;
   /** Rewarded credit boosts taken this run, and whether one's ad is playing. */
   boostsUsed = 0;
   boostPending = false;
 
   private hints: Phaser.GameObjects.Image[] = [];
+  /** Rings on the free platforms while a tower waits to be placed. */
+  private placeRings: Phaser.GameObjects.Image[] = [];
+  private platformZones: Phaser.GameObjects.Zone[] = [];
+  /** Marks the machine the selected tower aims at. */
+  private aimMark!: Phaser.GameObjects.Image;
   private rangeGfx!: Phaser.GameObjects.Graphics;
   private selectRing!: Phaser.GameObjects.Image;
   private reactorRing!: Phaser.GameObjects.Image;
@@ -196,14 +204,19 @@ export class GameScene extends Phaser.Scene {
     this.measuredWave = 0;
     this.selection = { kind: 'none' };
     this.hints = [];
+    this.placeRings = [];
+    this.platformZones = [];
+    this.armed = null;
     this.tweens.timeScale = 1;
 
     this.paths = this.map.paths.map((lane) => new PathData(lane, this.map.cornerRadius));
     const signs = ensureMapBackground(this, this.map, this.paths);
     let background: Phaser.GameObjects.Image | null = null;
+    const extent = this.fieldExtent();
     centerCamera(this, () => {
       background = placeViewBackground(this, background, this.map, DEPTH.BG);
-    });
+      this.sizePlatformZones();
+    }, (view) => fitField(extent, view));
     this.createAmbience(signs);
     this.createReactor();
     this.snowfall = IS_WINTER ? new Snowfall(this, DEPTH.WEATHER) : null;
@@ -316,6 +329,8 @@ export class GameScene extends Phaser.Scene {
       repeat: -1,
     });
 
+    this.aimMark = this.add.image(0, 0, 'fx_aim').setDepth(DEPTH.BARS + 1).setVisible(false);
+
     this.createPlatforms();
     this.setupInput();
 
@@ -340,6 +355,26 @@ export class GameScene extends Phaser.Scene {
     this.scene.launch(SCENES.ui);
     platform.measure(this.endless ? 'endless' : 'level', this.sectorId, 'start');
     platform.gameplayStart();
+  }
+
+  /** Rows of the battlefield that must stay visible above the tower bar. */
+  private fieldExtent(): FieldExtent {
+    const { paths, platforms, roadWidth, reactor } = this.map;
+    const roads = paths.flat().map((p) => Phaser.Math.Clamp(p.y, 0, GAME_HEIGHT));
+    const spots = platforms.map((p) => p.y);
+    return {
+      roadTop: Math.min(...roads) - roadWidth / 2,
+      platformTop: Math.min(...spots) - 34,
+      bottom: Math.max(Math.max(...roads) + roadWidth / 2 + 8, Math.max(...spots) + 32, reactor.y + 56),
+    };
+  }
+
+  /** Battlefield position in overlay (UI scene) coordinates. Pass `out` in per-frame code. */
+  toScreen(x: number, y: number, out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
+    const cam = this.cameras.main;
+    out.x = (GAME_WIDTH - this.scale.width) / 2 + cam.width / 2 + (x - cam.scrollX - cam.width / 2) * cam.zoom;
+    out.y = (GAME_HEIGHT - this.scale.height) / 2 + cam.height / 2 + (y - cam.scrollY - cam.height / 2) * cam.zoom;
+    return out;
   }
 
   /** Poki Game Events ids, e.g. "sector-2" and "s2-w07" (padded so they sort). */
@@ -450,15 +485,23 @@ export class GameScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
       });
       this.hints.push(hint);
-      const zone = this.add
-        .zone(p.x, p.y - 4, PLATFORM_RADIUS * 2.4, PLATFORM_RADIUS * 2.2)
-        .setInteractive({ useHandCursor: true });
+      this.placeRings.push(this.add.image(p.x, p.y, 'fx_ring').setScale(0.82, 0.66)
+        .setDepth(DEPTH.PLATFORM_HINT + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+      const zone = this.add.zone(p.x, p.y - 4, 1, 1).setInteractive({ useHandCursor: true });
+      this.platformZones.push(zone);
       zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
         // machines on the road win over the platform under them; any tap resolves a lock
         if (!this.over && this.hack.tap(p.worldX, p.worldY)) return;
         this.tapPlatform(i);
       });
     });
+    this.sizePlatformZones();
+  }
+
+  /** Tap areas keep their size on screen when the map is drawn smaller. */
+  private sizePlatformZones(): void {
+    const k = 1 / this.cameras.main.zoom;
+    for (const zone of this.platformZones) zone.setSize(PLATFORM_RADIUS * 2.4 * k, PLATFORM_RADIUS * 2.2 * k);
   }
 
   private setupInput(): void {
@@ -482,7 +525,7 @@ export class GameScene extends Phaser.Scene {
         case 'Escape':
           ev.stopPropagation();
           if (ev.repeat) break;
-          if (this.selection.kind !== 'none' && ev.code === 'Escape') this.deselect();
+          if ((this.selection.kind !== 'none' || this.armed) && ev.code === 'Escape') this.deselect();
           else this.pauseGame();
           break;
         case 'KeyF':
@@ -490,6 +533,9 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'KeyU':
           this.upgradeSelected();
+          break;
+        case 'KeyT':
+          this.cycleTargeting();
           break;
         case 'KeyS':
           this.sellSelected();
@@ -501,9 +547,9 @@ export class GameScene extends Phaser.Scene {
         case 'Digit5':
         case 'Digit6':
         case 'Digit7': {
-          // number keys follow the order of the sector's build drawer
+          // number keys follow the order of the sector's tower bar
           const type = this.map.towers[Number(ev.code.slice(5)) - 1];
-          if (type) this.buildTower(type);
+          if (type) this.pickTower(type);
           break;
         }
         default:
@@ -518,6 +564,14 @@ export class GameScene extends Phaser.Scene {
 
   tapPlatform(index: number): void {
     if (this.over) return;
+    if (this.armed && !this.towers.at(index)) {
+      // a tower is waiting for a platform: this one
+      const type = this.armed;
+      this.selection = { kind: 'platform', index };
+      if (!this.buildTower(type)) this.selection = { kind: 'none' };
+      return;
+    }
+    this.armed = null;
     const current = this.selection;
     if (current.kind !== 'none' && current.index === index) {
       this.deselect();
@@ -531,14 +585,48 @@ export class GameScene extends Phaser.Scene {
   }
 
   deselect(): void {
-    if (this.selection.kind === 'none') return;
+    if (this.selection.kind === 'none' && !this.armed) return;
     this.selection = { kind: 'none' };
+    this.armed = null;
     this.updateSelectionVisuals();
     this.events.emit(GameEvents.selection, this.selection);
   }
 
   selectedTower(): Tower | null {
     return this.selection.kind === 'tower' ? this.towers.at(this.selection.index) : null;
+  }
+
+  /**
+   * A tower was picked in the bar: build it on the selected platform, or hold
+   * it and light up the free platforms. Picking it again puts it back.
+   */
+  pickTower(type: TowerType): void {
+    if (this.over || this.isPaused || this.boostPending || !this.map.towers.includes(type)) return;
+    if (this.selection.kind === 'platform') {
+      this.buildTower(type);
+      return;
+    }
+    const again = this.armed === type;
+    this.deselect();
+    if (again) return;
+    if (this.economy.credits < TOWERS[type].levels[0].cost) {
+      sfx.play('error');
+      return;
+    }
+    sfx.play('click');
+    this.armed = type;
+    this.updateSelectionVisuals();
+  }
+
+  /** The selected tower aims by the next rule: first, strongest, closest. */
+  cycleTargeting(): void {
+    const tower = this.selectedTower();
+    if (!tower || this.over || tower.def.attack === 'frost') return;
+    tower.targeting = TARGET_MODES[(TARGET_MODES.indexOf(tower.targeting) + 1) % TARGET_MODES.length];
+    // aim again at once; a beam would otherwise hold on to its old target
+    tower.target = null;
+    tower.retarget = 0;
+    sfx.play('click');
   }
 
   buildTower(type: TowerType): boolean {
@@ -717,9 +805,20 @@ export class GameScene extends Phaser.Scene {
     this.towers.update(dt);
     this.projectiles.update(dt);
     this.supply.update(dt);
+    this.updateAimMark();
     this.checkFieldClear();
 
     if (this.waves.state === 'complete' && this.enemies.count === 0) this.endGame(true);
+  }
+
+  /** Corner marks on the selected tower's target. */
+  private updateAimMark(): void {
+    const tower = this.selectedTower();
+    const e = tower && tower.def.attack !== 'frost' ? tower.target : null;
+    const show = !!e && e.alive;
+    this.aimMark.setVisible(show);
+    if (show) this.aimMark.setPosition(e.x, e.y).setScale((e.def.radius + 11) / 40);
+    if (this.armed) for (const ring of this.placeRings) ring.setAlpha(this.selectRing.alpha);
   }
 
   /** Freeze the world for a moment so a big hit lands. */
@@ -907,8 +1006,14 @@ export class GameScene extends Phaser.Scene {
     const g = this.rangeGfx;
     g.clear();
     const sel = this.selection;
+    const armed = this.armed;
+    this.placeRings.forEach((ring, i) => {
+      ring.setVisible(armed !== null && !this.towers.at(i));
+      if (armed) ring.setTint(TOWERS[armed].color);
+    });
     if (sel.kind === 'none') {
       this.selectRing.setVisible(false);
+      this.aimMark.setVisible(false);
       return;
     }
     const p = this.map.platforms[sel.index];

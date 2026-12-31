@@ -15,11 +15,10 @@ import { isBossWave, newEndlessEnemies } from '../data/endless';
 import { HUD } from '../ui/HUD';
 import { BossBar } from '../ui/BossBar';
 import { WaveClearCard } from '../ui/WaveClearCard';
-import { TowerMenu } from '../ui/TowerMenu';
+import { TowerBar } from '../ui/TowerBar';
 import { Tutorial } from '../ui/Tutorial';
 import { HackHint } from '../ui/HackHint';
 import { BuildNudge, type NudgeTarget } from '../ui/BuildNudge';
-import { UpgradePanel } from '../ui/UpgradePanel';
 import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
 import { GameEvents, type GameScene, type Selection, type WaveSummary } from './GameScene';
 import { tapText } from '../utils/InputWords';
@@ -28,8 +27,9 @@ import { tapText } from '../utils/InputWords';
 export class UIScene extends Phaser.Scene {
   private gs!: GameScene;
   private hud!: HUD;
-  private menu!: TowerMenu;
-  private panel!: UpgradePanel;
+  private bar!: TowerBar;
+  /** Scratch for map → screen positions in per-frame code. */
+  private readonly at = { x: 0, y: 0 };
   private tutorial: Tutorial | null = null;
   private hackHint: HackHint | null = null;
   private buildNudge: BuildNudge | null = null;
@@ -86,18 +86,13 @@ export class UIScene extends Phaser.Scene {
       onBoost: () => void this.gs.claimBoost(),
     });
 
-    this.menu = new TowerMenu(
-      this,
-      this.gs.map.towers,
-      (type) => this.gs.buildTower(type),
-      () => this.gs.deselect(),
-    );
-    this.panel = new UpgradePanel(
-      this,
-      () => { if (this.gs.upgradeSelected()) this.buildNudge?.acted('upgrade'); },
-      () => this.gs.sellSelected(),
-      () => this.gs.deselect(),
-    );
+    this.bar = new TowerBar(this, this.gs.map.towers, {
+      pick: (type) => this.gs.pickTower(type),
+      target: () => this.gs.cycleTargeting(),
+      upgrade: () => { if (this.gs.upgradeSelected()) this.buildNudge?.acted('upgrade'); },
+      sell: () => this.gs.sellSelected(),
+      close: () => this.gs.deselect(),
+    });
 
     this.createBanner();
     this.summary = new WaveClearCard(this);
@@ -110,12 +105,13 @@ export class UIScene extends Phaser.Scene {
     let lastDisplayedH = 0;
     centerCamera(this, (view) => {
       this.hud.layout(view);
+      this.bar.layout(view);
       this.summary.layout(view);
       this.bossBar.layout(view);
       this.pauseHint.setVisible(this.scale.canvas.clientWidth >= 1000
         && !window.matchMedia('(pointer: coarse)').matches);
       this.banner.setPosition(view.left + view.width / 2, view.top + 16 + this.bannerHeight / 2);
-      // drawers are positioned when opened; close them if the screen changes shape
+      // drop the selection if the screen changes shape
       const displayed = this.scale.canvas.getBoundingClientRect();
       if (view.width !== lastW || view.height !== lastH
         || displayed.width !== lastDisplayedW || displayed.height !== lastDisplayedH) {
@@ -170,8 +166,7 @@ export class UIScene extends Phaser.Scene {
     this.listen(GameEvents.paused, () => this.showPause(true));
     this.listen(GameEvents.resumed, () => this.showPause(false));
     this.listen(GameEvents.gameOver, () => {
-      this.menu.close();
-      this.panel.close();
+      this.bar.show(null);
       this.summary.hide();
       this.tutorial?.finish();
     });
@@ -208,14 +203,16 @@ export class UIScene extends Phaser.Scene {
   private startTutorial(): void {
     const g = this.gs;
     const spot = g.map.platforms[g.map.tutorialPlatform ?? 0];
+    const at = { x: 0, y: 0 };
     platform.measure('level', 'tutorial', 'start');
     // First-time players start wave 1 themselves: the START beacon waits
     // ("tap to begin") instead of counting down. It still works at any time.
     g.waves.hold = true;
     this.tutorial = new Tutorial(this, {
-      platform: spot,
+      platform: () => g.toScreen(spot.x, spot.y, at),
       waveButton: this.hud.waveBtnPos,
-      pulseCard: () => this.menu.cardCenter('pulse'),
+      pulseCard: () => this.bar.cardPoint('pulse'),
+      left: () => viewBounds(this).left,
       finish: () => {
         storage.update({ tutorialDone: true });
         platform.measure('level', 'tutorial', 'complete');
@@ -239,22 +236,13 @@ export class UIScene extends Phaser.Scene {
   private onSelection(sel: Selection): void {
     const g = this.gs;
     if (sel.kind === 'none') {
-      const wasOpen = this.menu.isOpen;
-      this.menu.close();
-      this.panel.close();
-      if (wasOpen) this.tutorial?.menuClosed();
-      return;
-    }
-    const p = g.map.platforms[sel.index];
-    const dockTop = p.y > 400;
-    if (sel.kind === 'platform') {
-      this.panel.close();
-      this.menu.open(dockTop, g.economy.credits);
+      this.bar.show(null);
+      this.tutorial?.menuClosed();
+    } else if (sel.kind === 'platform') {
+      this.bar.show(null);
       if (this.tutorial?.step === 'platform') this.tutorial.advance('pick');
     } else {
-      this.menu.close();
-      const tower = g.towers.at(sel.index);
-      if (tower) this.panel.open(tower, dockTop, g.economy.credits);
+      this.bar.show(g.towers.at(sel.index));
     }
   }
 
@@ -346,10 +334,11 @@ export class UIScene extends Phaser.Scene {
     const coin = this.coinPool.find((c) => !c.visible);
     if (!coin) return;
     const to = this.hud.coinAnchor;
-    coin.setPosition(x, y).setScale(0.9).setAlpha(1).setVisible(true);
+    const from = this.gs.toScreen(x, y, this.at);
+    coin.setPosition(from.x, from.y).setScale(0.9).setAlpha(1).setVisible(true);
     // rise a little first, then swoop into the counter
     this.tweens.add({
-      targets: coin, y: y - 26, duration: 160, ease: 'Quad.easeOut',
+      targets: coin, y: from.y - 26, duration: 160, ease: 'Quad.easeOut',
       onComplete: () => {
         this.tweens.add({
           targets: coin, x: to.x, y: to.y, scale: 0.6, duration: 420, ease: 'Cubic.easeIn',
@@ -365,14 +354,15 @@ export class UIScene extends Phaser.Scene {
   /** "x4 COMBO!" popping up where one blast, missile or chain took out several machines. */
   private showCombo(count: number, x: number, y: number): void {
     const big = count >= 5;
-    const t = this.add.bitmapText(x, y - 30, FONT_COMBO, `x${count} COMBO!`, big ? 30 : 24)
+    const p = this.gs.toScreen(x, y, this.at);
+    const t = this.add.bitmapText(p.x, p.y - 30, FONT_COMBO, `x${count} COMBO!`, big ? 30 : 24)
       .setTint(big ? COLORS.pink : COLORS.gold)
       .setOrigin(0.5)
       .setDepth(28)
       .setScale(0.4);
     this.tweens.add({ targets: t, scale: 1, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({
-      targets: t, y: y - 70, alpha: 0, delay: 650, duration: 450,
+      targets: t, y: p.y - 70, alpha: 0, delay: 650, duration: 450,
       onComplete: () => t.destroy(),
     });
     sfx.play('coin');
@@ -560,8 +550,6 @@ export class UIScene extends Phaser.Scene {
       this.updatePauseChallenges();
       this.pauseContent.setVisible(true);
       this.pauseDetails.setVisible(false);
-      this.menu.close();
-      this.panel.close();
     }
     this.pauseLayer.setVisible(show);
   }
@@ -588,8 +576,7 @@ export class UIScene extends Phaser.Scene {
     const credits = this.gs.economy.credits;
     this.hud.update(this.time.now);
     this.bossBar.update(this.gs.enemies.list, this.banner.visible || this.summary.visible, delta / 1000);
-    this.menu.refresh(credits);
-    this.panel.refresh(credits);
+    this.bar.update(credits, this.gs.armed);
     if (!this.gs.isPaused) this.tutorial?.update(delta / 1000);
     this.updateHackHint(delta / 1000);
     this.updateBuildNudge(delta / 1000);
@@ -645,9 +632,11 @@ export class UIScene extends Phaser.Scene {
     const nudge = this.buildNudge;
     if (!nudge) return;
     const gs = this.gs;
-    const blocked = gs.over || gs.isPaused || !!this.tutorial?.active || gs.selection.kind !== 'none'
+    const blocked = gs.over || gs.isPaused || !!this.tutorial?.active || gs.selection.kind !== 'none' || gs.armed !== null
       || !!gs.hack.target || !!this.hackHint?.visible;
-    nudge.update(this.findNudgeTarget(), blocked, dt, viewBounds(this));
+    const target = this.findNudgeTarget();
+    if (target) gs.toScreen(target.x, target.y, target);
+    nudge.update(target, blocked, dt, viewBounds(this));
   }
 
   /** An empty platform the player can afford to build on, or else an affordable upgrade. */
@@ -697,7 +686,7 @@ export class UIScene extends Phaser.Scene {
     const hack = gs.hack;
     const view = viewBounds(this);
     if (hack.target) {
-      hint.show({ x: hack.target.x, y: hack.target.y }, true, dt, view);
+      hint.show(gs.toScreen(hack.target.x, hack.target.y, this.at), true, dt, view);
       return;
     }
     if (hack.charges < 1) {
@@ -708,10 +697,12 @@ export class UIScene extends Phaser.Scene {
     let best = null as (typeof gs.enemies.list)[number] | null;
     for (const e of gs.enemies.list) {
       // only machines fully on screen, so the hand and label stay readable
-      if (!e.alive || e.hacked || e.burrowed || e.def.boss || e.x < view.left + 90 || e.x > view.right - 90) continue;
+      if (!e.alive || e.hacked || e.burrowed || e.def.boss) continue;
+      const { x } = gs.toScreen(e.x, e.y, this.at);
+      if (x < view.left + 90 || x > view.right - 90) continue;
       if (!best || e.dist > best.dist) best = e;
     }
-    if (best) hint.show({ x: best.x, y: best.y }, false, dt, view);
+    if (best) hint.show(gs.toScreen(best.x, best.y, this.at), false, dt, view);
     else hint.hide();
     // don't nag: after 10 s on screen without a hack, retire the hint for good
     if (hint.shownTime >= 10) {

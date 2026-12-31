@@ -3,7 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, VIEW_PAD, css } from '../config';
 import type { BuildingDef, MapDef, PropDef, Vec2 } from '../data/maps';
 import { PathData, createRng, dist2 } from '../utils/MathUtils';
 import { IS_WINTER } from '../utils/Season';
-import { viewBounds, type ViewBounds } from '../utils/View';
+import { visibleWorld, type ViewBounds } from '../utils/View';
 import {
   bakeTexture,
   bolt,
@@ -184,7 +184,7 @@ export function placeViewBackground(
   depth: number,
   shade?: { name: string; paint: (ctx: Ctx, view: ViewBounds) => void },
 ): Phaser.GameObjects.Image {
-  const view = viewBounds(scene);
+  const view = visibleWorld(scene);
   // whole pixels, so the baked art is copied without blurring
   const x = Math.floor(view.left);
   const y = Math.floor(view.top);
@@ -198,6 +198,15 @@ export function placeViewBackground(
       ctx.fillStyle = css(COLORS.bg);
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(source(bgKey(map)), AREA.x - x, AREA.y - y);
+      // very wide windows see past the painted scenery: fade its edges out
+      for (const [edge, inner] of [[AREA.x - x, 1], [AREA.x + AREA.w - x, -1]]) {
+        if (inner > 0 ? edge <= 0 : edge >= w) continue;
+        const fade = ctx.createLinearGradient(edge, 0, edge + inner * 160, 0);
+        fade.addColorStop(0, css(COLORS.bg));
+        fade.addColorStop(1, css(COLORS.bg, 0));
+        ctx.fillStyle = fade;
+        ctx.fillRect(inner > 0 ? edge - 1 : edge - 160, 0, 161, h);
+      }
       if (shade) {
         ctx.translate(-x, -y);
         shade.paint(ctx, view);

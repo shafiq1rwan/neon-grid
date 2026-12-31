@@ -7,10 +7,12 @@ import { tapText } from '../utils/InputWords';
 export type TutorialStep = 'platform' | 'pick' | 'start' | 'done';
 
 export interface TutorialHost {
-  /** Platform the first hint points at. */
-  platform: { x: number; y: number };
+  /** Platform the first hint points at (screen position). */
+  platform(): { x: number; y: number };
   waveButton: { x: number; y: number };
   pulseCard(): { x: number; y: number };
+  /** Left edge of the screen. */
+  left(): number;
   finish(): void;
 }
 
@@ -66,7 +68,7 @@ export class Tutorial {
     this.label.setText(LABELS[to]);
   }
 
-  /** The build menu was closed without building: point at the platform again. */
+  /** The platform was let go without building: point at the platform again. */
   menuClosed(): void {
     if (this.step !== 'pick') return;
     this.step = 'platform';
@@ -88,13 +90,14 @@ export class Tutorial {
     let ly = 0;
     switch (this.step) {
       case 'platform':
-        target = this.host.platform;
+        target = this.host.platform();
         ly = -64;
         break;
       case 'pick':
         target = this.host.pulseCard();
-        // label clear of the drawer, on the side away from its edge
-        ly = target.y > 400 ? -150 : 132;
+        // the hand comes down from above the bar; the words sit above the hand
+        ly = -118;
+        lx = Math.max(0, 110 - (target.x - this.host.left()));
         break;
       default:
         // beacon sits near the left edge: label to its right
@@ -111,14 +114,11 @@ export class Tutorial {
     this.ripple.strokeCircle(target.x, target.y, 22 + k * 34);
     const press = Math.abs(Math.sin(this.t * 4));
     if (this.step === 'pick') {
-      // point at the card's tower icon from the right, so its role and price stay readable
-      // (mirrored, with the origin mirrored too, so the thumb stays on top)
-      this.hand.setFlipX(true).setOrigin(1 - POINTER_ORIGIN.x, POINTER_ORIGIN.y).setRotation(-Math.PI / 2)
-        .setPosition(target.x + 34 + press * 10, target.y - 12);
+      // point down at the card's picture, so its role and price stay readable
+      this.hand.setRotation(Math.PI).setPosition(target.x, target.y - 6 - press * 10);
     } else {
       // the hand taps down onto the target
-      this.hand.setFlipX(false).setOrigin(POINTER_ORIGIN.x, POINTER_ORIGIN.y).setRotation(0)
-        .setPosition(target.x + 10, target.y + 14 + press * 10);
+      this.hand.setRotation(0).setPosition(target.x + 10, target.y + 14 + press * 10);
     }
     this.label.setPosition(target.x + lx, target.y + ly);
     this.label.setScale(1 + Math.sin(this.t * 5) * 0.04);

@@ -69,6 +69,21 @@ export function generateEffectTextures(scene: Phaser.Scene): void {
     ctx.restore();
     circle(ctx, 64, 64, 56, undefined, 'rgba(255,255,255,1)', 1.5);
   });
+  // corner marks around the machine the selected tower aims at
+  bakeTexture(scene, 'fx_aim', 96, 96, (ctx) => {
+    ctx.translate(48, 48);
+    for (const [w, color] of [[7, 'rgba(5,8,15,0.8)'], [3.4, '#ffffff']] as const) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.moveTo(sx * 40, sy * 27);
+        ctx.lineTo(sx * 40, sy * 40);
+        ctx.lineTo(sx * 27, sy * 40);
+      }
+      ctx.stroke();
+    }
+  });
   bakeTexture(scene, 'fx_flash', 48, 48, (ctx) => {
     ctx.translate(24, 24);
     ctx.fillStyle = radial(ctx, 0, 0, 22, [

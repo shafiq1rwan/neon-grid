@@ -1,4 +1,4 @@
-// Pictures of the main screens on a phone: menu, sector select, unlock card, build drawer, upgrade panel,
+// Pictures of the main screens on a phone: menu, sector select, unlock card, tower bar, tower details,
 // then a fight after the graphics context was lost and restored.
 // usage: node tools/screens.mjs [folder]   env: PORT, BROWSER
 import { open, outDir, toMenu } from './browser.mjs';

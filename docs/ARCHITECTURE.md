@@ -20,7 +20,7 @@ Scene order is set in `main.ts` and controls draw order (UIScene draws over Game
 | `MenuScene` | Title, tower showcase, Play / sound / help, campaign stars. PLAY starts Sector 1 directly for new players, otherwise opens `SectorScene`. |
 | `SectorScene` | Campaign sector select, and the Endless map choice (`mode`): the chosen sector's map as a full-screen picture (`placeViewBackground` with its own shading), tiles below. Tile pictures come from `ensureMapThumb`, painted small and one at a time after the screen opens, because a full map takes long on slow machines. Runs a commercial break before starting a sector. |
 | `GameScene` | Owns the simulation and all systems. Exposes the player-action API (`tapPlatform`, `buildTower`, `upgradeSelected`, `sellSelected`, `callNextWave`, `toggleSpeed`, `pauseGame`, `resumeGame`, `revive`). |
-| `UIScene` | HUD, build drawer, upgrade panel, tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
+| `UIScene` | HUD, tower bar (build cards / tower details), tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
 | `ResultScene` | Victory or defeat summary, stars, challenge results, Revive (rewarded ad), Retry, Menu and Workshop. |
 | *(Endless mode)* | Not a scene: `GameScene` runs with `{ mapIndex, endless: true }`. `WaveSystem` takes an optional generator (`data/endless.ts`) and then has no last wave (`total` is Infinity, `endless` is true). The mode is kept in the registry so a plain restart stays in Endless. |
 | `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`), shown as sockets around the player's reactor; the chosen one opens in the panel below. The last socket picks the reactor skin and only shows once there is a choice. Opened from the menu, sector select or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. Its art (floor, pictures, sockets, cables) is in `rendering/WorkshopRenderer.ts`, baked on the first visit. |
@@ -47,8 +47,9 @@ victory check
 
 - **EXPAND mode.** `main.ts` uses `Phaser.Scale.EXPAND`, so the whole 1280×720 battlefield is always visible. The view grows sideways on wide phones (about 1558×720 on a 19.5:9 phone) or vertically on tablets (1280×960 at 4:3) to fill the screen with no black bars.
 - **Centred cameras.** `centerCamera(scene)` in `utils/View.ts` centres every scene's camera on (640, 360), so world coordinates never change.
-- **Edge-pinned UI.** The HUD panel, the top-right buttons and the build/upgrade drawers are placed with `viewBounds()`.
-- **Background padding.** The background is baked with `VIEW_PAD` (380×140, enough for screens up to about 2.8:1) of extra scenery around the map, and the road starts at x = −440 so enemies enter off-screen. A screen-space `vignette` sprite is stretched over whatever is visible.
+- **Battle camera.** `fitField` (same file) zooms the battle camera out by 5–14%, depending on the map, and gives it a viewport that ends where the tower bar starts (`TOWER_BAR_H`). It uses the spare room at the top of each map first. The UI scene's camera is not zoomed, so anything in the UI that points at the map must go through `GameScene.toScreen(x, y)`. Use `visibleWorld(scene)` for what a camera shows, and `viewBounds(scene)` for the screen edges.
+- **Edge-pinned UI.** The HUD panel, the top-right buttons and the tower bar are placed with `viewBounds()`.
+- **Background padding.** The background is baked with `VIEW_PAD` (380×140, enough for screens up to about 2.4:1 in a battle; beyond that the edges fade to dark) of extra scenery around the map, and the road starts at x = −440 so enemies enter off-screen. A screen-space `vignette` sprite is stretched over whatever is visible.
 - **Fullscreen.** `utils/Fullscreen.ts` enters browser fullscreen when PLAY is tapped on touch devices, and the HUD shows a fullscreen toggle. This hides the address bar so the battlefield gets the whole screen. It is disabled on Poki, which has its own fullscreen, and on iPhone Safari, which doesn't support it.
 - **Rotation fix.** `keepScaleInSync` in `main.ts` works around a Phaser 3.90 bug where rotating a phone left the canvas at its old size.
 - **Size cap.** `scale.max` is 4096×4096. If a host page briefly squeezes the frame to a sliver (1–3 px), EXPAND would otherwise request a canvas hundreds of thousands of pixels long, and WebGL fails with "Framebuffer status: Incomplete Attachment" (seen on Poki). `keepScaleInSync` also ignores layouts smaller than 32 px.
@@ -67,7 +68,7 @@ src/game/systems/
   ProjectileSystem.ts       pooled bolts/shells/missiles
   WaveSystem.ts             wave state machine (prewave → spawning → waiting → complete)
   EconomySystem.ts          credits
-  TargetingSystem.ts        squared-distance queries (first, nearest, within)
+  TargetingSystem.ts        squared-distance queries (first / strongest / closest, nearest, within)
   SnowSystem.ts             falling snow (`Snowfall`: one Blitter, fixed number of flakes), winter only
 src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
@@ -83,7 +84,7 @@ src/game/rendering/
   FlameRenderer.ts          the Flame Tower's jet (reused sprites) and its textures
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result
-src/game/ui/                widgets (NeonButton, panels, icons), HUD, BossBar, TowerMenu, UpgradePanel, Tutorial (hints)
+src/game/ui/                widgets (NeonButton, panels, icons), HUD, BossBar, TowerBar, Tutorial (hints)
 src/game/audio/             SoundSystem (Web Audio synth, singleton `sfx`)
 src/game/platform/          `platform` singleton: PokiAdapter or CrazyGamesAdapter, chosen by VITE_PORTAL
 src/game/utils/             MathUtils (PathData, RNG, angles), ObjectPool, Storage (singleton `storage`),
@@ -129,14 +130,14 @@ Continuous values (credits, HP, wave progress, countdown) are not sent as events
 
 ### Add a tower
 
-1. Add the type to `TowerType` and an entry in `TOWERS` / `TOWER_ORDER` (`data/towers.ts`). Add role text to `ROLES` / `MOBILE_ROLES` in `TowerMenu.ts`.
-2. Pick an `attack` kind (`bolt`, `shell`, `missile`, `chain`, `beam`, `frost`, `flame`). To add a new kind, handle it in `TowerSystem.updateTower`, and in `perkLine` / `statValues` for the UI.
+1. Add the type to `TowerType` and an entry in `TOWERS` / `TOWER_ORDER` (`data/towers.ts`). Add role text to `ROLES` in `ui/TowerBar.ts`.
+2. Pick an `attack` kind (`bolt`, `shell`, `missile`, `chain`, `beam`, `frost`, `flame`). To add a new kind, handle it in `TowerSystem.updateTower`, and in `statsOf` (`ui/TowerBar.ts`) for the UI.
 3. Art:
    - Rotating turrets: add a draw function to `GUNS` in `TowerRenderer.ts` and a muzzle length in `muzzleDistance`; set its height in `weaponY` if it isn't a low turret (same file).
    - Stationary towers (like Tesla and Cryo): bake a single base texture, and give them a branch in the `Tower` constructor, `pivotY` and `updateVisuals`.
 4. Add a firing sound to `SfxName` and to `SoundSystem.play`.
 5. Add it to a sector's `towers` list in `data/maps.ts`. The sector that first lists it shows the "NEW TOWER UNLOCKED" reveal and the sector-card chip automatically.
-6. The build drawer sizes its cards to the sector's tower count. Seven fit in one row (about 85 px per card on a small phone); an eighth would add a second page.
+6. The tower bar sizes its cards to the sector's tower count. Seven fit in one row; with an eighth, check the names on a 1280-wide view.
 
 ### Add an enemy
 

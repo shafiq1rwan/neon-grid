@@ -3,6 +3,7 @@ import { COLORS } from '../config';
 import { createPointer } from './Tutorial';
 import { text } from './widgets';
 import { tapText } from '../utils/InputWords';
+import { TOWER_BAR_H } from '../utils/View';
 
 // resolved once: update() sets these every frame
 const HACK_TEXT = tapText('Tap to hack!');
@@ -44,7 +45,7 @@ export class HackHint {
       this.label.setText(TIMING_TEXT).setScale(0.85);
       // well clear of the reticle and its "TAP!" cue, and on screen
       const below = target.y + 140;
-      this.label.setPosition(this.clampX(target.x, view), below < view.bottom - 30 ? below : target.y - 140);
+      this.label.setPosition(this.clampX(target.x, view), below < view.bottom - TOWER_BAR_H - 30 ? below : target.y - 140);
       return;
     }
     this.shownTime += dt;

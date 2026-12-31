@@ -59,16 +59,16 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] A fresh save opens straight into Sector 1 after loading (no main menu); the next load shows the menu.
 - [ ] Tapping the beacon at any moment starts wave 1 and removes the hints.
 - [ ] During the tutorial the beacon says "tap to begin" and wave 1 never starts by itself, even after building a tower. Later runs count down as usual (about 6 s after the first tower, or 25 s).
-- [ ] Credit boost: after wave 1 finishes spawning, a gold "+110" button with a video icon appears top right (hidden while a drawer is open). Watching the ad freezes the world, then adds the credits; closing it early adds nothing. It doesn't come back later in the run, and it never covers Sector 4's top-right platform.
+- [ ] Credit boost: after wave 1 finishes spawning, a gold "+110" button with a video icon appears top right (hidden while a tower or platform is selected). Watching the ad freezes the world, then adds the credits; closing it early adds nothing. It doesn't come back later in the run, and it never covers Sector 4's top-right platform.
 - [ ] With Endless unlocked: use ENDLESS, go back, then PLAY shows the campaign, not the Endless side. The Workshop opened from the menu says PLAY, not "RETRY SECTOR N".
 - [ ] The hints don't come back on the next run.
 
 ### Building and economy
 
-- [ ] Catalogue shows all sector towers (4/5/6) in one row, with centered icons/prices and short roles. Each card builds the correct tower; paging controls stay hidden when everything fits.
-- [ ] Upgrade/sell buttons have matching size, centered label/price groups, equal padding, and a 12-unit gap. Mobile panels and HUD scale proportionally with the battlefield, without fixed pixel enlargement crowding small screens.
-- [ ] At 1280×720, build cards have centered icons/roles/prices, stat text does not overlap, and the upgrade panel is 640 wide, upgrade/sell buttons both measure 294×66px with 8px top/bottom content padding. The same logical spacing scales down on phones.
-- [ ] Upgrade comparisons show slow strength/duration, chain targets, splash radius, or beam warm-up where applicable. Missing credits and maximum level are clear; resize closes open drawers and reopening fits the new size.
+- [ ] The tower bar shows all sector towers (4–7) in one row and never covers a road, platform or the reactor. Each card builds the correct tower, both ways: platform then card, and card then platform (free platforms light up; tapping the card again cancels).
+- [ ] Tapping a tower turns the bar into its details; ✕, a tap on empty ground or a second tap on the tower brings the cards back. Taps in gaps of the bar do nothing.
+- [ ] TARGET cycles First → Strongest → Closest, per tower, and the white corner marks move to the new target. Cryo has no TARGET button.
+- [ ] UPGRADE lists what the next level adds (slow, chain targets, splash, burn or beam warm-up where they apply). Too few credits: grey with a red cost. Top level: MAX LEVEL and the final stats. Resizing or rotating drops the selection and the bar fits the new width.
 - [ ] Every tower allowed in the sector can be built (4 / 5 / 6 / 6 / 7 per sector), and towers not allowed can't. Credits are deducted and a cost popup appears.
 - [ ] All seven towers have distinguishable Lv1/Lv2/Lv3 silhouettes and front level indicators. Icons show complete foundations; Cryo crystals remain aligned with their glow after upgrades.
 - [ ] Unaffordable cards are greyed out with a red cost; tapping one shakes it and plays an error sound.
@@ -101,7 +101,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] A hacked machine is cyan with a glow and a fuse bar, walks back, and detonates on contact. Blast kills pay credits.
 - [ ] Hacked Spawners release hacked swarmlings. The Titan and Rail Walker show FIREWALL and keep the charge. A Juggernaut with only 1 charge shows "NEEDS 2 CHARGES".
 - [ ] No charges: "NO CHARGE" and the HACK pill shakes. Earning a charge: the pill pops and "+1 HACK" appears.
-- [ ] A tap just after an auto-resolve doesn't open the build drawer. Pause during a lock freezes it. Game over during a lock refunds the charge.
+- [ ] A tap just after an auto-resolve doesn't select a platform. Pause during a lock freezes it. Game over during a lock refunds the charge.
 - [ ] Works with touch on a phone-sized screen, and at 2x speed (the lock timing doesn't speed up).
 
 ### Endless mode
@@ -121,7 +121,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 ### Supply drops
 - [ ] Sector 1: a pod falls and lands (ring, puff, small shake) right after wave 1 finishes spawning, then after waves 3, 5, 7, 9. "TAP!" bobs above it.
 - [ ] Tapping pays credits (popup + coins fly to the counter); every third pod gives "+1 HACK" if charges aren't full. Ignored pods blink and power down after ~12 s.
-- [ ] Pods never land on the road, a platform, the reactor, the beacon or under the HUD, and tapping one never opens a build drawer or starts a hack. Restart / game over clears the pod.
+- [ ] Pods never land on the road, a platform, the reactor, the beacon or under the HUD, and tapping one never selects a platform or starts a hack. Restart / game over clears the pod.
 
 ### Build nudge
 - [ ] Save without Sector 1 cleared: about 4 s after the player can afford a tower with an empty platform, a hand + "Build another tower!" (or "Build a tower!" with no towers) points at a good platform. It hides while the drawer is open, during the tutorial, the hack hint, a hack lock and pause.
@@ -138,7 +138,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 ### Workshop and challenges
 - [ ] Fresh save: no WORKSHOP button on the menu. After earning a star (sector rating or challenge), the menu and result screens show WORKSHOP with the stars to spend.
 - [ ] Workshop: opens on an upgrade you can afford. Buying a level spends the right stars, lights the cable, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.
-- [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (upgrade panel and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
+- [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (tower bar and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
 - [ ] Stars still rate HP lost (3 stars = lost at most 2 HP), so Reactor Plating adds a cushion without changing thresholds.
 - [ ] Pause has one prominent Resume action. Challenges opens the sector's two goals with current progress, a Requires victory label where needed, and Done for previously earned stars. Back returns to pause; P / Esc resumes from either view.
 - [ ] Skill challenges (perfect hacks, combo, early calls) complete on defeat too; "win without..." ones only on victory. Each pays +1 star once ("+1 ★ NEW" on the result screen).
@@ -157,7 +157,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 ### Controls and platform
 - [ ] 1x/2x speed affects movement, firing and effects. Pause freezes everything. Pause sound persists; Resume and P / Esc work. During a pending restart ad break the pause overlay stays visible and blocks Resume and repeated navigation.
 - [ ] Switching tabs auto-pauses the game and silences audio.
-- [ ] Keyboard: Space, 1–6 (drawer order), U, S, F, P/Esc. No on-screen text mentions Esc.
+- [ ] Keyboard: Space, 1–7 (bar order), T, U, S, F, P/Esc. No on-screen text mentions Esc.
 - [ ] Desktop text says "Click", touch devices say "Tap" (tutorial, hack cue, supply pod, START beacon, Help, Workshop reset).
 - [ ] Mobile landscape: taps hit platforms, cards and buttons; text is readable.
 - [ ] Mobile portrait auto-rotates: the game fills the screen sideways (no bands, nothing cut off), and taps on platforms, cards, buttons and machines (hack lock) land where the finger is. Turning the phone to landscape and back re-fits it each time.

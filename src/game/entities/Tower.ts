@@ -3,6 +3,7 @@ import { DEPTH } from '../config';
 import { totalInvestment, type TowerDef, type TowerLevel } from '../data/towers';
 import { PUMP_Y, baseKey, gunKey, hosePoint, muzzleDistance, pumpKey, pumpX, weaponY } from '../rendering/TowerRenderer';
 import { FlameJet } from '../rendering/FlameRenderer';
+import type { TargetMode } from '../systems/TargetingSystem';
 import type { Enemy } from './Enemy';
 
 /** Additive lights sit above every tower, so all towers draw in one batch and all lights in another. */
@@ -26,6 +27,8 @@ export class Tower {
   aim = -Math.PI / 2;
   cooldown = 0;
   target: Enemy | null = null;
+  /** Chosen by the player, kept for the run. */
+  targeting: TargetMode = 'first';
   retarget = 0;
   recoil = 0;
   charge = 0;

@@ -6,7 +6,7 @@ import type { Enemy } from '../entities/Enemy';
 import { sfx } from '../audio/SoundSystem';
 import type { Effects } from '../rendering/EffectsRenderer';
 import type { EnemySystem } from './EnemySystem';
-import { viewBounds } from '../utils/View';
+import { visibleWorld } from '../utils/View';
 import { tapText } from '../utils/InputWords';
 
 export type HackOutcome = 'perfect' | 'good';
@@ -158,7 +158,7 @@ export class HackSystem {
     for (const e of this.enemies.list) {
       // burrowed machines are underground: nothing to tap
       if (!e.alive || e.hacked || e.burrowed) continue;
-      const r = Math.max(28, e.def.radius * 1.6);
+      const r = Math.max(28 / this.scene.cameras.main.zoom, e.def.radius * 1.6);
       const d = (e.x - x) ** 2 + (e.y - 3 - y) ** 2;
       if (d <= r * r && d < bestD) {
         bestD = d;
@@ -305,7 +305,7 @@ export class HackSystem {
 
     // above the reticle, unless that would slide under the HUD at the top of the screen
     let ty = cy - inner - band - 26;
-    if (ty < viewBounds(this.scene).top + 150) ty = cy + inner + band + 28;
+    if (ty < visibleWorld(this.scene).top + 150) ty = cy + inner + band + 28;
     this.tapText
       .setVisible(perfect)
       .setPosition(cx, ty)

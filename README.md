@@ -32,11 +32,11 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub
 ## How to play
 
 - PLAY starts Sector 1 straight away for new players. After that, PLAY opens the **sector select** screen (5 sectors, unlocked in order).
-- Tap a glowing **platform** to open the build drawer, then tap a tower card to build it. Each sector offers its own set of towers (4 → 5 → 6).
-- Tap a built tower to see its stats, its range, and the **Upgrade** (3 levels) and **Sell** (70% refund) buttons.
+- Tap a glowing **platform**, then a tower card in the bar at the bottom to build it (or the card first, then a platform). Each sector offers its own set of towers (4 to 7).
+- Tap a built tower to see its range and the **Target** (first, strongest or closest), **Upgrade** (3 levels) and **Sell** (70% refund) buttons.
 - Tap the red **beacon** near the road entrance to start the next wave early. You get bonus credits for every second left on the countdown.
 - Top-right buttons: sound, game speed (1x/2x) and pause.
-- Keyboard shortcuts: `Space` next wave, `1–7` quick build (in drawer order), `U` upgrade, `S` sell, `F` speed, `P`/`Esc` pause.
+- Keyboard shortcuts: `Space` next wave, `1–7` pick a tower (in bar order), `T` target, `U` upgrade, `S` sell, `F` speed, `P`/`Esc` pause.
 
 | Tower   | Role                                                     |
 | ------- | -------------------------------------------------------- |
@@ -71,7 +71,7 @@ src/
     rendering/               Canvas2D art baked once into textures at boot
                              (TowerRenderer, EnemyRenderer, EnvironmentRenderer, EffectsRenderer)
     scenes/                  Boot, Menu, Sector (select), Game, UI (HUD overlay), Result
-    ui/                      HUD, TowerMenu, UpgradePanel, Tutorial (hints), widgets
+    ui/                      HUD, TowerBar, Tutorial (hints), widgets
     audio/SoundSystem.ts     Web Audio synthesised SFX (no audio files)
     platform/PokiAdapter.ts  all Poki SDK calls, isolated from gameplay
     utils/                   MathUtils, ObjectPool, Storage, View (screen fitting), Fullscreen

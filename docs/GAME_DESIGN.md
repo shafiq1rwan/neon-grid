@@ -43,7 +43,7 @@ Damage is applied in this order:
 
 ### Targeting
 
-Every tower targets the enemy **furthest along the path** within its range ("first" priority). It re-evaluates every 0.15 s. The Laser keeps its lock until the target dies or leaves range, so it doesn't lose its warm-up charge.
+Each tower has its own target setting, chosen with the TARGET button (or `T`) and kept for the run: **First** (furthest along the path, the default), **Strongest** (most full health plus shield; ties go to the one furthest along) or **Closest** (to the tower). Cryo has no setting: it freezes everything in range. White corner marks show the selected tower's target. Towers re-evaluate every 0.15 s. The Laser keeps its lock until the target dies or leaves range, so it doesn't lose its warm-up charge.
 
 Every targeting query (`Targeting` in `systems/TargetingSystem.ts`) skips **hacked** and **burrowed** machines. That covers tower targets, laser locks, Tesla chain jumps, missile splash, frost pulses and hack blasts. A burrowed machine also takes no damage and can't be slowed, so a shot already in flight when it digs in hits the dirt.
 
@@ -108,7 +108,7 @@ Sectors 2, 3 and 5 each add a tower, introduced with a "NEW TOWER UNLOCKED" reve
 | 4. Crossfire Junction | the same six |
 | 5. Frostline | + **Flame** (all seven) |
 
-Tesla stays in Sector 1 because Shielded Specters arrive there and Tesla is their counter. The build drawer and the `1`–`7` keys only offer the sector's towers.
+Tesla stays in Sector 1 because Shielded Specters arrive there and Tesla is their counter. The tower bar and the `1`–`7` keys only offer the sector's towers.
 
 ## Hacking (signature mechanic)
 
@@ -310,8 +310,8 @@ The clear bonus is paid as soon as a wave has finished spawning. Normal wave ann
 - **Wave beacon (near the road entrance):** shows the countdown ring and the early-call bonus. It always starts the next wave when tapped.
 - **Wave banner (top edge):** "WAVE n / total", plus a NEW-enemy line with an icon and tip when a type first appears.
 - **Boss bar (top centre):** name and health of the leading boss, with gold notches for the Rail Walker's plates.
-- **Build drawer:** one card per tower the sector allows (4–7), showing name, icon, cost and a short role. Unaffordable cards are greyed out and their cost turns red. The drawer docks at the top or bottom, whichever is away from the selected platform.
-- **Upgrade panel:** stat columns (current → next), perk line, Upgrade button with cost, Sell button with refund. The map shows the current range and, faintly, the next level's range.
+- **Tower bar (bottom, always there):** one card per tower the sector allows (4–7) with name, picture, cost and, where there is room, a short role. Cards the player can't afford are dimmed and their cost turns red. Two ways to build: tap a platform, then a card; or tap a card (free platforms light up), then a platform. The map is drawn slightly smaller so it sits above the bar and is never covered.
+- **Tower details (same bar, while a tower is selected):** picture, name and level, TARGET, UPGRADE (what the next level adds, and its cost), SELL with the refund, and ✕ to go back to the cards. At the top level UPGRADE shows the final stats instead. The map shows the current range and, faintly, the next level's range.
 - **Sector select:** the chosen sector's real map fills the screen, with its briefing on the left (twist, stars, what's new, challenges) and a big PLAY. The next unfinished sector is chosen on arrival, so carrying on is one tap. A row of tiles below picks another sector or Endless. Locked sectors can be looked at but not played. The Endless tile turns the whole screen violet to choose an Endless map (best wave per map, progress to the milestone stars, PLAY ENDLESS); its last tile, Campaign, goes back. Keyboard: left / right arrows and Enter.
 - **Pause:** one filled cyan Resume button, wave/reactor summary, quiet Sound/Restart/Main menu links, and an optional Challenges view. Endless shows the personal-best wave instead of Challenges. P / Esc resumes; restart keeps the overlay locked while its ad break resolves.
 - **Result:** compact summary with the outcome, campaign stars (or wave reached on defeat), two key stats, and one primary action: NEXT SECTOR on victory, RETRY on defeat, or PLAY ENDLESS after the last sector. A newly earned reactor skin gets its own banner under the panel. Menu, Run details and Workshop are quiet footer links. Run details holds all five stats, challenge rewards, REPLAY SECTOR and TRY ENDLESS. Available rewarded REVIVE remains beside an equal-size RETRY with a video icon and explicit ad label.

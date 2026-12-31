@@ -182,6 +182,7 @@ Runs vary a little because of the random lateral lane offsets.
 
 ## Watch-outs
 
+- **Target settings (2026-12-31).** Sector 4, all towers on one setting, bot `mixed` 2 runs each: First 15 / 15 HP left, Strongest 20 / 20, Closest 15 / 17. `noup` still loses on all three (wave 9–10). So Strongest is a real but modest edge. Test with `TARGET=strongest node tools/simbot.mjs 3 mixed 2`.
 - **Repair Drones multiply HP too.** With "first" targeting, towers shoot the front of a pack while a Repair Drone in the middle keeps healing it. Splash, chains and a hack on the medic are the counters. Keep `heal.cap` low, or escorted bosses become unkillable.
 - **Burrowers dodge coverage.** Underground time is effective HP. Any coverage gap where they surface is a leak. Change `burrow.distance` together with HP.
 - **Spawners multiply HP.** Each one releases `count` swarmlings every `interval` seconds for as long as it is alive. A spawner that survives the whole road can release about 25 swarmlings. Change `spawn.count` and `spawn.interval` carefully.

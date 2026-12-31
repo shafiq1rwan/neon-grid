@@ -102,7 +102,7 @@ export class TowerSystem {
     if (t.target && !Targeting.inRange(t.target, t.x, t.y, stats.range)) t.target = null;
     if (!t.target || (t.retarget <= 0 && t.def.attack !== 'beam')) {
       t.retarget = RETARGET_INTERVAL;
-      t.target = Targeting.first(list, t.x, t.y, stats.range);
+      t.target = Targeting.pick(t.targeting, list, t.x, t.y, stats.range);
     }
 
     const target = t.target;

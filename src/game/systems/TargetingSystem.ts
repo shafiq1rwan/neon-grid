@@ -1,5 +1,9 @@
 import type { Enemy } from '../entities/Enemy';
 
+/** Which machine in range a tower aims at; the player picks it per tower. */
+export type TargetMode = 'first' | 'strongest' | 'closest';
+export const TARGET_MODES: readonly TargetMode[] = ['first', 'strongest', 'closest'];
+
 /**
  * Stateless target queries. Hacked and burrowed machines are never returned.
  * Squared distances only; no allocations except the reusable chain buffer.
@@ -19,6 +23,29 @@ export const Targeting = {
       if (dx * dx + dy * dy > r2 + pad * pad + 2 * range * pad) continue;
       if (e.dist > bestDist) {
         bestDist = e.dist;
+        best = e;
+      }
+    }
+    return best;
+  },
+
+  /**
+   * The machine a tower with this setting aims at. "Strongest" goes by full
+   * health and shield, not what is left, so towers finish a machine instead of
+   * switching away as soon as it is hurt. Ties go to the one furthest along.
+   */
+  pick(mode: TargetMode, enemies: readonly Enemy[], x: number, y: number, range: number): Enemy | null {
+    if (mode === 'first') return Targeting.first(enemies, x, y, range);
+    let best: Enemy | null = null;
+    let bestScore = -Infinity;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!Targeting.inRange(e, x, y, range)) continue;
+      const dx = e.x - x;
+      const dy = e.y - y;
+      const score = mode === 'strongest' ? e.maxHp + e.maxShield : -(dx * dx + dy * dy);
+      if (score > bestScore || (score === bestScore && best && e.dist > best.dist)) {
+        bestScore = score;
         best = e;
       }
     }

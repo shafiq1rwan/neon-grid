@@ -2,34 +2,37 @@
 
 Where the project stands, what's in flight and what to do next. Read this first when picking the project up on a new machine (or in a new AI-assistant session).
 
-_Last updated: 2026-12-30 · **live on CrazyGames** as Neon Grid since 2026-12-30 · **1.2.6** uploaded (their upload 5), not served yet: the page still runs upload 4, from before the rename · v1.3 packaged as **1.3.0**, not uploaded_
+_Last updated: 2026-12-31 · **live on CrazyGames** as Neon Grid since 2026-12-30 · **1.2.6** uploaded (their upload 5), not served yet: the page still runs upload 4, from before the rename · v1.3 packaged as **1.3.0**, not uploaded_
 
 ## Pick up here
 
-**State on 2026-12-30:** everything built so far is on `main` and live on the [test site](https://shafiq1rwan.github.io/neon-grid/). `main` is v1.4 work in progress, although `package.json` still says 1.3.0.
+**State on 2026-12-31:** everything built so far is on `main` and live on the [test site](https://shafiq1rwan.github.io/neon-grid/). `main` is the coming 2.0 update, although `package.json` still says 1.3.0.
 
 **Waiting on others**
-- CrazyGames has to put 1.2.6 live. The [game page](https://www.crazygames.com/game/neon-grid-fiq) showed the old build and name on release day. Once it is live, upload 1.3.0.
+- CrazyGames has to put 1.2.6 live. The [game page](https://www.crazygames.com/game/neon-grid-fiq) showed the old build and name on release day. 2.0 goes up after that (see the release plan below).
 
 **Waiting on a play test** (test site, on a real phone)
 1. Are crowded late waves smooth now? The speed-up (90 machines: about 280 → 48 draw calls per frame) was only measured in a browser that imitates a phone.
 2. Does Sector 4 feel fair, or is it too easy now? The numbers are in [BALANCING.md](BALANCING.md).
 3. Do the redrawn towers look right at phone size, above all Laser (twin rails), Cryo (floating ice) and Flame (pump tower)?
-4. Are the new tower sounds good, or too heavy when many towers fire? Nobody has listened to them yet; only their loudness was measured.
+4. Is the tower bar comfortable: are cards, buttons and the slightly smaller platforms easy to tap?
+5. Are the new tower sounds good, or too heavy when many towers fire? Nobody has listened to them yet; only their loudness was measured.
+
+**Release plan (2026-12-31):** one big update, **2.0**, with everything on `main`, instead of sending 1.3.0 and 1.4 separately. It has to be uploaded by mid-January because of the winter skin; 1.3.0 stays packaged as the fallback. The CrazyGames cover and screenshots need new pictures for it.
 
 **Next steps, in order**
 1. Fix what the play test finds.
-2. Check 1.3.0 on a real Chromebook and phone, then upload it by **mid-January**: its winter skin can't be earned after 15 February. How to rebuild it is in the table below.
-3. Finish v1.4: targeting choice per tower (first, strongest, closest), undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
-4. Bump `version` to 1.4.0 before packaging v1.4.
+2. Check `main` on a real Chromebook and phone, then upload it as 2.0 by **mid-January**: the winter skin can't be earned after 15 February. If it isn't ready, upload 1.3.0 instead (how to rebuild it is in the table below).
+3. The tower bar and targeting choice are built (2026-12-31). Left from v1.4: undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
+4. Bump `version` to 2.0.0 before packaging.
 
 **Which commit builds which release**
 
 | Release | Build it from | State |
 | --- | --- | --- |
 | 1.2.6 | branch `release/1.2.6` (`5eadaf0`) | Uploaded, waiting to go live |
-| 1.3.0 | commit `b8e6efd` | Packaged, not uploaded |
-| 1.4.0 | `main` | In progress |
+| 1.3.0 | commit `b8e6efd` | Packaged, fallback only |
+| 2.0.0 | `main` | In progress |
 
 To rebuild 1.3.0 on another PC: `git worktree add ../neon-grid-1.3.0 b8e6efd`, then run `npm install` and `npm run package:crazygames` in that folder. Upload the contents of its `release/neon-wasteland-v1.3.0-crazygames/` folder.
 
