@@ -3,6 +3,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config';
 import { MAPS } from '../data/maps';
 import { platform } from '../platform';
 import { bakeFonts, packTextures, registerFonts } from '../rendering/Atlas';
+import { generateCrateTextures } from '../rendering/CrateRenderer';
 import { generateEffectTextures } from '../rendering/EffectsRenderer';
 import { generateEnemyTextures } from '../rendering/EnemyRenderer';
 import { ensureMapBackground, generateSharedEnvironment } from '../rendering/EnvironmentRenderer';
@@ -34,6 +35,7 @@ export class BootScene extends Phaser.Scene {
       generateEffectTextures(this);
       generateTowerTextures(this);
       generateEnemyTextures(this);
+      generateCrateTextures(this);
       generateSharedEnvironment(this);
       bakeFonts(this);
       // everything drawn during a fight shares one texture; menu icons and the vignette stay separate

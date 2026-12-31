@@ -3,8 +3,9 @@ import { COLORS, DEPTH } from '../config';
 import type { MapDef } from '../data/maps';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
+import { CRATE_KEY, CRATE_LIGHT_KEY, CRATE_OPEN_KEY } from '../rendering/CrateRenderer';
 import type { Effects } from '../rendering/EffectsRenderer';
-import { bakeShape, text } from '../ui/widgets';
+import { text } from '../ui/widgets';
 import type { PathData } from '../utils/MathUtils';
 import { tapText } from '../utils/InputWords';
 
@@ -15,13 +16,14 @@ export interface SupplyCallbacks {
   collect(x: number, y: number): SupplyReward;
 }
 
-/** Seconds a pod waits on the ground before it powers down. */
+/** Seconds a crate waits on the ground before it powers down. */
 const LIFETIME = 12;
-const POD_KEY = 'supply_pod';
+/** How long the opened crate stays before it fades, in ms. */
+const OPEN_TIME = 700;
 
 /**
- * Supply drops: a glowing pod crashes onto empty ground after some waves and
- * pays a bonus when tapped. Fit-test finding (v1.2.3/1.2.4): about 38% of
+ * Supply drops: a sealed crate crashes onto empty ground after some waves. One
+ * tap opens it and pays a bonus. Fit-test finding (v1.2.3/1.2.4): about 38% of
  * players drifted away in waves 2–5 without losing, with nothing to do
  * between waves. This gives them a small, rewarding action in that gap.
  */
@@ -29,6 +31,8 @@ export class SupplySystem {
   private readonly spots: { x: number; y: number }[] = [];
   private pod: Phaser.GameObjects.Container | null = null;
   private glow: Phaser.GameObjects.Image | null = null;
+  /** The crate just tapped, showing its open lid. The next drop doesn't wait for it. */
+  private opened: Phaser.GameObjects.Image | null = null;
   private life = 0;
   private landed = false;
   private lastSpot = -1;
@@ -42,26 +46,6 @@ export class SupplySystem {
     private readonly effects: Effects,
     private readonly callbacks: SupplyCallbacks,
   ) {
-    bakeShape(scene, POD_KEY, 64, 64, (g) => {
-      // hexagonal neon pod: dark shell, gold rim, cyan core
-      const pts: Phaser.Math.Vector2[] = [];
-      for (let i = 0; i < 6; i++) {
-        const a = Math.PI / 6 + (i * Math.PI) / 3;
-        pts.push(new Phaser.Math.Vector2(32 + Math.cos(a) * 26, 32 + Math.sin(a) * 26));
-      }
-      g.fillStyle(0x000000, 0.4);
-      g.fillCircle(33, 36, 27);
-      g.fillStyle(0x19243a, 1);
-      g.fillPoints(pts, true);
-      g.lineStyle(3, COLORS.gold, 1);
-      g.strokePoints(pts, true);
-      g.lineStyle(1.5, COLORS.gold, 0.5);
-      g.lineBetween(14, 32, 50, 32);
-      g.fillStyle(COLORS.cyan, 1);
-      g.fillCircle(32, 32, 8);
-      g.fillStyle(0xffffff, 0.9);
-      g.fillCircle(30, 30, 3);
-    });
     this.findSpots(map, paths);
   }
 
@@ -104,10 +88,11 @@ export class SupplySystem {
     const s = this.scene;
     this.glow = s.add.image(x, y, 'fx_glow').setTint(COLORS.gold).setBlendMode(Phaser.BlendModes.ADD)
       .setScale(1.6).setAlpha(0).setDepth(DEPTH.PLATFORM_HINT);
-    const img = s.add.image(0, 0, POD_KEY);
+    const img = s.add.image(0, 0, CRATE_KEY);
+    const light = s.add.image(0, 0, CRATE_LIGHT_KEY).setAlpha(0.15);
     const label = text(s, 0, -46, tapText('TAP!'), 18, COLORS.gold, { stroke: '#05080f', strokeThickness: 5 }).setOrigin(0.5);
     const hit = s.add.zone(0, 0, 84, 84).setInteractive({ useHandCursor: true });
-    const pod = s.add.container(x, y - 420, [img, label, hit]).setDepth(DEPTH.TOWER + 1);
+    const pod = s.add.container(x, y - 420, [img, light, label, hit]).setDepth(DEPTH.TOWER + 1);
     hit.on('pointerdown', () => this.collect());
     this.pod = pod;
     this.life = LIFETIME;
@@ -125,7 +110,8 @@ export class SupplySystem {
         sfx.play('place');
         s.tweens.add({ targets: this.glow, alpha: 0.55, duration: 260 });
         s.tweens.add({ targets: label, y: -54, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        s.tweens.add({ targets: img, scale: 1.08, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        // the light under the lid breathes, so it catches the eye
+        s.tweens.add({ targets: light, alpha: 1, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       },
     });
   }
@@ -153,9 +139,27 @@ export class SupplySystem {
     this.effects.flash(x, y, COLORS.gold, 1.2, 160);
     sfx.play('coin');
     this.clear();
+    this.showOpen(x, y);
+  }
+
+  /** The lid pops up, light spills out, then the empty crate fades. */
+  private showOpen(x: number, y: number): void {
+    const s = this.scene;
+    const img = s.add.image(x, y, CRATE_OPEN_KEY).setDepth(DEPTH.TOWER + 1).setScale(0.9);
+    this.opened = img;
+    s.tweens.add({ targets: img, scale: 1, duration: 240, ease: 'Back.easeOut' });
+    s.tweens.add({ targets: img, alpha: 0, delay: OPEN_TIME, duration: 260, onComplete: () => this.clearOpened() });
+  }
+
+  private clearOpened(): void {
+    if (!this.opened) return;
+    this.scene.tweens.killTweensOf(this.opened);
+    this.opened.destroy();
+    this.opened = null;
   }
 
   clear(): void {
+    this.clearOpened();
     if (this.pod) {
       this.scene.tweens.killTweensOf(this.pod.list);
       this.scene.tweens.killTweensOf(this.pod);

@@ -125,8 +125,8 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] At 30% reactor HP or less, red screen edges pulse with a heartbeat (faster at 15%); they stop when paused, at game over and after a revive.
 
 ### Supply drops
-- [ ] Sector 1: a pod falls and lands (ring, puff, small shake) right after wave 1 finishes spawning, then after waves 3, 5, 7, 9. "TAP!" bobs above it.
-- [ ] Tapping pays credits (popup + coins fly to the counter); every third pod gives "+1 HACK" if charges aren't full. Ignored pods blink and power down after ~12 s.
+- [ ] Sector 1: a crate falls and lands (ring, puff, small shake) right after wave 1 finishes spawning, then after waves 3, 5, 7, 9. "TAP!" bobs above it.
+- [ ] The light under the lid pulses. Tapping opens the lid for about a second and pays credits at once (popup + coins fly to the counter); every third pod gives "+1 HACK" if charges aren't full. Ignored pods blink and power down after ~12 s.
 - [ ] Pods never land on the road, a platform, the reactor, the beacon or under the HUD, and tapping one never selects a platform or starts a hack. Restart / game over clears the pod.
 
 ### Build nudge
