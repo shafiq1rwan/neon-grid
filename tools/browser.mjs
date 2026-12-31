@@ -39,7 +39,10 @@ export async function toMenu(page, season = 'winter') {
 }
 
 export async function toSector(page, mapIndex) {
-  await page.evaluate((m) => window.__nwd.scene.getScene('MenuScene').scene.start('GameScene', { mapIndex: m }), mapIndex);
+  await page.evaluate((m) => {
+    // braces: returning the scene would copy the whole game to the test (slow, and crashes the page after a while)
+    window.__nwd.scene.getScene('MenuScene').scene.start('GameScene', { mapIndex: m });
+  }, mapIndex);
   await page.waitForFunction(() => window.__nwd.scene.getScene('GameScene').sys.isActive());
   await page.waitForTimeout(500);
 }

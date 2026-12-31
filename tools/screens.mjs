@@ -6,7 +6,7 @@ const out = outDir(process.argv[2]);
 const { browser: b, page: p } = await open({ phone: true, scale: 2, save: { mapStars: [3, 3, 3, 3], flameSeen: false } });
 await toMenu(p); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/s-menu.png` });
 console.log('atlas', await p.evaluate(() => { const t = window.__nwd.textures.get('battle_atlas').source[0]; return `${t.width}x${t.height}`; }));
-const to = (from, key, data) => p.evaluate(([f, k, d]) => window.__nwd.scene.getScene(f).scene.start(k, d), [from, key, data]);
+const to = (from, key, data) => p.evaluate(([f, k, d]) => { window.__nwd.scene.getScene(f).scene.start(k, d); }, [from, key, data]);
 await to('MenuScene', 'SectorScene', {}); await p.waitForTimeout(900); await p.screenshot({ path: `${out}/s-sector.png` });
 await to('SectorScene', 'GameScene', { mapIndex: 4 }); await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/s-unlock.png` });
 await p.waitForTimeout(3500); await p.evaluate(() => { const g = window.__nwd.scene.getScene('GameScene'); g.waves.hold = true; g.economy.earn(3000); g.tapPlatform(1); }); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/s-build.png` });
