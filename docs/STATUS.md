@@ -23,7 +23,7 @@ _Last updated: 2026-12-31 · **live on CrazyGames** as Neon Grid since 2026-12-3
 **Next steps, in order**
 1. Fix what the play test finds.
 2. Check `main` on a real Chromebook and phone, then upload it as 2.0 by **mid-January**: the winter skin can't be earned after 15 February. If it isn't ready, upload 1.3.0 instead (how to rebuild it is in the table below).
-3. The tower panel and targeting choice are built (2026-12-31). The owner wants the flow players know kept (tap a platform, towers come up, one tap builds), even when the look changes. Left from v1.4: undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
+3. The tower panel, targeting choice and new pause / win / lose windows are built (2026-12-31). The owner wants the flow players know kept (tap a platform, towers come up, one tap builds), even when the look changes. Left from v1.4: undo a tower, damage numbers per tower and the best tower on the results screen. Details in [ROADMAP.md](ROADMAP.md).
 4. Bump `version` to 2.0.0 before packaging.
 
 **Which commit builds which release**

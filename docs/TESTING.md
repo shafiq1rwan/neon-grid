@@ -133,7 +133,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 
 ### Reactor skins
 - [ ] In winter 2026/27, Frostline on sector select shows the ice reactor and "Limited skin: win by 15 Feb", and the Workshop has a Reactor Skin socket: tapping Frostbitten shows it on the big reactor, with how to earn it and a button to Sector 5. Tapping another upgrade puts the skin in use back.
-- [ ] Clearing Sector 5 shows the FROSTBITTEN banner once, and the next run has the ice reactor. Defeats, Endless and other sectors give nothing.
+- [ ] Clearing Sector 5 shows FROSTBITTEN REACTOR UNLOCKED once, with the ice reactor in the frame, and the next run has the ice reactor. Defeats, Endless and other sectors give nothing.
 - [ ] The picker switches skins, and the choice survives a reload.
 - [ ] With the device date on 16 February 2027 or later: no tag, no reward, and no Reactor Skin socket in the Workshop for players who don't own it. Owners keep it.
 
@@ -142,7 +142,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Workshop: opens on an upgrade you can afford. Buying a level spends the right stars, lights the cable, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.
 - [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (tower panel and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
 - [ ] Stars still rate HP lost (3 stars = lost at most 2 HP), so Reactor Plating adds a cushion without changing thresholds.
-- [ ] Pause has one prominent Resume action. Challenges opens the sector's two goals with current progress, a Requires victory label where needed, and Done for previously earned stars. Back returns to pause; P / Esc resumes from either view.
+- [ ] Pause has one prominent Resume action and Sound / Challenges / Restart / Menu buttons (no Challenges in Endless). BEST shows the sector's saved stars, or the best wave in Endless. Challenges opens the sector's two goals with current progress, a Requires victory label where needed, and Done for previously earned stars. Back returns to pause; P / Esc resumes from either view.
 - [ ] Skill challenges (perfect hacks, combo, early calls) complete on defeat too; "win without..." ones only on victory. Each pays +1 star once ("+1 ★ NEW" on the result screen).
 - [ ] Defeat → WORKSHOP → RETRY SECTOR N restarts that sector (with a commercial break).
 
@@ -153,6 +153,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] A hack blast, missile or Tesla chain that destroys 3+ machines shows "xN COMBO!" (pink from x5).
 - [ ] 2x speed is remembered after a restart, a new sector and a page reload.
 - [ ] Victory happens only after wave 10 has spawned and the field is clear. Stars match the HP thresholds.
+- [ ] The window's frame matches the result: gold for a win or a new Endless best, red with a cracked reactor for a loss (one block per wave, red where it ended). It shows the equipped reactor skin.
 - [ ] Defeat at 0 HP. Revive works once (+10 HP, field cleared). Retry and Menu work.
 - [ ] Restarting several times leaves no duplicate listeners or leftover sprites.
 

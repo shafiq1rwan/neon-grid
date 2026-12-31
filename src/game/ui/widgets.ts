@@ -311,6 +311,56 @@ export const Icons = {
     g.lineBetween(-7, -7, 7, 7);
     g.lineBetween(7, -7, -7, 7);
   },
+  home(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.lineStyle(2.6, c, 1);
+    g.beginPath();
+    g.moveTo(-12, -1);
+    g.lineTo(0, -11);
+    g.lineTo(12, -1);
+    g.strokePath();
+    g.beginPath();
+    g.moveTo(-8, -3);
+    g.lineTo(-8, 10);
+    g.lineTo(8, 10);
+    g.lineTo(8, -3);
+    g.strokePath();
+  },
+  restart(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.lineStyle(2.8, c, 1);
+    g.beginPath();
+    g.arc(0, 0, 10, -0.7, Math.PI * 1.45);
+    g.strokePath();
+    g.fillStyle(c, 1);
+    g.fillTriangle(2, -15, 2, -4, 10, -9);
+  },
+  target(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.lineStyle(2.6, c, 1);
+    g.strokeCircle(0, 0, 11);
+    g.strokeCircle(0, 0, 5.5);
+    g.fillStyle(c, 1);
+    g.fillCircle(0, 0, 2);
+  },
+  list(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.fillStyle(c, 1);
+    for (const y of [-9, -1, 7]) {
+      g.fillRect(-11, y, 3, 3);
+      g.fillRect(-5, y, 16, 3);
+    }
+  },
+  /** The Workshop's eight-sided socket. */
+  workshop(g: Phaser.GameObjects.Graphics, c: number): void {
+    g.lineStyle(2.6, c, 1);
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI / 8 + (i * Math.PI) / 4;
+      if (i === 0) g.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      else g.lineTo(Math.cos(a) * 11, Math.sin(a) * 11);
+    }
+    g.closePath();
+    g.strokePath();
+    g.fillStyle(c, 1);
+    g.fillCircle(0, 0, 4);
+  },
   chevrons(g: Phaser.GameObjects.Graphics, c: number): void {
     g.lineStyle(4, c, 1);
     for (const ox of [-8, 4]) {

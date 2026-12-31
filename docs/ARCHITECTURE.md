@@ -84,7 +84,7 @@ src/game/rendering/
   FlameRenderer.ts          the Flame Tower's jet (reused sprites) and its textures
   EffectsRenderer.ts        FX textures and the runtime `Effects` class
 src/game/scenes/            Boot, Menu, Sector (campaign select), Game, UI, Result
-src/game/ui/                widgets (NeonButton, panels, icons), HUD, BossBar, TowerBar, Tutorial (hints)
+src/game/ui/                widgets (NeonButton, panels, icons), HUD, BossBar, TowerBar, StatusWindow (pause / win / lose parts), Tutorial (hints)
 src/game/audio/             SoundSystem (Web Audio synth, singleton `sfx`)
 src/game/platform/          `platform` singleton: PokiAdapter or CrazyGamesAdapter, chosen by VITE_PORTAL
 src/game/utils/             MathUtils (PathData, RNG, angles), ObjectPool, Storage (singleton `storage`),

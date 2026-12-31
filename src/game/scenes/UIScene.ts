@@ -20,8 +20,16 @@ import { Tutorial } from '../ui/Tutorial';
 import { HackHint } from '../ui/HackHint';
 import { BuildNudge, type NudgeTarget } from '../ui/BuildNudge';
 import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
+import {
+  CREST_ROOM, STAR_SCALE, TileIcons, WINDOW_INNER, primaryButton, reactorCrest, starTextures, statRow, tileRow, windowPanel,
+  windowTop, type StatRow, type Tile,
+} from '../ui/StatusWindow';
+import { equippedSkin } from '../data/skins';
 import { GameEvents, type GameScene, type Selection, type WaveSummary } from './GameScene';
 import { tapText } from '../utils/InputWords';
+
+/** Height of the pause window. */
+const PAUSE_H = 437;
 
 /** Overlay scene for HUD, menus, banners, tutorial and the pause screen. */
 export class UIScene extends Phaser.Scene {
@@ -46,14 +54,11 @@ export class UIScene extends Phaser.Scene {
   private pauseLayer!: Phaser.GameObjects.Container;
   private pauseContent!: Phaser.GameObjects.Container;
   private pauseDetails!: Phaser.GameObjects.Container;
-  private pauseSound!: Phaser.GameObjects.Text;
-  private pauseContext!: Phaser.GameObjects.Text;
-  private pauseWave!: Phaser.GameObjects.Text;
-  private pauseReactor!: Phaser.GameObjects.Text;
+  private pauseSound!: NeonButton;
+  private pauseStats!: StatRow;
+  private pauseBest: Phaser.GameObjects.Image[] = [];
   private pauseHint!: Phaser.GameObjects.Text;
-  private pauseChallengeLink!: Phaser.GameObjects.Container;
   private pauseChallengeRows!: Phaser.GameObjects.Container;
-  private pauseEndlessBest!: Phaser.GameObjects.Text;
   private pauseResume!: NeonButton;
   private pauseLeaving = false;
   private bossBar!: BossBar;
@@ -417,62 +422,58 @@ export class UIScene extends Phaser.Scene {
 
   private createPauseLayer(): void {
     const cx = GAME_WIDTH / 2;
-    const py = (GAME_HEIGHT - 448) / 2;
+    const py = windowTop(PAUSE_H, GAME_HEIGHT / 2);
+    const endless = this.gs.endless;
     const c = this.add.container(0, 0).setDepth(50).setVisible(false);
-    const dim = this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0.82)
-      .setOrigin(0).setInteractive();
-    const frame = bakeShape(this, 'pause_panel_v2', 496, 464, (g) => {
-      drawPanel(g, 8, 8, 480, 448, {
-        color: COLORS.raised, fill: COLORS.panel, fillAlpha: 1, radius: 20, glow: false, corners: false,
-      });
-      g.fillStyle(COLORS.cyan, 0.9);
-      g.fillRoundedRect(212, 8, 72, 3, 1.5);
-    });
-    c.add([dim, this.add.image(cx, GAME_HEIGHT / 2, frame)]);
-    const main = this.add.container(0, 0);
-    this.pauseContext = text(this, cx, py + 32, '', 16, COLORS.textDim, { letterSpacing: 1.5 }).setOrigin(0.5);
-    const title = text(this, cx, py + 80, 'PAUSED', 38, COLORS.cyan).setOrigin(0.5);
-    const stats = bakeShape(this, 'pause_stats_v2', 408, 72, (g) => {
-      g.fillStyle(COLORS.raised, 0.28);
-      g.fillRoundedRect(0, 0, 408, 72, 10);
-      g.lineStyle(1, COLORS.textDim, 0.18);
-      g.lineBetween(204, 16, 204, 56);
-    });
-    main.add(this.add.image(cx, py + 154, stats));
-    this.pauseWave = text(this, cx - 102, py + 143, '', 25, COLORS.text).setOrigin(0.5);
-    this.pauseReactor = text(this, cx + 102, py + 143, '', 25, COLORS.text).setOrigin(0.5);
-    main.add([this.pauseContext, title, this.pauseWave, this.pauseReactor,
-      text(this, cx - 102, py + 173, 'WAVE', 15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
-      text(this, cx + 102, py + 173, 'REACTOR HP', 15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5),
+    c.add([
+      this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0.68).setOrigin(0).setInteractive(),
+      windowPanel(this, cx, py, PAUSE_H, COLORS.cyan),
+      reactorCrest(this, cx, py + 2, COLORS.cyan, equippedSkin().id).root,
     ]);
-    const sound = this.pauseLink(cx - 106, py + 220, 196, '', () => {
-      this.toggleMute();
-      this.updatePauseSound();
+
+    const main = this.add.container(0, 0);
+    this.pauseStats = statRow(this, cx, py + 218, [{ label: 'WAVE' }, { label: 'REACTOR', heart: true }, { label: 'BEST' }]);
+    // the sector's best rating (Endless shows its best wave as a number instead)
+    this.pauseBest = endless ? [] : [-1, 0, 1].map((i) =>
+      this.add.image(cx + this.pauseStats.columns[2] + i * 27, py + 230, starTextures(this).off).setScale(STAR_SCALE * 0.4));
+    this.pauseResume = primaryButton(this, cx, py + 298, WINDOW_INNER, 'RESUME  \u2192', () => {
+      if (!this.pauseLeaving) this.gs.resumeGame();
     });
-    this.pauseSound = sound.getAt<Phaser.GameObjects.Text>(0);
-    this.pauseChallengeLink = this.pauseLink(cx + 106, py + 220, 196, 'Challenges  \u2192', () => {
-      main.setVisible(false);
-      this.pauseDetails.setVisible(true);
-    });
-    this.pauseEndlessBest = text(this, cx + 106, py + 220, '', 20, COLORS.textDim,
-      { fontStyle: 'normal' }).setOrigin(0.5).setVisible(false);
-    this.pauseResume = new NeonButton(this, cx, py + 296, 408, 62, {
-      label: 'RESUME  \u2192', fontSize: 21, color: COLORS.cyan, fill: COLORS.cyan,
-      panelStyle: { corners: false, glow: false, radius: 12 },
-      onClick: () => { if (!this.pauseLeaving) this.gs.resumeGame(); },
-    });
-    this.pauseResume.label?.setColor(css(COLORS.bg));
-    this.pauseHint = text(this, cx, py + 343, 'Press P to resume', 16, COLORS.textDim,
+    this.pauseHint = text(this, cx, py + PAUSE_H + 26, 'Press P to resume', 16, COLORS.textDim,
       { fontStyle: 'normal' }).setOrigin(0.5);
-    main.add([sound, this.pauseChallengeLink, this.pauseEndlessBest, this.pauseResume, this.pauseHint,
-      this.add.rectangle(cx, py + 370, 408, 1, COLORS.raised),
-      this.pauseLink(cx - 106, py + 402, 196, 'Restart', () => void this.restart()),
-      this.pauseLink(cx + 106, py + 402, 196, 'Main menu', () => this.quitToMenu()),
+    const tiles: Tile[] = [{
+      label: '', icon: TileIcons.sound, onClick: () => {
+        if (this.pauseLeaving) return;
+        this.toggleMute();
+        this.updatePauseSound();
+      },
+    }];
+    if (!endless && challengesFor(this.gs.mapIndex).length > 0) {
+      tiles.push({
+        label: 'Challenges', icon: TileIcons.target, onClick: () => {
+          if (this.pauseLeaving) return;
+          main.setVisible(false);
+          this.pauseDetails.setVisible(true);
+        },
+      });
+    }
+    tiles.push(
+      { label: 'Restart', icon: TileIcons.restart, onClick: () => void this.restart() },
+      { label: 'Menu', icon: TileIcons.home, onClick: () => this.quitToMenu() },
+    );
+    const buttons = tileRow(this, cx, py + PAUSE_H - 60, tiles);
+    this.pauseSound = buttons[0];
+    main.add([
+      text(this, cx, py + CREST_ROOM + 8,
+        `SECTOR ${String(this.gs.mapIndex + 1).padStart(2, '0')}  /  ${this.gs.map.name.toUpperCase()}${endless ? '  /  ENDLESS' : ''}`,
+        16, COLORS.textDim).setOrigin(0.5),
+      text(this, cx, py + CREST_ROOM + 46, 'PAUSED', 38, COLORS.cyan).setOrigin(0.5),
+      this.pauseStats.root, ...this.pauseBest, this.pauseResume, this.pauseHint, ...buttons,
     ]);
 
     this.pauseDetails = this.add.container(0, 0).setVisible(false);
     this.pauseChallengeRows = this.add.container(0, 0);
-    const back = new NeonButton(this, cx, py + 374, 408, 56, {
+    const back = new NeonButton(this, cx, py + PAUSE_H - 54, WINDOW_INNER, 56, {
       label: 'BACK TO PAUSE', fontSize: 19, color: COLORS.cyan,
       panelStyle: { corners: false, glow: false, radius: 12 },
       onClick: () => {
@@ -481,8 +482,8 @@ export class UIScene extends Phaser.Scene {
       },
     });
     this.pauseDetails.add([
-      text(this, cx, py + 56, 'CHALLENGES', 30, COLORS.text).setOrigin(0.5),
-      text(this, cx, py + 98, 'Earn one Workshop star per challenge.', 19, COLORS.textDim,
+      text(this, cx, py + CREST_ROOM + 14, 'CHALLENGES', 28, COLORS.text).setOrigin(0.5),
+      text(this, cx, py + CREST_ROOM + 44, 'Earn one Workshop star per challenge.', 18, COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0.5),
       this.pauseChallengeRows, back,
     ]);
@@ -491,47 +492,30 @@ export class UIScene extends Phaser.Scene {
     this.pauseLayer = c;
   }
 
-  /** Quiet links keep a full-sized touch target. */
-  private pauseLink(x: number, y: number, width: number, label: string, onClick: () => void): Phaser.GameObjects.Container {
-    const link = this.add.container(x, y);
-    const labelText = text(this, 0, 0, label, 22, COLORS.textDim, { fontStyle: '600' }).setOrigin(0.5);
-    const hit = this.add.zone(0, 0, width, 48).setInteractive({ useHandCursor: true });
-    let pressed = false;
-    hit.on('pointerdown', () => { pressed = true; });
-    hit.on('pointerover', () => labelText.setColor(css(COLORS.text)));
-    hit.on('pointerout', () => { pressed = false; labelText.setColor(css(COLORS.textDim)); });
-    hit.on('pointerup', () => {
-      if (!pressed || this.pauseLeaving) return;
-      pressed = false;
-      sfx.play('click');
-      onClick();
-    });
-    link.add([labelText, hit]);
-    return link;
-  }
-
   private updatePauseSound(): void {
-    this.pauseSound.setText(sfx.isMuted() ? 'Sound off' : 'Sound on');
+    const muted = sfx.isMuted();
+    this.pauseSound.setLabel(muted ? 'Sound off' : 'Sound on').setIcon(muted ? TileIcons.mute : TileIcons.sound);
   }
 
   private updatePauseChallenges(): void {
     this.pauseChallengeRows.removeAll(true);
     const list = this.gs.endless ? [] : challengesFor(this.gs.mapIndex);
     const cx = GAME_WIDTH / 2;
-    const py = (GAME_HEIGHT - 448) / 2;
-    const card = bakeShape(this, 'pause_challenge_v2', 408, 80, (g) => {
+    const py = windowTop(PAUSE_H, GAME_HEIGHT / 2);
+    const edge = WINDOW_INNER / 2 - 20;
+    const card = bakeShape(this, 'pause_challenge', WINDOW_INNER, 76, (g) => {
       g.fillStyle(COLORS.raised, 0.28);
-      g.fillRoundedRect(0, 0, 408, 80, 10);
+      g.fillRoundedRect(0, 0, WINDOW_INNER, 76, 10);
     });
     list.forEach((challenge, i) => {
-      const y = py + 178 + i * 96;
+      const y = py + 208 + i * 86;
       const done = storage.hasChallenge(challenge.id);
       this.pauseChallengeRows.add([
         this.add.image(cx, y, card),
-        text(this, cx - 184, y - 15, challenge.text, 20, COLORS.text).setOrigin(0, 0.5),
-        text(this, cx - 184, y + 17, done ? 'Star already earned' : needsWin(challenge) ? 'Requires victory' : 'Progress this run',
+        text(this, cx - edge, y - 15, challenge.text, 20, COLORS.text).setOrigin(0, 0.5),
+        text(this, cx - edge, y + 17, done ? 'Star already earned' : needsWin(challenge) ? 'Requires victory' : 'Progress this run',
           18, COLORS.textDim, { fontStyle: 'normal' }).setOrigin(0, 0.5),
-        text(this, cx + 184, y + 17, done ? '\u2713 Done' : challengeProgress(challenge, this.gs.runStats),
+        text(this, cx + edge, y + 17, done ? '\u2713 Done' : challengeProgress(challenge, this.gs.runStats),
           18, done ? COLORS.green : COLORS.gold).setOrigin(1, 0.5),
       ]);
     });
@@ -540,14 +524,12 @@ export class UIScene extends Phaser.Scene {
   private showPause(show: boolean): void {
     if (show) {
       this.updatePauseSound();
-      this.pauseContext.setText(`SECTOR ${String(this.gs.mapIndex + 1).padStart(2, '0')}  /  ${this.gs.map.name.toUpperCase()}${this.gs.endless ? '  /  ENDLESS' : ''}`)
-        .setFontSize(16);
-      if (this.pauseContext.width > 408) this.pauseContext.setFontSize(14);
-      this.pauseWave.setText(this.gs.endless ? `${this.gs.waves.displayNumber}`
-        : `${this.gs.waves.displayNumber} / ${this.gs.waves.total}`);
-      this.pauseReactor.setText(`${Math.max(0, this.gs.hp)} / ${this.gs.maxHp}`);
-      this.pauseChallengeLink.setVisible(!this.gs.endless && challengesFor(this.gs.mapIndex).length > 0);
-      this.pauseEndlessBest.setVisible(this.gs.endless).setText(`Best wave ${storage.endlessBestFor(this.gs.mapIndex)}`);
+      const { gs } = this;
+      this.pauseStats.set(0, gs.endless ? `${gs.waves.displayNumber}` : `${gs.waves.displayNumber}/${gs.waves.total}`);
+      this.pauseStats.set(1, `${Math.max(0, gs.hp)}/${gs.maxHp}`);
+      if (gs.endless) this.pauseStats.set(2, `${storage.endlessBestFor(gs.mapIndex)}`);
+      const star = starTextures(this);
+      this.pauseBest.forEach((img, i) => img.setTexture(i < storage.starsFor(gs.mapIndex) ? star.on : star.off));
       this.updatePauseChallenges();
       this.pauseContent.setVisible(true);
       this.pauseDetails.setVisible(false);

@@ -5,29 +5,15 @@ import { availableStars } from '../data/perks';
 import { platform } from '../platform';
 import { storage } from '../utils/Storage';
 import { sfx } from '../audio/SoundSystem';
-import { NeonButton, bakeShape, drawPanel, text } from '../ui/widgets';
+import { NeonButton, text } from '../ui/widgets';
+import {
+  CREST_ROOM, STAR_SCALE, TileIcons, WINDOW_INNER, primaryButton, reactorCrest, starTextures, statRow, tileRow, waveTrack,
+  windowPanel, windowTop, type Tile,
+} from '../ui/StatusWindow';
 import { AD_ICON_RES, adIcon } from '../ui/AdIcon';
-import type { SkinDef } from '../data/skins';
-import { addReactorPreview } from '../rendering/ReactorRenderer';
-import { bakeTexture, glow, noGlow, type Ctx } from '../rendering/CanvasKit';
+import { equippedSkin, type SkinDef } from '../data/skins';
 import { centerCamera, viewBounds } from '../utils/View';
 import type { GameScene, ResultData } from './GameScene';
-
-/** Textures are baked at this resolution and shown at 1/RES for crisp edges. */
-const RES = 2;
-
-function starPath(ctx: Ctx, cx: number, cy: number, r: number, inner = 0.46): void {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 === 0 ? r : r * inner;
-    const x = cx + Math.cos(a) * rr;
-    const y = cy + Math.sin(a) * rr;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-}
 
 /** Glitch state for the REACTOR LOST title. */
 interface LostFx {
@@ -54,136 +40,138 @@ export class ResultScene extends Phaser.Scene {
     this.lost = null;
     centerCamera(this);
     const { victory, endless } = data;
-    const accent = victory || endless?.newBest ? COLORS.cyan : COLORS.red;
     const cx = GAME_WIDTH / 2;
-    // Vertical rhythm: about 24 px between groups and 10-13 px inside a group.
-    const panelH = data.canRevive ? 500 : 484;
-    const py = (GAME_HEIGHT - panelH) / 2;
     const celebrate = victory || !!endless?.newBest;
+    const title = celebrate ? COLORS.cyan : COLORS.red;
+    const frame = celebrate ? COLORS.gold : COLORS.red;
     const hasNext = victory && data.mapIndex < MAPS.length - 1;
     const campaignDone = victory && !hasNext;
     const offerEndless = victory && storage.endlessUnlocked;
     const showWorkshop = storage.earnedStars > 0;
     const spare = availableStars();
     const map = MAPS[data.mapIndex];
+    const caption = this.caption(data, hasNext);
+
+    // Each part's height, so the panel fits what this run has to show.
+    const headH = CREST_ROOM + 80;
+    const ratingH = victory ? 74 : endless ? 0 : 22;
+    const captionH = caption ? 28 : 0;
+    const skinH = data.newSkin ? 58 : 0;
+    const actionH = data.canRevive ? 103 : 75;
+    const panelH = headH + ratingH + captionH + skinH + 74 + actionH + 108;
+    const py = windowTop(panelH, GAME_HEIGHT / 2);
 
     const dim = this.add.rectangle(-2000, -2000, GAME_WIDTH + 4000, GAME_HEIGHT + 4000, 0x03050a, 0)
       .setOrigin(0).setInteractive();
-    this.tweens.add({ targets: dim, fillAlpha: 0.82, duration: 400 });
+    this.tweens.add({ targets: dim, fillAlpha: 0.68, duration: 400 });
     if (celebrate) this.confetti();
 
-    const root = this.resultPanel(py, panelH, accent);
-    const context = text(this, cx, py + 30,
-      `SECTOR ${String(data.mapIndex + 1).padStart(2, '0')}  /  ${map.name.toUpperCase()}${endless ? '  /  ENDLESS' : ''}`,
-      16, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5);
-    if (context.width > 464) context.setFontSize(14);
-    root.add(context);
-    const title = text(this, cx, py + 72,
-      endless ? (endless.newBest ? 'NEW BEST!' : 'RUN OVER')
-        : campaignDone ? 'CAMPAIGN COMPLETE' : victory ? 'SECTOR SECURED' : 'REACTOR LOST',
-      campaignDone ? 32 : 38, accent).setOrigin(0.5);
-    root.add(title);
-    if (celebrate) {
-      title.setScale(1.15).setAlpha(0);
-      this.tweens.add({ targets: title, scale: 1, alpha: 1, delay: 120, duration: 420, ease: 'Back.easeOut' });
-    }
-
-    if (victory) {
-      this.ratingStars(root, cx, py + 148, data.stars);
-      if (data.stars === 3) root.add(this.perfectStamp(cx, py + 196, 1100));
-      else root.add(text(this, cx, py + 196, `${data.stars} / 3 STARS`, 18, COLORS.gold,
-        { letterSpacing: 2 }).setOrigin(0.5));
-    } else {
-      root.add(text(this, cx, py + 112, 'WAVE REACHED', 16, COLORS.textDim,
-        { letterSpacing: 2 }).setOrigin(0.5));
-      root.add(text(this, cx, py + 154, String(endless?.reached ?? data.wave).padStart(2, '0'),
-        64, COLORS.text).setOrigin(0.5));
-      root.add(text(this, cx, py + 198,
-        endless ? `PERSONAL BEST  /  ${endless.best}` : `OF ${data.totalWaves} WAVES`,
-        16, COLORS.textDim, { letterSpacing: 2 }).setOrigin(0.5));
-    }
-
-    const newChallenges = data.challenges.filter((c) => c.isNew).length;
-    const reward = endless ? endless.newStars : newChallenges;
-    const caption = reward > 0
-      ? `+${reward} \u2605 ${endless ? 'milestone' : 'challenge'} reward${reward === 1 ? '' : 's'}`
-      : endless ? 'Push further on your next run.'
-        : campaignDone ? 'All sectors secured. Keep the streak going.'
-          : victory ? `Sector ${data.mapIndex + 2} unlocked` : 'Rebuild. Come back stronger.';
-    root.add(text(this, cx, py + 227, caption, 20, reward > 0 ? COLORS.gold : COLORS.textDim,
-      { fontStyle: 'normal' }).setOrigin(0.5));
-
-    // Only the two most useful numbers stay in the summary.
-    const statsKey = bakeShape(this, 'result_summary_stats', 464, 72, (g) => {
-      g.fillStyle(COLORS.raised, 0.28);
-      g.fillRoundedRect(0, 0, 464, 72, 10);
-      g.lineStyle(1, COLORS.textDim, 0.18);
-      g.lineBetween(232, 16, 232, 56);
+    const root = this.add.container(0, 0, [windowPanel(this, cx, py, panelH, frame)]);
+    const crest = reactorCrest(this, cx, py + 2, frame, data.newSkin?.id ?? equippedSkin().id, !celebrate);
+    root.add(crest.root);
+    this.tweens.add({
+      targets: crest.light, alpha: celebrate ? 0.75 : 0.12, duration: celebrate ? 900 : 420,
+      yoyo: true, repeat: -1, ease: celebrate ? 'Sine.easeInOut' : 'Bounce.easeInOut',
     });
-    root.add(this.add.image(cx, py + 294, statsKey));
-    const kills = text(this, cx - 116, py + 283, `${data.kills}`, 25, COLORS.text).setOrigin(0.5);
-    root.add(kills);
-    root.add(text(this, cx + 116, py + 283,
-      victory ? `${data.hp} / ${data.maxHp}` : this.runTime(data.time), 25, COLORS.text).setOrigin(0.5));
-    root.add(text(this, cx - 116, py + 312, 'MACHINES DESTROYED', 15, COLORS.textDim,
-      { letterSpacing: 1 }).setOrigin(0.5));
-    root.add(text(this, cx + 116, py + 312, victory ? 'REACTOR HP' : 'TIME SURVIVED',
-      15, COLORS.textDim, { letterSpacing: 1 }).setOrigin(0.5));
+    const context = text(this, cx, py + CREST_ROOM + 8,
+      `SECTOR ${String(data.mapIndex + 1).padStart(2, '0')}  /  ${map.name.toUpperCase()}${endless ? '  /  ENDLESS' : ''}`,
+      16, COLORS.textDim).setOrigin(0.5);
+    root.add(context);
+    const titleText = text(this, cx, py + CREST_ROOM + 46,
+      endless ? (endless.newBest ? 'NEW BEST!' : 'RUN OVER')
+        : campaignDone ? 'CAMPAIGN COMPLETE' : victory ? 'SECTOR SECURED' : 'REACTOR LOST', 38, title).setOrigin(0.5);
+    root.add(titleText);
+    if (celebrate) {
+      titleText.setScale(1.15).setAlpha(0);
+      this.tweens.add({ targets: titleText, scale: 1, alpha: 1, delay: 120, duration: 420, ease: 'Back.easeOut' });
+    }
+
+    let y = py + headH;
+    if (victory) this.ratingStars(root, cx, y + 34, data.stars);
+    else if (!endless) root.add(waveTrack(this, cx, y + 6, data.wave, data.totalWaves));
+    y += ratingH;
+    if (caption) {
+      const line = text(this, cx, y + 10, caption.text, 19, caption.color).setOrigin(0.5);
+      root.add(line);
+      if (victory && data.stars === 3) this.stamp(line, 1100);
+    }
+    y += captionH;
+    if (data.newSkin) this.skinLines(root, cx, y + 14, data.newSkin);
+    y += skinH;
+
+    const wave = endless ? `${endless.reached}` : `${data.wave}/${data.totalWaves}`;
+    const kills = { label: 'KILLS', value: `${data.kills}` };
+    const time = { label: 'TIME', value: this.runTime(data.time) };
+    const stats = statRow(this, cx, y + 38, victory
+      ? [{ label: 'REACTOR', value: `${data.hp}/${data.maxHp}`, heart: true }, kills, time]
+      : [{ label: 'WAVE', value: wave }, endless ? { label: 'BEST', value: `${endless.best}` } : kills, endless ? kills : time]);
+    root.add(stats.root);
     if (celebrate && data.kills > 0) {
-      kills.setText('0');
+      const column = endless ? 2 : 1;
+      stats.set(column, '0');
       this.tweens.addCounter({
         from: 0, to: data.kills, delay: 380, duration: 900, ease: 'Cubic.easeOut',
-        onUpdate: (tw) => kills.setText(`${Math.round(tw.getValue() ?? 0)}`),
+        onUpdate: (tw) => stats.set(column, `${Math.round(tw.getValue() ?? 0)}`),
       });
     }
+    y += 74;
 
-    const actionY = py + 385;
+    const actionY = y + 44;
+    const half = (WINDOW_INNER - 16) / 2;
+    const left = cx - half / 2 - 8;
+    const right = cx + half / 2 + 8;
     if (data.canRevive) {
       platform.rewardedOffered();
       // Keep the opt-in ad explicit, non-green, and the same size as Retry.
-      root.add(this.primaryAction(cx - 122, actionY, 220, 'RETRY', () => void this.playAgain()));
-      const revive = new NeonButton(this, cx + 122, actionY, 220, 62, {
+      root.add(primaryButton(this, left, actionY, half, 'RETRY', () => void this.playAgain()));
+      const revive = new NeonButton(this, right, actionY, half, 62, {
         label: 'REVIVE +10 HP', fontSize: 18, color: COLORS.gold,
         panelStyle: { corners: false, glow: false, radius: 12 },
         onClick: () => void this.revive(revive),
       });
       // Poki rule: the rewarded button shows a video icon (drawn to match the neon style)
       revive.label?.setX(16);
-      revive.add(this.add.image(-76, 0, adIcon(this)).setScale(1 / AD_ICON_RES));
+      revive.add(this.add.image(34 - half / 2, 0, adIcon(this)).setScale(1 / AD_ICON_RES));
       root.add(revive);
-      root.add(text(this, cx + 122, actionY + 49, 'Watch an ad', 17, COLORS.textDim,
+      root.add(text(this, right, actionY + 46, 'Watch an ad', 17, COLORS.textDim,
         { fontStyle: 'normal' }).setOrigin(0.5));
     } else if (hasNext && offerEndless) {
       // v1.2.3 fit test: this button started most Endless runs (the longest sessions), so it stays on the main screen
-      root.add(this.primaryAction(cx - 122, actionY, 220, 'NEXT SECTOR  →', () => void this.nextSector(data.mapIndex + 1)));
-      root.add(new NeonButton(this, cx + 122, actionY, 220, 62, {
-        label: 'TRY ENDLESS  ∞', fontSize: 19, color: COLORS.purple,
+      root.add(primaryButton(this, left, actionY, half, 'NEXT SECTOR  \u2192', () => void this.nextSector(data.mapIndex + 1)));
+      root.add(new NeonButton(this, right, actionY, half, 62, {
+        label: 'TRY ENDLESS  \u221e', fontSize: 19, color: COLORS.purple,
         panelStyle: { corners: false, glow: false, radius: 12 },
         onClick: () => void this.tryEndless(data.mapIndex),
       }));
     } else {
-      root.add(this.primaryAction(cx, actionY, 464,
+      root.add(primaryButton(this, cx, actionY, WINDOW_INNER,
         hasNext ? 'NEXT SECTOR  \u2192' : campaignDone && offerEndless ? 'PLAY ENDLESS  \u221e' : victory ? 'PLAY AGAIN' : 'RETRY',
         () => hasNext ? void this.nextSector(data.mapIndex + 1)
           : campaignDone && offerEndless ? void this.tryEndless(data.mapIndex) : void this.playAgain()));
     }
 
-    const details = this.createDetails(data, offerEndless, () => {
+    const details = this.createDetails(data, frame, offerEndless, () => {
       if (this.busy) return;
       details.setVisible(false);
       root.setVisible(true);
     });
-    const footerY = py + panelH - 34;
-    root.add(this.quietAction(cx - (showWorkshop ? 172 : 100), footerY, 96, 'Menu', () => this.toMenu()));
-    root.add(this.quietAction(cx + (showWorkshop ? -12 : 100), footerY, 150, 'Run details', () => {
-      if (this.busy) return;
-      root.setVisible(false);
-      details.setVisible(true);
-    }));
+    const tiles: Tile[] = [
+      { label: 'Menu', icon: TileIcons.home, onClick: () => this.toMenu() },
+      {
+        label: 'Details', icon: TileIcons.list, onClick: () => {
+          if (this.busy) return;
+          root.setVisible(false);
+          details.setVisible(true);
+        },
+      },
+    ];
     if (showWorkshop) {
-      root.add(this.quietAction(cx + 158, footerY, 164, spare > 0 ? `Workshop \u00b7 \u2605 ${spare}` : 'Workshop',
-        () => this.toWorkshop(data.mapIndex, !!endless), spare > 0 ? COLORS.gold : COLORS.textDim));
+      tiles.push({
+        label: spare > 0 ? `Workshop \u2605${spare}` : 'Workshop', icon: TileIcons.workshop,
+        onClick: () => this.toWorkshop(data.mapIndex, !!endless), color: spare > 0 ? COLORS.gold : undefined,
+      });
     }
+    root.add(tileRow(this, cx, py + panelH - 60, tiles));
 
     const onKey = (ev: KeyboardEvent) => {
       if (ev.code === 'Escape' && details.visible && !this.busy) {
@@ -193,10 +181,21 @@ export class ResultScene extends Phaser.Scene {
     };
     this.input.keyboard?.on('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', onKey));
-    if (data.newSkin) this.skinBanner(root, cx, py + panelH + 56, data.newSkin);
     root.setAlpha(0).setY(20);
     this.tweens.add({ targets: root, alpha: 1, y: 0, duration: 380, ease: 'Cubic.easeOut' });
-    if (!victory && !endless) this.glitchTitle(root, title);
+    if (!victory && !endless) this.glitchTitle(root, titleText);
+  }
+
+  /** One line under the rating: what this run earned or opened. */
+  private caption(data: ResultData, hasNext: boolean): { text: string; color: number } | null {
+    const { endless, victory } = data;
+    const reward = endless ? endless.newStars : data.challenges.filter((c) => c.isNew).length;
+    const parts: string[] = [];
+    if (victory && data.stars === 3) parts.push('PERFECT DEFENSE');
+    if (reward > 0) parts.push(`+${reward} \u2605 ${endless ? 'milestone' : 'challenge'} reward${reward === 1 ? '' : 's'}`);
+    else if (hasNext) parts.push(`Sector ${data.mapIndex + 2} unlocked`);
+    if (parts.length === 0) return null;
+    return { text: parts.join('  \u00b7  '), color: reward > 0 || data.stars === 3 && victory ? COLORS.gold : COLORS.textDim };
   }
 
   /* REACTOR LOST: a glitching title -------------------------------------- */
@@ -237,98 +236,23 @@ export class ResultScene extends Phaser.Scene {
     fx.title.setAlpha(glitching && Math.random() < 0.25 ? 0.4 : 1);
   }
 
-  private resultPanel(y: number, height: number, accent: number): Phaser.GameObjects.Container {
-    const key = bakeShape(this, `result_panel|${height}|${accent}`, 552, height + 16, (g) => {
-      drawPanel(g, 8, 8, 536, height, {
-        color: COLORS.raised, fill: COLORS.panel, fillAlpha: 1, radius: 20, corners: false, glow: false, sheen: false,
-      });
-      g.fillStyle(accent, 0.9);
-      g.fillRoundedRect(240, 8, 72, 3, 1.5);
-    });
-    const root = this.add.container(0, 0);
-    root.add(this.add.image(GAME_WIDTH / 2, y + height / 2, key));
-    return root;
-  }
-
-  /** Neon rating stars: glowing gold with a bevelled face, or a dim neon slot. */
-  private starTextures(): { on: string; off: string } {
-    const size = 92;
-    const c = size / 2;
-    const r = 33;
-    if (!this.textures.exists('result_star_neon_on')) {
-      bakeTexture(this, 'result_star_neon_on', size * RES, size * RES, (ctx) => {
-        ctx.scale(RES, RES);
-        ctx.lineJoin = 'round';
-        glow(ctx, COLORS.gold, 14);
-        const fill = ctx.createLinearGradient(c - r, c - r, c + r * 0.6, c + r);
-        fill.addColorStop(0, '#fff3b0');
-        fill.addColorStop(0.45, css(COLORS.gold));
-        fill.addColorStop(1, '#e08a1e');
-        starPath(ctx, c, c + 2, r);
-        ctx.fillStyle = fill;
-        ctx.fill();
-        noGlow(ctx);
-        ctx.strokeStyle = '#7a4a10';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        // bevelled inner face
-        starPath(ctx, c, c + 2, r * 0.55);
-        ctx.fillStyle = 'rgba(255, 250, 220, 0.42)';
-        ctx.fill();
-        // sparkle on the top point
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(c - 5, c - r * 0.42, 3.2, 6, -0.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-    if (!this.textures.exists('result_star_neon_off')) {
-      bakeTexture(this, 'result_star_neon_off', size * RES, size * RES, (ctx) => {
-        ctx.scale(RES, RES);
-        ctx.lineJoin = 'round';
-        starPath(ctx, c, c + 2, r);
-        ctx.fillStyle = '#0d1424';
-        ctx.fill();
-        glow(ctx, COLORS.cyan, 5);
-        ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        noGlow(ctx);
-        starPath(ctx, c, c + 2, r * 0.55);
-        ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      });
-    }
-    return { on: 'result_star_neon_on', off: 'result_star_neon_off' };
-  }
-
   private ratingStars(root: Phaser.GameObjects.Container, cx: number, y: number, earned: number): void {
-    const { off: starOff, on: starOn } = this.starTextures();
+    const { off: starOff, on: starOn } = starTextures(this);
     for (let i = 0; i < 3; i++) {
       const sx = cx + (i - 1) * 82;
       const sy = y + (i === 1 ? -8 : 0);
-      root.add(this.add.image(sx, sy, starOff).setScale(1 / RES));
+      root.add(this.add.image(sx, sy, starOff).setScale(STAR_SCALE));
       if (i >= earned) continue;
       const star = this.add.image(sx, sy, starOn).setScale(0);
       root.add(star);
       this.tweens.add({
-        targets: star, scale: 1 / RES, delay: 300 + i * 260, duration: 380, ease: 'Back.easeOut',
+        targets: star, scale: STAR_SCALE, delay: 300 + i * 260, duration: 380, ease: 'Back.easeOut',
         onStart: () => {
           sfx.play(i === 0 ? 'star1' : i === 1 ? 'star2' : 'star3');
           if (root.visible) this.sparkle(sx, sy);
         },
       });
     }
-  }
-
-  private primaryAction(x: number, y: number, width: number, label: string, onClick: () => void): NeonButton {
-    const btn = new NeonButton(this, x, y, width, 62, {
-      label, fontSize: 21, color: COLORS.cyan, fill: COLORS.cyan,
-      panelStyle: { corners: false, glow: false, radius: 12 }, onClick,
-    });
-    btn.label?.setColor(css(COLORS.bg));
-    return btn;
   }
 
   /** Full touch targets without another glowing button frame. */
@@ -355,10 +279,10 @@ export class ResultScene extends Phaser.Scene {
     return `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
   }
 
-  private createDetails(data: ResultData, offerEndless: boolean, onBack: () => void): Phaser.GameObjects.Container {
+  private createDetails(data: ResultData, accent: number, offerEndless: boolean, onBack: () => void): Phaser.GameObjects.Container {
     const cx = GAME_WIDTH / 2;
     const py = (GAME_HEIGHT - 560) / 2;
-    const root = this.resultPanel(py, 560, COLORS.textDim).setVisible(false);
+    const root = this.add.container(0, 0, [windowPanel(this, cx, py, 560, accent)]).setVisible(false);
     root.add(text(this, cx - 232, py + 43, 'RUN DETAILS', 28, COLORS.text).setOrigin(0, 0.5));
     root.add(this.quietAction(cx + 190, py + 43, 84, 'Back', onBack));
     root.add(text(this, cx - 232, py + 78,
@@ -403,7 +327,7 @@ export class ResultScene extends Phaser.Scene {
         panelStyle: { corners: false, glow: false, radius: 12 }, onClick: () => void this.tryEndless(data.mapIndex),
       }));
     } else {
-      root.add(this.primaryAction(cx, py + 489, 464, 'BACK TO RESULT', onBack));
+      root.add(primaryButton(this, cx, py + 489, 464, 'BACK TO RESULT', onBack));
     }
     return root;
   }
@@ -442,34 +366,23 @@ export class ResultScene extends Phaser.Scene {
     this.time.delayedCall(700, () => burst.destroy());
   }
 
-  /** A limited reactor skin was earned: a card of its own under the panel. */
-  private skinBanner(root: Phaser.GameObjects.Container, x: number, y: number, skin: SkinDef): void {
-    const w = 536;
-    const h = 80;
-    const key = bakeShape(this, 'result_skin_banner', w + 16, h + 16, (g) =>
-      drawPanel(g, 8, 8, w, h, { color: COLORS.ice, fillAlpha: 1, radius: 14, corners: false, sheen: false }));
-    const banner = this.add.container(x, y, [
-      this.add.image(0, 0, key),
-      addReactorPreview(this, -w / 2 + 62, 2, skin.id, 0.72),
-      text(this, -w / 2 + 128, -15, `${skin.name.toUpperCase()} REACTOR UNLOCKED`, 21, COLORS.ice).setOrigin(0, 0.5),
-      text(this, -w / 2 + 128, 15, `Limited: ${skin.tag}. Now on your reactor.`, 18, COLORS.text, { fontStyle: 'normal' }).setOrigin(0, 0.5),
-    ]).setScale(0.8).setAlpha(0);
-    root.add(banner);
-    this.tweens.add({
-      targets: banner, scale: 1, alpha: 1, delay: 1350, duration: 380, ease: 'Back.easeOut',
-      onStart: () => sfx.play('stamp'),
-    });
+  /** A limited reactor skin was earned: it is already in the frame above, so two lines name it. */
+  private skinLines(root: Phaser.GameObjects.Container, x: number, y: number, skin: SkinDef): void {
+    const name = text(this, x, y, `${skin.name.toUpperCase()} REACTOR UNLOCKED`, 21, COLORS.ice).setOrigin(0.5);
+    const note = text(this, x, y + 26, `Limited: ${skin.tag}. Now on your reactor.`, 17, COLORS.text,
+      { fontStyle: 'normal' }).setOrigin(0.5).setAlpha(0);
+    root.add([name, note]);
+    this.stamp(name, 1350);
+    this.tweens.add({ targets: note, alpha: 1, delay: 1500, duration: 240 });
   }
 
-  /** Keep the perfect-rating flourish inside the star group. */
-  private perfectStamp(x: number, y: number, delay: number): Phaser.GameObjects.Text {
-    const stamp = text(this, x, y, 'PERFECT DEFENSE', 16, COLORS.gold, { letterSpacing: 2 })
-      .setOrigin(0.5).setScale(1.15).setAlpha(0);
+  /** A line of text that lands with a stamp. */
+  private stamp(line: Phaser.GameObjects.Text, delay: number): void {
+    line.setScale(1.15).setAlpha(0);
     this.tweens.add({
-      targets: stamp, scale: 1, alpha: 1, delay, duration: 240, ease: 'Back.easeOut',
+      targets: line, scale: 1, alpha: 1, delay, duration: 240, ease: 'Back.easeOut',
       onStart: () => sfx.play('stamp'),
     });
-    return stamp;
   }
 
   private get gameScene(): GameScene {

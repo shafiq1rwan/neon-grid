@@ -40,7 +40,7 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 - The battlefield is 1280×720 in world coordinates. Phaser `Scale.EXPAND` grows the view to fill wider or taller screens, and every camera is centred on the battlefield (`utils/View.ts`). Pin edge UI with `viewBounds()`, never with `0` or `GAME_WIDTH`. The background is baked with `VIEW_PAD` of extra scenery.
 - Scene instances are reused: reset every field in `create()`, and remove external listeners on `SHUTDOWN`.
 - Don't call the field `game` inside a Scene subclass; it shadows `Phaser.Scene.game`. UIScene uses `gs`.
-- Container hit areas are centred. For children laid out from the top-left, add a centred `Zone` as the hit target (see `pauseLink` in UIScene).
+- Container hit areas are centred. For children laid out from the top-left, add a centred `Zone` as the hit target (see `quietAction` in ResultScene).
 - Keep the flow players know: tap a platform, the towers slide up, one tap builds; tap a tower for its controls. Looks may change, the steps shouldn't (owner's request).
 - The battle camera lifts while the tower panel is open (`GameScene.liftFor`); the UI camera doesn't. UI that points at the map goes through `GameScene.toScreen()` every frame. The panel (`ui/TowerBar.ts`) is painted into one texture and repainted only on change: don't add live Text or Images to it.
 - Hot loops must not allocate. Use squared distances, pooled objects and the shared `Effects.gfx` for lines.
@@ -54,6 +54,7 @@ See `docs/STATUS.md` for version, Poki progress (playtests), backlog and the rel
 - Campaign content is data: sectors in `MAPS` (paths/lanes, platforms, `towers` allowed, `difficulty`, `startCredits`, waves). Re-run a balance check after changing it (docs/BALANCING.md).
 - The tutorial is hints only and must never block or pause play (playtest finding). The START beacon must always work. Exception (CrazyGames request): during the tutorial, wave 1 waits for START (`waves.hold`) instead of counting down. First-time players (`plays === 0`) skip the menu and boot straight into Sector 1.
 - Hacking (`systems/HackSystem.ts`, tuning in `HACK` in config.ts) is the signature mechanic. The lock runs on REAL time; the world runs at `speed × hack.warp`. Hacked machines must be skipped by every targeting query (`Targeting` already does this) and must never damage the reactor.
+- The pause, win and lose windows are built from `ui/StatusWindow.ts` (panel, reactor frame, stats, icon buttons). Change it there so all three keep matching.
 - UI copy: write "tap" and pass it through `tapText()` (`utils/InputWords.ts`), which says "click" on desktop. Never show Esc as a control (it also leaves fullscreen); show P. Both are CrazyGames requests.
 - Keyboard: never `preventDefault` keys at window level, or Phaser ignores them. Use `input.keyboard.capture` in the game config.
 - `keepScaleInSync` in `main.ts` works around a Phaser 3.90 resize-on-rotation bug; keep it. Also keep `scale.max` (4096) and its minimum-size guard: without them a sliver-sized host frame crashes WebGL ("Framebuffer status: Incomplete Attachment").
