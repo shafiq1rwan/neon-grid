@@ -23,7 +23,7 @@ Scene order is set in `main.ts` and controls draw order (UIScene draws over Game
 | `UIScene` | HUD, build drawer, upgrade panel, tutorial, wave banners, pause overlay. Reads the game state every frame and listens to `GameEvents`. |
 | `ResultScene` | Victory or defeat summary, stars, challenge results, Revive (rewarded ad), Retry, Menu and Workshop. |
 | *(Endless mode)* | Not a scene: `GameScene` runs with `{ mapIndex, endless: true }`. `WaveSystem` takes an optional generator (`data/endless.ts`) and then has no last wave (`total` is Infinity, `endless` is true). The mode is kept in the registry so a plain restart stays in Endless. |
-| `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`). Opened from the menu or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. REACTOR SKINS opens the skin picker (`data/skins.ts`). |
+| `WorkshopScene` | Permanent upgrades bought with stars (`data/perks.ts`), shown as sockets around the player's reactor; the chosen one opens in the panel below. The last socket picks the reactor skin and only shows once there is a choice. Opened from the menu, sector select or a result screen; from a result it offers RETRY SECTOR N (with the usual commercial break). No ads in the Workshop itself. Its art (floor, pictures, sockets, cables) is in `rendering/WorkshopRenderer.ts`, baked on the first visit. |
 
 **Scene instances are reused.** `GameScene.create()` resets every field, and each scene removes its listeners on `SHUTDOWN`. Restart with `gameScene.scene.restart()`; it relaunches UIScene itself.
 
@@ -72,6 +72,7 @@ src/game/systems/
 src/game/rendering/
   CanvasKit.ts              Canvas2D helpers: prism extrusion, neon lines, cores, gradients
   Atlas.ts                  packs all battle art into one texture after baking, and the bitmap fonts
+  WorkshopRenderer.ts       the Workshop's floor, upgrade pictures, sockets and cables
   TowerRenderer.ts          mount / gun / icon textures per type × level, from MachineKit parts
   MachineKit.ts             shared enemy parts (armor, tracks, fans, guns, cores) and `bakeMachine`, which adds the neon outline
   EnemyRenderer.ts          enemy, shield bubble, spawner hatch textures

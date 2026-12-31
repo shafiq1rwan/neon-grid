@@ -35,7 +35,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] The campaign line under PLAY shows stars and sectors cleared after a win.
 
 ### Winter look (1 Dec – 15 Feb, or `?season=winter` in dev)
-- [ ] The menu title has snow on its letters, and snow falls on the menu, sector select, Workshop and battlefield.
+- [ ] The menu title has snow on its letters, and snow falls on the menu, sector select and battlefield (not in the Workshop, which is indoors).
 - [ ] No snow lies on the asphalt of any lane, including Sector 4's junctions and Sector 2's merge.
 - [ ] Falling snow stops while paused and slows during a hack lock.
 - [ ] `?season=none` shows no snow, frost or steam anywhere.
@@ -130,14 +130,14 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Never shows once Sector 1 has been cleared.
 
 ### Reactor skins
-- [ ] In winter 2026/27, Frostline on sector select shows the ice reactor and "Limited skin: win by 15 Feb", and the Workshop shows REACTOR SKINS with Frostbitten locked.
+- [ ] In winter 2026/27, Frostline on sector select shows the ice reactor and "Limited skin: win by 15 Feb", and the Workshop has a Reactor Skin socket: tapping Frostbitten shows it on the big reactor, with how to earn it and a button to Sector 5. Tapping another upgrade puts the skin in use back.
 - [ ] Clearing Sector 5 shows the FROSTBITTEN banner once, and the next run has the ice reactor. Defeats, Endless and other sectors give nothing.
 - [ ] The picker switches skins, and the choice survives a reload.
-- [ ] With the device date on 16 February 2027 or later: no tag, no reward, and no REACTOR SKINS button for players who don't own it. Owners keep it.
+- [ ] With the device date on 16 February 2027 or later: no tag, no reward, and no Reactor Skin socket in the Workshop for players who don't own it. Owners keep it.
 
 ### Workshop and challenges
 - [ ] Fresh save: no WORKSHOP button on the menu. After earning a star (sector rating or challenge), the menu and result screens show WORKSHOP with the stars to spend.
-- [ ] Workshop: buying a level spends the right stars, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.
+- [ ] Workshop: opens on an upgrade you can afford. Buying a level spends the right stars, lights the cable, shows the new effect and level pips, and greys out when unaffordable or maxed. RESET needs two taps and refunds everything.
 - [ ] Perks apply on the next run: starting credits, wave bonus toast amounts, sell refund (upgrade panel and actual credits), starting hack charges, reactor HP (HUD and result "x / max").
 - [ ] Stars still rate HP lost (3 stars = lost at most 2 HP), so Reactor Plating adds a cushion without changing thresholds.
 - [ ] Pause has one prominent Resume action. Challenges opens the sector's two goals with current progress, a Requires victory label where needed, and Done for previously earned stars. Back returns to pause; P / Esc resumes from either view.

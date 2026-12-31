@@ -108,7 +108,8 @@ export class SectorScene extends Phaser.Scene {
     super(SCENES.sectors);
   }
 
-  create(data?: { openEndless?: boolean }): void {
+  /** `sector` opens the campaign on that sector instead of the next unfinished one. */
+  create(data?: { openEndless?: boolean; sector?: number }): void {
     this.starting = false;
     this.tiles = [];
     this.switchTile = null;
@@ -129,6 +130,7 @@ export class SectorScene extends Phaser.Scene {
     this.createTopBar();
     // the menu's ENDLESS button opens the Endless side straight away
     this.setMode(data?.openEndless && storage.endlessUnlocked ? 'endless' : 'campaign');
+    if (data?.sector !== undefined) this.select(data.sector);
 
     const onKey = (ev: KeyboardEvent) => {
       if (ev.code === 'Escape' && this.mode === 'endless') this.setMode('campaign');

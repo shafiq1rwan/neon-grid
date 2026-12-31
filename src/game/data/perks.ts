@@ -14,30 +14,39 @@ export interface PerkDef {
   color: number;
   /** Star cost of each level, in order. */
   costs: number[];
-  /** What the perk does at a given level (1-based). */
-  describe(level: number): string;
+  /** One line on what it is good for. */
+  about: string;
+  /** What `value` counts. */
+  unit: string;
+  /** The effect at a level; 0 is without the upgrade. */
+  value(level: number): string;
 }
 
 export const PERKS: PerkDef[] = [
   {
     id: 'budget', name: 'Bigger Budget', color: COLORS.gold, costs: [1, 2, 3],
-    describe: (l) => `+${l * 25} starting credits`,
+    about: 'Start every run with more credits.', unit: 'starting credits',
+    value: (l) => `+${l * 25}`,
   },
   {
     id: 'bounty', name: 'Wave Bounty', color: COLORS.green, costs: [1, 2],
-    describe: (l) => `+${l * 25}% wave clear bonus`,
+    about: 'Every cleared wave pays more.', unit: 'wave clear bonus',
+    value: (l) => `+${l * 25}%`,
   },
   {
     id: 'salvage', name: 'Salvage Crew', color: COLORS.orange, costs: [1, 2],
-    describe: (l) => `Selling refunds ${Math.round((ECONOMY.sellRefund + l * 0.1) * 100)}%`,
+    about: 'Get more back when you sell a tower.', unit: 'refund when selling',
+    value: (l) => `${Math.round((ECONOMY.sellRefund + l * 0.1) * 100)}%`,
   },
   {
     id: 'spare', name: 'Spare Charge', color: COLORS.cyan, costs: [2],
-    describe: () => `Start with ${HACK.startCharges + 1} hack charges`,
+    about: 'Start every run ready to hack.', unit: 'hack charges at start',
+    value: (l) => `${HACK.startCharges + l}`,
   },
   {
     id: 'plating', name: 'Reactor Plating', color: COLORS.pink, costs: [2, 3],
-    describe: (l) => `+${l * 2} reactor HP`,
+    about: 'The reactor survives more hits.', unit: 'reactor HP',
+    value: (l) => `+${l * 2}`,
   },
 ];
 

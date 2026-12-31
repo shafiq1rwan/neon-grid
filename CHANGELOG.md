@@ -10,6 +10,7 @@
 - **Boss health bar** at the top of the screen for the Rail Walker and the Titan, with gold notches where the next armor plate breaks.
 
 ### Changed
+- **New Workshop screen:** your reactor stands in the middle of a metal workshop, with every upgrade plugged into it by a cable that lights up once you own it. Each upgrade has its own picture. Reactor skins no longer open in a popup: tap one and the big reactor changes at once.
 - **Much lighter crowded fights on phones:** a road with 90 machines took about 280 draw calls per frame on a phone and now takes about 48, and enemies hardly add any. All battle art shares one texture, changing numbers ("+5", combos, credits) no longer re-upload text pictures, and sparks thin out if a device still falls behind.
 - **All towers redrawn** to match the new enemies and mounted exactly on the middle of their platform (they used to stand on a second, lower base). Armor in the tower's color grows with each level. Tesla, Cryo and Flame stand tall, so they are easy to tell from the gun turrets.
 - **New shot effects and tower sounds:** muzzle flashes point where the gun aims, the Cannon fires a steel shell with a tracer, Cryo sends out a wave of ice splinters, and most tower sounds have more weight.

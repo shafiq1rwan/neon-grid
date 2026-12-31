@@ -90,7 +90,7 @@ Already built, on the branch `release/1.2.6` (with the Chromebook speed-up, with
 - It rewards towers placed late along the road and gives Missile splash and Laser pierce a new job.
 - Hacking skips it like every machine (`Targeting` already does). A hacked Plow Crawler must never damage the reactor.
 
-**Frostbitten reactor skin (limited, the first collectible)**: ✅ built 2026-12-30 (`data/skins.ts`, `rendering/ReactorRenderer.ts`, REACTOR SKINS in the Workshop)
+**Frostbitten reactor skin (limited, the first collectible)**: ✅ built 2026-12-30 (`data/skins.ts`, `rendering/ReactorRenderer.ts`, the Reactor Skin socket in the Workshop)
 
 - Earned by clearing Frostline while the winter season is active. Once the season ends (about 15 Feb), it can't be earned any more, and the item shows "Winter 2026/27" on it.
 - It plants the "limited, I was there" idea before the full collection (the Archive, Later). Next winter brings a different skin.

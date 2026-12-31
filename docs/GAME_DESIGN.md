@@ -347,7 +347,7 @@ It waits 4 s after the opportunity appears (so players can act on their own), st
 
 ### Reactor skins (v1.3)
 
-Cosmetic only; data in `data/skins.ts`. The picker (REACTOR SKINS in the Workshop) appears once there is a choice: a skin owned, or one that can be earned now.
+Cosmetic only; data in `data/skins.ts`. The picker (the Reactor Skin socket in the Workshop) appears once there is a choice: a skin owned, or one that can be earned now.
 
 | Skin | How to get it |
 | --- | --- |
@@ -368,7 +368,7 @@ Stars are also a currency. Stars earned = sector stars (up to 15) + completed ch
 | Spare Charge | 1 (2) | Start with 2 hack charges instead of 1 |
 | Reactor Plating | 2 (2, 3) | +2 reactor HP |
 
-Everything costs 19 stars, so players who complete nearly everything can buy it all. RESET (two taps) refunds every star. The WORKSHOP button appears on the menu, sector select and result screens once the player has earned a star; from a result screen the Workshop offers RETRY SECTOR N. Balance numbers in BALANCING.md are measured **without** perks; perks only make things easier.
+Everything costs 19 stars, so players who complete nearly everything can buy it all. The screen shows the player's reactor with each upgrade plugged into it; it opens on the first upgrade they can afford. RESET (two taps, hidden until something is bought) refunds every star. The WORKSHOP button appears on the menu, sector select and result screens once the player has earned a star; from a result screen the Workshop offers RETRY SECTOR N. Balance numbers in BALANCING.md are measured **without** perks; perks only make things easier.
 
 ### Endless mode (unreleased)
 
