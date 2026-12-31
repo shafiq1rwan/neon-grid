@@ -97,6 +97,7 @@ Headless browser runs (Playwright driving Edge) are useful for smoke tests and b
 - [ ] Every enemy has a thin outline in its own color, and its details stay readable at phone size. Fans spin on Drones, Swarmlings, Spawners and Repair Drones, and stop when the game is paused.
 - [ ] Health bars appear only on damaged enemies.
 - [ ] Boss bar: the Rail Walker (wave 5) shows MINI-BOSS with gold parts that empty as its plates break off; the Titan shows a wider red BOSS bar. Both look like the HACK pill. It hides under wave banners, is clear of the stats panel and buttons, and goes away when the boss dies.
+- [ ] Wave messages (wave start, new enemy, mini-boss, wave cleared, boss countdown) share one slim box with equal gaps on all sides, fit between the stats panel and the buttons, and are readable in a small desktop window.
 - [ ] Enemies reaching the reactor cost HP, with a red flash and a small screen shake.
 
 ### Hacking

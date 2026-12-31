@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES, css } from '../config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config';
 import { centerCamera, viewBounds } from '../utils/View';
 import { ENEMIES } from '../data/enemies';
 import { newEnemiesInWave, newTowersInMap } from '../data/maps';
@@ -8,13 +8,12 @@ import { iconKey } from '../rendering/TowerRenderer';
 import { sfx } from '../audio/SoundSystem';
 import { platform } from '../platform';
 import { FONT_COMBO } from '../rendering/Atlas';
-import { enemyIconKey, enemyKey } from '../rendering/EnemyRenderer';
 import { storage } from '../utils/Storage';
 import { challengeProgress, challengesFor, needsWin } from '../data/challenges';
 import { isBossWave, newEndlessEnemies } from '../data/endless';
 import { HUD } from '../ui/HUD';
 import { BossBar } from '../ui/BossBar';
-import { WaveClearCard } from '../ui/WaveClearCard';
+import { WaveBar } from '../ui/WaveBar';
 import { TowerBar } from '../ui/TowerBar';
 import { Tutorial } from '../ui/Tutorial';
 import { HackHint } from '../ui/HackHint';
@@ -62,14 +61,7 @@ export class UIScene extends Phaser.Scene {
   private pauseResume!: NeonButton;
   private pauseLeaving = false;
   private bossBar!: BossBar;
-  private banner!: Phaser.GameObjects.Container;
-  private bannerTitle!: Phaser.GameObjects.Text;
-  private bannerSub!: Phaser.GameObjects.Text;
-  private bannerEnemy!: Phaser.GameObjects.Text;
-  private bannerIcon!: Phaser.GameObjects.Image;
-  private bannerBg!: Phaser.GameObjects.Image;
-  private bannerHeight = 64;
-  private summary!: WaveClearCard;
+  private waveBar!: WaveBar;
   private unsubscribe: (() => void)[] = [];
 
   constructor() {
@@ -100,8 +92,7 @@ export class UIScene extends Phaser.Scene {
       close: () => this.gs.deselect(),
     });
 
-    this.createBanner();
-    this.summary = new WaveClearCard(this);
+    this.waveBar = new WaveBar(this);
     this.bossBar = new BossBar(this);
     this.showTowerUnlock();
     this.createPauseLayer();
@@ -112,11 +103,10 @@ export class UIScene extends Phaser.Scene {
     centerCamera(this, (view) => {
       this.hud.layout(view);
       this.bar.layout(view);
-      this.summary.layout(view);
+      this.waveBar.layout(view);
       this.bossBar.layout(view);
       this.pauseHint.setVisible(this.scale.canvas.clientWidth >= 1000
         && !window.matchMedia('(pointer: coarse)').matches);
-      this.banner.setPosition(view.left + view.width / 2, view.top + 16 + this.bannerHeight / 2);
       // drop the selection if the screen changes shape
       const displayed = this.scale.canvas.getBoundingClientRect();
       if (view.width !== lastW || view.height !== lastH
@@ -173,7 +163,7 @@ export class UIScene extends Phaser.Scene {
     this.listen(GameEvents.resumed, () => this.showPause(false));
     this.listen(GameEvents.gameOver, () => {
       this.bar.close();
-      this.summary.hide();
+      this.waveBar.hide();
       this.tutorial?.finish();
     });
 
@@ -254,85 +244,28 @@ export class UIScene extends Phaser.Scene {
 
   /* -------------------------------------------------------------- */
 
-  private createBanner(): void {
-    this.banner = this.add.container(GAME_WIDTH / 2, 210).setVisible(false).setDepth(30);
-    this.bannerBg = this.add.image(0, 0, '__DEFAULT');
-    this.bannerTitle = text(this, 0, 0, '', 22, COLORS.text).setOrigin(0.5);
-    this.bannerEnemy = text(this, -96, -12, '', 22, COLORS.text).setVisible(false);
-    this.bannerSub = text(this, -96, 18, '', 16, COLORS.textDim, {
-      fontStyle: 'normal', wordWrap: { width: 272 }, lineSpacing: 3,
-    }).setVisible(false);
-    this.bannerIcon = this.add.image(-148, 0, enemyKey('drone')).setVisible(false);
-    this.banner.add([this.bannerBg, this.bannerTitle, this.bannerEnemy, this.bannerIcon, this.bannerSub]);
-  }
-
   private onWaveStart(index: number): void {
-    this.summary.hide();
-    const total = this.gs.waves.total;
-    const endless = this.gs.waves.endless;
-    const isFinal = !endless && index === total - 1;
-    const boss = endless && isBossWave(index + 1);
-    const fresh = (endless ? newEndlessEnemies(index + 1) : newEnemiesInWave(this.gs.mapIndex, index)).filter((t) => t !== 'mini');
-    // the mini-boss gets its card every time, not only the first
+    const { total, endless } = this.gs.waves;
+    const wave = index + 1;
+    const isFinal = !endless && wave === total;
+    const boss = endless && isBossWave(wave);
+    const fresh = (endless ? newEndlessEnemies(wave) : newEnemiesInWave(this.gs.mapIndex, index)).filter((t) => t !== 'mini');
+    // the mini-boss gets its message every time, not only the first
     const miniBoss = this.gs.waves.bossAt(index) === 'walker';
     if (miniBoss) fresh.unshift('walker');
-    const introducesEnemy = fresh.length > 0;
-    const waveLabel = isFinal ? 'FINAL WAVE' : boss ? `BOSS WAVE ${index + 1}`
-      : endless ? `WAVE ${index + 1}` : `WAVE ${index + 1} / ${total}`;
-    const accent = isFinal || boss ? COLORS.red : introducesEnemy ? ENEMIES[fresh[0]].color : COLORS.cyan;
-    this.bannerTitle.setText(introducesEnemy ? `${waveLabel}  /  ${miniBoss ? 'MINI-BOSS' : 'NEW ENEMY'}` : waveLabel);
-    this.bannerTitle.setColor(css(isFinal || boss ? COLORS.red : introducesEnemy ? COLORS.textDim : COLORS.text));
-    this.bannerTitle.setFontSize(introducesEnemy ? 12 : 22);
-    this.bannerTitle.setLetterSpacing(introducesEnemy ? 1 : 0);
-    const w = introducesEnemy ? 400 : 248;
-    let h = 56;
-    this.bannerEnemy.setVisible(introducesEnemy);
-    this.bannerSub.setVisible(introducesEnemy);
-    this.bannerIcon.setVisible(introducesEnemy);
-    if (introducesEnemy) {
+    if (fresh.length > 0) {
       const def = ENEMIES[fresh[0]];
-      this.bannerEnemy.setText(def.name).setFontSize(22);
-      if (this.bannerEnemy.width > 272) this.bannerEnemy.setFontSize(20);
-      this.bannerSub.setText(def.tip);
-      this.bannerIcon.setTexture(enemyIconKey(def.type)).setScale(def.radius > 15 ? 0.65 : 1);
-      h = Math.max(104, 78 + this.bannerSub.height);
-      this.bannerTitle.setPosition(-96, -h / 2 + 16).setOrigin(0);
-      this.bannerEnemy.setPosition(-96, -h / 2 + 36);
-      this.bannerSub.setPosition(-96, -h / 2 + 66);
-      this.bannerIcon.setPosition(-148, 0);
-    } else {
-      this.bannerTitle.setPosition(0, 0).setOrigin(0.5);
+      const tag = isFinal ? 'FINAL WAVE' : boss ? 'BOSS WAVE' : miniBoss ? 'MINI-BOSS' : 'NEW';
+      this.waveBar.showEnemy(def, tag, isFinal || boss ? COLORS.red : miniBoss ? COLORS.orange : def.color);
+      return;
     }
-    const key = bakeShape(this, `wave_banner|${w}|${h}|${accent}`, w + 16, h + 16, (g) => {
-      drawPanel(g, 8, 8, w, h, {
-        color: COLORS.raised, fill: COLORS.panel, fillAlpha: 0.98, corners: false, glow: false, radius: 14,
-      });
-      g.fillStyle(accent, 0.85);
-      g.fillRoundedRect(8, 28, 3, h - 40, 1.5);
-      if (introducesEnemy) {
-        g.fillStyle(accent, 0.08);
-        g.fillCircle(60, h / 2 + 8, 30);
-      }
-    });
-    this.bannerBg.setTexture(key);
-    this.bannerHeight = h;
-    const view = viewBounds(this);
-    this.banner.setPosition(view.left + view.width / 2, view.top + 16 + h / 2);
-    this.tweens.killTweensOf(this.banner);
-    this.banner.setVisible(true).setAlpha(0).setScale(1);
-    this.tweens.add({ targets: this.banner, alpha: 1, duration: 180, ease: 'Cubic.easeOut' });
-    this.tweens.add({
-      targets: this.banner, alpha: 0,
-      delay: introducesEnemy ? 3200 : 1200,
-      duration: 200, onComplete: () => this.banner.setVisible(false),
-    });
+    const title = isFinal ? 'FINAL WAVE' : boss ? `BOSS WAVE ${wave}` : `WAVE ${wave}`;
+    const tag = endless ? 'ENDLESS' : isFinal ? `${wave} OF ${total}` : `OF ${total}`;
+    this.waveBar.showWave(title, tag, wave, endless ? 0 : total, isFinal || boss ? COLORS.red : COLORS.cyan);
   }
 
   private showWaveSummary(s: WaveSummary): void {
-    if (this.gs.over) return;
-    this.tweens.killTweensOf(this.banner);
-    this.banner.setVisible(false);
-    this.summary.show(s);
+    if (!this.gs.over) this.waveBar.showCleared(s);
   }
 
   /** A coin arcs from the kill to the credits counter (skipped when the pool is busy). */
@@ -558,7 +491,7 @@ export class UIScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const credits = this.gs.economy.credits;
     this.hud.update(this.time.now);
-    this.bossBar.update(this.gs.enemies.list, this.banner.visible || this.summary.visible, delta / 1000);
+    this.bossBar.update(this.gs.enemies.list, this.waveBar.visible, delta / 1000);
     this.bar.update(credits, delta / 1000);
     this.gs.liftFor(this.bar.open, this.bar.height, Math.min(1, delta / 70));
     if (!this.gs.isPaused) this.tutorial?.update(delta / 1000);
