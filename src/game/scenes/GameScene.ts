@@ -256,7 +256,7 @@ export class GameScene extends Phaser.Scene {
         if (count >= 5) this.impact(0.07);
       },
     });
-    this.hack = new HackSystem(this, this.enemies, this.effects, this.map.reactor, {
+    this.hack = new HackSystem(this, this.enemies, this.effects, this.map.reactor, this.map.waveButton, {
       onCharge: (n) => this.events.emit(GameEvents.hackCharge, n),
       onDenied: (reason) => this.events.emit(GameEvents.hackDenied, reason),
       onLockStart: () => {

@@ -100,9 +100,9 @@ export class Tutorial {
         lx = Math.max(0, 110 - (target.x - this.host.left()));
         break;
       default:
-        // beacon sits near the left edge: label to its right
+        // beacon sits near the left edge: hand and words to its right, clear of its own label
         target = this.host.waveButton;
-        lx = 170;
+        lx = 204;
         break;
     }
     // tap ripple on the target
@@ -116,6 +116,8 @@ export class Tutorial {
     if (this.step === 'pick') {
       // point down at the card's picture, so its role and price stay readable
       this.hand.setRotation(Math.PI).setPosition(target.x, target.y - 6 - press * 10);
+    } else if (this.step === 'start') {
+      this.hand.setRotation(-Math.PI / 2).setPosition(target.x + 22 + press * 10, target.y);
     } else {
       // the hand taps down onto the target
       this.hand.setRotation(0).setPosition(target.x + 10, target.y + 14 + press * 10);

@@ -48,6 +48,8 @@ export class HackSystem {
     private readonly enemies: EnemySystem,
     private readonly effects: Effects,
     private readonly reactor: Vec2,
+    /** The START beacon: big words keep clear of it. */
+    private readonly beacon: Vec2,
     private readonly callbacks: HackCallbacks,
   ) {
     this.gfx = scene.add.graphics().setDepth(DEPTH.EFFECT + 3).setBlendMode(Phaser.BlendModes.ADD);
@@ -207,7 +209,7 @@ export class HackSystem {
     if (perfect) {
       this.effects.ring(e.x, e.y, 120, 0xffffff, 520);
       this.effects.flash(e.x, e.y, COLORS.cyan, 2.4, 240);
-      this.bigText(e.x, e.y - 50, 'PERFECT HACK!');
+      this.bigText(e.x, e.y, 'PERFECT HACK!');
       this.scene.cameras.main.flash(140, 40, 150, 170);
       this.scene.cameras.main.shake(140, 0.004);
       sfx.play('hackPerfect');
@@ -305,16 +307,23 @@ export class HackSystem {
 
     // above the reticle, unless that would slide under the HUD at the top of the screen
     let ty = cy - inner - band - 26;
-    if (ty < visibleWorld(this.scene).top + 150) ty = cy + inner + band + 28;
+    if (ty < visibleWorld(this.scene).top + 150 || this.overBeacon(cx, ty, 50)) ty = cy + inner + band + 28;
     this.tapText
       .setVisible(perfect)
       .setPosition(cx, ty)
       .setScale(1 + pulse * 0.12);
   }
 
-  private bigText(x: number, y: number, message: string): void {
+  /** Would words centred at (x, y), `half` wide each side, cover the START beacon or its label? */
+  private overBeacon(x: number, y: number, half: number): boolean {
+    const b = this.beacon;
+    return Math.abs(x - b.x) < half + 62 && y > b.y - 62 && y < b.y + 100;
+  }
+
+  /** Big words above a machine, or below it when the HUD or the START beacon is in the way. */
+  private bigText(ex: number, ey: number, message: string): void {
     const t = this.scene.add
-      .text(x, y, message, {
+      .text(0, 0, message, {
         fontFamily: FONT,
         fontSize: '34px',
         fontStyle: 'bold',
@@ -325,6 +334,17 @@ export class HackSystem {
       .setOrigin(0.5)
       .setDepth(DEPTH.FLOAT + 2)
       .setScale(0.4);
+    const view = visibleWorld(this.scene);
+    const half = t.width / 2;
+    let x = Phaser.Math.Clamp(ex, view.left + half + 10, view.right - half - 10);
+    let y = ey - 50;
+    // it rises 26, so check where it ends as well as where it starts
+    const blocked = (at: number) => at - 26 < view.top + 150 || this.overBeacon(x, at, half) || this.overBeacon(x, at - 26, half);
+    if (blocked(y)) {
+      y = ey + 78;
+      if (blocked(y)) x = Math.max(x, this.beacon.x + 62 + half);
+    }
+    t.setPosition(x, y);
     this.scene.tweens.add({ targets: t, scale: 1.15, duration: 160, ease: 'Back.easeOut' });
     this.scene.tweens.add({ targets: t, scale: 1, y: y - 26, delay: 160, duration: 420, ease: 'Sine.easeOut' });
     this.scene.tweens.add({ targets: t, alpha: 0, delay: 760, duration: 260, onComplete: () => t.destroy() });
