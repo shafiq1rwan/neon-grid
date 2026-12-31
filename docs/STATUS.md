@@ -14,7 +14,7 @@ _Last updated: 2026-12-31 · **live on CrazyGames** as Neon Grid since 2026-12-3
 **Waiting on a play test** (test site, on a real phone)
 1. Are crowded late waves smooth now? The speed-up (90 machines: about 280 → 48 draw calls per frame) was only measured in a browser that imitates a phone.
 2. Does Sector 4 feel fair, or is it too easy now? The numbers are in [BALANCING.md](BALANCING.md).
-3. Do the redrawn towers look right at phone size, above all Laser (twin rails), Cryo (floating ice) and Flame (pump tower)?
+3. Do the redrawn towers look right at phone size, above all Laser (crystal held by claws, so it can't be mistaken for Pulse), Cryo (floating ice) and Flame (pump tower)?
 4. Is the tower panel comfortable: are the cards easy to tap and read, and does the map lifting feel natural?
 5. Are the new tower sounds good, or too heavy when many towers fire? Nobody has listened to them yet; only their loudness was measured.
 

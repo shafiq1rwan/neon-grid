@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH } from '../config';
 import { totalInvestment, type TowerDef, type TowerLevel } from '../data/towers';
-import { PUMP_Y, baseKey, gunKey, hosePoint, muzzleDistance, pumpKey, pumpX, weaponY } from '../rendering/TowerRenderer';
+import { PUMP_Y, baseKey, crystalX, gunKey, hosePoint, muzzleDistance, pumpKey, pumpX, weaponY } from '../rendering/TowerRenderer';
 import { FlameJet } from '../rendering/FlameRenderer';
 import type { TargetMode } from '../systems/TargetingSystem';
 import type { Enemy } from './Enemy';
@@ -157,10 +157,13 @@ export class Tower {
       const gy = this.pivotY - s * back;
       this.gun.setPosition(gx, gy).setRotation(this.aim);
       this.gunShadow.setPosition(gx + 3, gy + 5).setRotation(this.aim);
-      this.coreGlow.setPosition(gx, gy);
-      const charged = this.def.attack === 'beam' || this.jet ? this.charge : 0;
-      this.coreGlow.setAlpha(0.22 + pulse * 0.18 + this.recoil * 0.5 + charged * 0.4);
-      this.coreGlow.setScale(0.4 + this.level * 0.05 + this.recoil * 0.25 + charged * 0.2);
+      // the Laser's glow sits on its crystal and swells while the beam charges
+      const gem = this.def.attack === 'beam';
+      const ahead = gem ? crystalX(this.level) : 0;
+      this.coreGlow.setPosition(gx + c * ahead, gy + s * ahead);
+      const charged = gem || this.jet ? this.charge : 0;
+      this.coreGlow.setAlpha(0.22 + pulse * 0.18 + this.recoil * 0.5 + charged * (gem ? 0.6 : 0.4));
+      this.coreGlow.setScale(0.4 + this.level * 0.05 + this.recoil * 0.25 + charged * (gem ? 0.6 : 0.2));
       if (this.jet) {
         this.muzzle(this.jetPt);
         const reach = this.reach - muzzleDistance(this.def.type, this.level);

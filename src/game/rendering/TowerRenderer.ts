@@ -20,7 +20,7 @@ import {
   vents,
   type Ctx,
 } from './CanvasKit';
-import { GUNMETAL, INK, armor, bakeMachine, core, hull, mirror, slashes, turret } from './MachineKit';
+import { GUNMETAL, INK, armor, bakeMachine, core, dropShadow, hull, mirror, slashes, turret } from './MachineKit';
 
 /*
  * Towers use the same parts as the machines (MachineKit): gunmetal, armour in the
@@ -71,6 +71,8 @@ function weaponScale(level: number): number {
 const pulseLength = (level: number): number => 25 + level * 3;
 const cannonLength = (level: number): number => [24, 27, 29][level - 1];
 const laserLength = (level: number): number => 29 + level;
+/** Middle of the Laser's crystal, from the pivot: its glow sits there. */
+export const crystalX = (level: number): number => 13 * weaponScale(level);
 const flameLength = (level: number): number => 19 + level;
 
 /** Distance from the pivot to the muzzle. Tied to the geometry drawn below. */
@@ -294,24 +296,36 @@ function drawMissileGun(ctx: Ctx, level: number, c: number, plate: number): void
   neonDot(ctx, -13, 0, 1.8, c, 6);
 }
 
-/** Laser: the beam charges between two armoured rails. Levels add clamps, then rear fins. */
+/** Cut crystal lying along the gun: `x0` to `x1`, half-width `h`, lit from above. */
+function gem(ctx: Ctx, x0: number, x1: number, h: number, c: number): void {
+  const a = x0 + (x1 - x0) * 0.24;
+  const b = x0 + (x1 - x0) * 0.62;
+  const outline = [x0, 0, a, -h, b, -h * 0.86, x1, 0, b, h * 0.86, a, h];
+  ctx.save();
+  glow(ctx, c, 8);
+  fillPoly(ctx, outline, css(c));
+  ctx.restore();
+  fillPoly(ctx, [x0, 0, a, -h, b, -h * 0.86, x1, 0, b, -h * 0.2, a, -h * 0.25], css(shade(c, 1.25)));
+  fillPoly(ctx, [x0, 0, a, h, b, h * 0.86, x1, 0, b, h * 0.2, a, h * 0.25], css(shade(c, 0.5)));
+  fillPoly(ctx, [x0, 0, a, -h * 0.25, b, -h * 0.2, x1, 0, b, h * 0.2, a, h * 0.25], '#e9fff1');
+  line(ctx, a, -h, a, -h * 0.25, 'rgba(255,255,255,0.8)', 0.8);
+  line(ctx, a, h * 0.25, a, h, 'rgba(6,30,18,0.7)', 0.8);
+  fillPoly(ctx, outline, 'rgba(0,0,0,0)', INK, 1.1);
+}
+
+/** Laser: a long crystal is the gun, held by steel claws. Levels grow both and light the claws; they stay dark, so the crystal stands out. */
 function drawLaserGun(ctx: Ctx, level: number, c: number, plate: number): void {
-  const len = laserLength(level);
-  const w = 7.5 + level * 0.7;
-  if (level === 3) for (const s of SIDES) armor(ctx, mirror([-13, 8, 3, 10, -5, 18, -18, 18], s), plate, c, 1.7, 1.1);
-  fillRR(ctx, 6, -3.6, len - 8, 7.2, 1, '#0a1410');
-  neonLine(ctx, 8, 0, len - 1, 0, c, 2.6, 7);
-  neonLine(ctx, 10, 0, len - 3, 0, 0xeafff0, 1, 2);
+  const h = 5.6 + level * 0.9;
+  gem(ctx, -5, laserLength(level) + 2, h, c);
+  const o = 11.5 + level * 1.1;
   for (const s of SIDES) {
-    armor(ctx, mirror([4, 3, len - 6, 3, len + 5, 4.6, len + 5, w - 1, len - 9, w, 4, w + 1.5], s), plate, c, 1.6, 1.1);
+    const claw = mirror([-10, 5, -5, o, 8, o, 17 + level, h - 0.6, 13.5 + level, h - 2.6, 6, h + 2, -2, h + 1.6, -4, 4], s);
+    dropShadow(ctx, claw, 1, 2.5);
+    hull(ctx, claw, shade(GUNMETAL, 1.75), 1.6);
+    if (level >= 2) neonLine(ctx, -3, s * (o - 1.9), level === 3 ? 8 : 4, s * (o - 1.9), c, 1.8, 4);
   }
-  for (let k = 0; k < level; k++) fillRR(ctx, 14.5 + k * 5, -w - 0.8, 2.6, w * 2 + 1.6, 1, '#5b6880', INK, 0.9);
-  neonDot(ctx, len + 1, 0, 2.6, c, 8);
-  circle(ctx, len + 1, 0, 1.3, '#ffffff');
-  const h = 11 + level * 0.5;
-  turret(ctx, [-16, -5, -10, -h, 5, -h, 12, -6, 12, 6, 5, h, -10, h, -16, 5], c);
-  vents(ctx, -13.5, -3.5, 4, 7, 3);
-  core(ctx, 0, 0, 4 + level * 0.4, c);
+  turret(ctx, [-17, -5, -13, -10, -5, -10, -2, -5, -2, 5, -5, 10, -13, 10, -17, 5], c);
+  armor(ctx, [-15, -4.5, -6, -4.5, -6, 4.5, -15, 4.5], plate, c, 1.6, 1);
 }
 
 /** Flame: a spray nozzle on a swivel, high on top of the gas tank. */
