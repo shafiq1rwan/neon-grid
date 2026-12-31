@@ -10,7 +10,8 @@ import { PERK_ICON_SIZE, addCable, ensureWorkshopArt, perkIconKey, placeBay, soc
 import { fullscreen } from '../utils/Fullscreen';
 import { storage } from '../utils/Storage';
 import { centerCamera, viewBounds } from '../utils/View';
-import { Icons, NeonButton, bakeShape, text } from '../ui/widgets';
+import { playButton } from '../ui/StatusWindow';
+import { NeonButton, bakeShape, text } from '../ui/widgets';
 import { tapText } from '../utils/InputWords';
 
 export interface WorkshopData {
@@ -43,6 +44,8 @@ const PANEL_W = 900;
 const PANEL_H = 116;
 const DIM = 0xa9b8d8;
 const NORMAL = { fontStyle: 'normal' };
+/** Outlined buttons: only PLAY is filled. */
+const QUIET = { corners: false, glow: false, radius: 12 };
 
 /**
  * Permanent upgrades bought with stars (sector ratings + challenges), shown as
@@ -114,7 +117,7 @@ export class WorkshopScene extends Phaser.Scene {
 
   private createTopBar(): void {
     new NeonButton(this, 92, 52, 140, 52, {
-      label: '‹  MENU', fontSize: 19, color: COLORS.textDim,
+      label: '‹  MENU', fontSize: 19, color: COLORS.textDim, panelStyle: QUIET,
       onClick: () => this.scene.start(SCENES.menu),
     });
     text(this, 190, 51, 'WORKSHOP', 36, COLORS.cyan, { stroke: '#04121a', strokeThickness: 6 }).setOrigin(0, 0.5);
@@ -122,7 +125,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.starIcon = this.add.image(0, 50, 'ws_star');
     this.resetBtn = new NeonButton(this, 0, 52, 184, 48, {
       label: 'RESET', fontSize: 18, color: COLORS.textDim,
-      panelStyle: { corners: false, glow: false },
+      panelStyle: QUIET,
       onClick: () => this.reset(),
     });
   }
@@ -154,17 +157,7 @@ export class WorkshopScene extends Phaser.Scene {
   private createPlay(): void {
     const retry = this.retryMap;
     const label = retry === undefined ? 'PLAY' : this.retryEndless ? 'RETRY ENDLESS' : `RETRY SECTOR ${retry + 1}`;
-    const plain = retry === undefined;
-    const play = new NeonButton(this, 1106, PANEL_Y, 270, 88, {
-      label, fontSize: plain ? 32 : 22, color: COLORS.green, fill: 0x10291f,
-      onClick: () => void this.play(),
-    });
-    play.label?.setX(plain ? 18 : 16);
-    play.add(this.add.image(plain ? -56 : -90, 0, bakeShape(this, 'sector_play_icon', 40, 40, (g) => {
-      g.translateCanvas(18, 20);
-      g.scaleCanvas(1.3, 1.3);
-      Icons.play(g, COLORS.green);
-    })));
+    playButton(this, 1106, PANEL_Y, 270, label, () => void this.play(), 88, retry === undefined ? 32 : 22);
   }
 
   private showReactor(): void {
@@ -293,7 +286,7 @@ export class WorkshopScene extends Phaser.Scene {
       c.add([now, text(this, x + now.width + 10, PANEL_Y + 33, `${perk.value(level + 1)} ${perk.unit}`, 22, COLORS.green).setOrigin(0, 0.5)]);
     }
     const buy = new NeonButton(this, 800, PANEL_Y, 236, 76, {
-      label: cost === undefined ? 'MAXED' : `UPGRADE  ★ ${cost}`, fontSize: 24, color: COLORS.gold, fill: 0x2a2310,
+      label: cost === undefined ? 'MAXED' : `UPGRADE  ★ ${cost}`, fontSize: 24, color: COLORS.gold, fill: 0x2a2310, panelStyle: QUIET,
       onClick: () => this.buy(perk),
     });
     buy.setEnabled(cost !== undefined && !short);
@@ -321,14 +314,14 @@ export class WorkshopScene extends Phaser.Scene {
       const sector = MAPS.findIndex((m) => m.id === shown.limited?.mapId);
       c.add(text(this, x, PANEL_Y + 32, `Clear Sector ${sector + 1} by ${shown.limited.until} to get it`, 20, COLORS.gold).setOrigin(0, 0.5));
       c.add(new NeonButton(this, 828, PANEL_Y, 180, 76, {
-        label: `SECTOR ${sector + 1}  ›`, fontSize: 21, color: COLORS.ice,
+        label: `SECTOR ${sector + 1}  ›`, fontSize: 21, color: COLORS.ice, panelStyle: QUIET,
         onClick: () => this.scene.start(SCENES.sectors, { sector }),
       }));
       return;
     }
     const inUse = equippedSkin().id === shown.id;
     const use = new NeonButton(this, 828, PANEL_Y, 180, 76, {
-      label: inUse ? 'IN USE' : 'USE', fontSize: 23, color: COLORS.green,
+      label: inUse ? 'IN USE' : 'USE', fontSize: 23, color: COLORS.cyan, panelStyle: QUIET,
       onClick: () => {
         storage.update({ reactorSkin: shown.id });
         sfx.play('upgrade');
